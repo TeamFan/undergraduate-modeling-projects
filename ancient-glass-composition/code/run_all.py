@@ -107,7 +107,9 @@ def calibrate(Zu, Zw):
     linear predictor of clr(u) given clr(w) is mu_u + S_u (S_u + S_e)^-1 (clr(w) - mu_w).  With a diagonal
     covariance the gain of part j is b_j = var_u,j / var_w,j, capped at 1 (b = 1 gives the plain shift).
     """
-    b = np.minimum(1.0, Zu.var(0, ddof=1) / Zw.var(0, ddof=1))
+    vu = Zu.var(0, ddof=1)
+    vw = Zw.var(0, ddof=1)
+    b = np.where(vw > 0.0, np.minimum(1.0, vu / np.where(vw > 0.0, vw, 1.0)), 1.0)
     return Zu.mean(0), Zw.mean(0), b
 
 
@@ -199,8 +201,8 @@ def main():
                       "odds_ratio": odds})
         tab.to_csv(RES / f"q1_table_{factor}.csv")
     pd.DataFrame(assoc).to_csv(RES / "q1_association.csv", index=False)
-    # count artifacts (58), not sampling points (67 rows)
-    out["q1a_sampling_point_count"] = 67
+    # count artifacts (58), not sampling points
+    out["q1a_sampling_point_count"] = int(len(V))
     weath_by_type = art.groupby("type").weathered.mean().to_dict()
     out["weathered_share_by_type"] = weath_by_type
 

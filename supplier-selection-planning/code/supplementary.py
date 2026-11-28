@@ -73,7 +73,11 @@ def entropy_topsis(X, benefit):
     Z = X.copy().astype(float)
     for j in range(Z.shape[1]):
         lo, hi = Z[:, j].min(), Z[:, j].max()
-        Z[:, j] = (Z[:, j] - lo) / (hi - lo) if benefit[j] else (hi - Z[:, j]) / (hi - lo)
+        span = hi - lo
+        if span <= 0.0:
+            Z[:, j] = 0.0
+        else:
+            Z[:, j] = (Z[:, j] - lo) / span if benefit[j] else (hi - Z[:, j]) / span
     P = (Z + 1e-12) / (Z + 1e-12).sum(0)
     e = -(P * np.log(P)).sum(0) / np.log(len(Z))
     w = (1 - e) / (1 - e).sum()

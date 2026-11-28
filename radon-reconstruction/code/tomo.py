@@ -122,16 +122,38 @@ def lsqr_path(P, b, kmax, record=(), x_true=None):
     Returns the iterates with index in `record`, the residual norms ||A x_k - b||
     for k = 1..kmax and, if x_true is given, the relative errors for k = 1..kmax."""
     record = set(record)
-    beta = np.linalg.norm(b); u = b / beta
-    v = P.adj(u); alpha = np.linalg.norm(v); v = v / alpha
+    beta = np.linalg.norm(b)
+    if beta == 0.0:
+        z = np.zeros(P.shape[1])
+        out = {k: z.copy() for k in record if 1 <= k <= kmax}
+        return out, np.zeros(kmax), (np.ones(kmax) if x_true is not None else None)
+    u = b / beta
+    v = P.adj(u); alpha = np.linalg.norm(v)
+    if alpha == 0.0:
+        z = np.zeros(P.shape[1])
+        out = {k: z.copy() for k in record if 1 <= k <= kmax}
+        return out, np.full(kmax, beta), (np.ones(kmax) if x_true is not None else None)
+    v = v / alpha
     w = v.copy(); x = np.zeros(P.shape[1])
     phibar, rhobar = beta, alpha
     res, err, out = np.empty(kmax), np.empty(kmax), {}
     nt = np.linalg.norm(x_true) if x_true is not None else 1.0
     for k in range(1, kmax + 1):
-        u = P @ v - alpha * u; beta = np.linalg.norm(u); u /= beta
-        v = P.adj(u) - beta * v; alpha = np.linalg.norm(v); v /= alpha
+        u = P @ v - alpha * u; beta = np.linalg.norm(u)
+        if beta > 0.0:
+            u /= beta
+        v = P.adj(u) - beta * v; alpha = np.linalg.norm(v)
+        if alpha > 0.0:
+            v /= alpha
         rho = np.hypot(rhobar, beta)
+        if rho == 0.0:
+            res[k - 1:] = abs(phibar)
+            if x_true is not None:
+                err[k - 1:] = np.linalg.norm(x - x_true.ravel()) / nt
+            for rk in record:
+                if rk >= k:
+                    out[rk] = x.copy()
+            break
         c, s = rhobar / rho, beta / rho
         theta = s * alpha; rhobar = -c * alpha
         phi = c * phibar; phibar = s * phibar

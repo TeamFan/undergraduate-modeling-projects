@@ -122,8 +122,10 @@ def main():
     # ------------------------------------------------------------ problem 2
     log("Problem 2: routing MILP for k = 1..10")
     model.RANGE = 5000.0  # longer than any tour: range constraint inactive -> TSP
-    tsp = solve_routing(D, q, k=1)
-    model.RANGE = RANGE
+    try:
+        tsp = solve_routing(D, q, k=1)
+    finally:
+        model.RANGE = RANGE
     tsp_lb = tsp["bound"] if tsp["bound"] is not None else tsp["distance"]
     rows = []
     q2 = {}
@@ -174,6 +176,8 @@ def main():
                       "routes": [[cities.loc[j - 1, "name_en"] for j in x] for x in fly]})
         log(f"  eps={eps}: D={front[-1]['distance_km']:.1f} loss={front[-1]['loss_kg']:.2f} k={len(fly)}")
     rfree = solve_routing(D, q, loss=(c, p))
+    if rfree["routes"] is None:
+        raise RuntimeError(f"unconstrained loss-minimizing solve failed: {rfree.get('message')}")
     fly = [x for x in rfree["routes"] if route_distance(D, [x]) > 1e-9]
     front.append({"eps": None, "distance_km": rfree["distance"], "loss_kg": route_loss(D, rfree["routes"], q, c, p),
                   "helicopters": len(fly), "status": rfree["status"], "mip_gap": rfree.get("mip_gap"),
@@ -184,13 +188,17 @@ def main():
 
     # sensitivity: speed range given in the problem (200-400 km/h)
     sens = []
-    for v in [200.0, 255.0, 300.0, 400.0]:
-        model.SPEED = v
-        r_d = solve_routing(D, q, k=kbest)
-        r_l = solve_routing(D, q, loss=(c, p))
-        sens.append({"speed_kmh": v, "q2_loss_kg": route_loss(D, served_at_base(D, r_d["routes"]), q, c, p),
-                     "minloss_kg": route_loss(D, r_l["routes"], q, c, p), "minloss_distance_km": r_l["distance"]})
-    model.SPEED = SPEED
+    try:
+        for v in [200.0, 255.0, 300.0, 400.0]:
+            model.SPEED = v
+            r_d = solve_routing(D, q, k=kbest)
+            r_l = solve_routing(D, q, loss=(c, p))
+            if r_d["routes"] is None or r_l["routes"] is None:
+                raise RuntimeError(f"speed sensitivity solve failed at v={v}")
+            sens.append({"speed_kmh": v, "q2_loss_kg": route_loss(D, served_at_base(D, r_d["routes"]), q, c, p),
+                         "minloss_kg": route_loss(D, r_l["routes"], q, c, p), "minloss_distance_km": r_l["distance"]})
+    finally:
+        model.SPEED = SPEED
     pd.DataFrame(sens).to_csv(RES / "q3_speed_sensitivity.csv", index=False)
     out["q3"]["speed_sensitivity"] = sens
 

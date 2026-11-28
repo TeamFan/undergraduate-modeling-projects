@@ -213,6 +213,8 @@ def transport_week(d, rate, cap=TCAP, arc_penalty=0.1):
     c = np.r_[np.tile(rate, n), np.full(nf, arc_penalty)]
     res = milp(c, constraints=LinearConstraint(A.tocsr(), lo, hi), integrality=np.r_[np.zeros(nf), np.ones(nf)],
                bounds=Bounds(0, np.r_[np.full(nf, np.inf), np.ones(nf)]), options={"time_limit": 60})
+    if res.x is None:
+        raise RuntimeError(f"transport_week MILP failed (status={res.status}): {res.message}")
     f = res.x[:nf].reshape(n, NT)
     return ([(int(idx[s]), k, float(f[s, k])) for s in range(n) for k in range(NT) if f[s, k] > 1e-6],
             float(np.sum(f * rate[None, :])))

@@ -10,6 +10,7 @@ including process start-up and imports.
 
 import json
 import platform
+import shutil
 import subprocess
 import sys
 import time
@@ -27,7 +28,8 @@ CODE = ROOT / "code"
 RES = ROOT / "results"
 FIG = RES / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
-MPIEXEC = str(Path(sys.executable).with_name("mpiexec"))
+_venv_mpiexec = Path(sys.executable).with_name("mpiexec")
+MPIEXEC = str(_venv_mpiexec) if _venv_mpiexec.exists() else (shutil.which("mpiexec") or "mpiexec")
 REPEATS = 5
 STRONG_PATHS = 8_000_000
 WEAK_PATHS = 1_000_000

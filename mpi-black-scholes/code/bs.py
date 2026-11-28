@@ -148,6 +148,8 @@ def cn_grid(K, T, r, sigma, Smax, M=250, N=2000, rannacher=2):
         Vn[0], Vn[-1] = 0.0, upper(tau + h)
         return Vn
 
+    if rannacher < 0 or rannacher % 2 != 0:
+        raise ValueError(f"rannacher must be a nonnegative even integer, got {rannacher}")
     dt = T / M
     tau = 0.0
     for _ in range(rannacher):           # implicit Euler half-steps

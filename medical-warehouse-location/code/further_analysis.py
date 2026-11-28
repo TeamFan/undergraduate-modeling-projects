@@ -257,16 +257,18 @@ def q2_range_payload(D, q, time_limit=180):
     rows = []
     cases = [(r, 12000.0) for r in [1000.0, 1200.0, 1500.0, 1750.0, 2500.0]] + \
             [(2000.0, w) for w in [3000.0, 4000.0, 6000.0, 8000.0]]
-    for rng, cap in cases:
-        model.RANGE, model.PAYLOAD = rng, cap
-        r = solve_routing(D, q, time_limit=time_limit)
-        fly = [x for x in (r["routes"] or []) if route_distance(D, [x]) > 1e-9]
-        rows.append({"range_km": rng, "payload_kg": cap, "status": r["status"], "mip_gap": r.get("mip_gap"),
-                     "distance_km": r.get("distance"), "helicopters": len(fly),
-                     "longest_route_km": max(route_distance(D, [x]) for x in fly) if fly else None,
-                     "max_load_kg": max(sum(q[j - 1] for j in x) for x in fly) if fly else None})
-        log(f"  range {rng:.0f} payload {cap:.0f}: {rows[-1]}")
-    model.RANGE, model.PAYLOAD = RANGE, PAYLOAD
+    try:
+        for rng, cap in cases:
+            model.RANGE, model.PAYLOAD = rng, cap
+            r = solve_routing(D, q, time_limit=time_limit)
+            fly = [x for x in (r["routes"] or []) if route_distance(D, [x]) > 1e-9]
+            rows.append({"range_km": rng, "payload_kg": cap, "status": r["status"], "mip_gap": r.get("mip_gap"),
+                         "distance_km": r.get("distance"), "helicopters": len(fly),
+                         "longest_route_km": max(route_distance(D, [x]) for x in fly) if fly else None,
+                         "max_load_kg": max(sum(q[j - 1] for j in x) for x in fly) if fly else None})
+            log(f"  range {rng:.0f} payload {cap:.0f}: {rows[-1]}")
+    finally:
+        model.RANGE, model.PAYLOAD = RANGE, PAYLOAD
     pd.DataFrame(rows).to_csv(RES / "q2_range_payload.csv", index=False)
 
 
@@ -275,6 +277,9 @@ def q3_extra_eps(D, q, c, p, names, dmin):
     rows = []
     for eps in EPS_EXTRA:
         r = solve_routing(D, q, loss=(c, p), distance_cap=dmin * (1 + eps) + 1e-6)
+        if r["routes"] is None:
+            log(f"  eps={eps}: no plan found ({r.get('message')})")
+            continue
         fly = [x for x in r["routes"] if route_distance(D, [x]) > 1e-9]
         rows.append({"eps": eps, "distance_km": r["distance"], "loss_kg": route_loss(D, r["routes"], q, c, p),
                      "helicopters": len(fly), "status": r["status"], "mip_gap": r.get("mip_gap"),
@@ -295,7 +300,11 @@ def q3_tradeoff(D, q, c, p, res, idx, names):
     # non-dominated plans
     nd = []
     for i, r in fr.iterrows():
-        nd.append(not ((fr.distance_km <= r.distance_km) & (fr.loss_kg < r.loss_kg - 1e-9)).any())
+        dominated = (
+            ((fr.distance_km <= r.distance_km + 1e-9) & (fr.loss_kg < r.loss_kg - 1e-9))
+            | ((fr.distance_km < r.distance_km - 1e-9) & (fr.loss_kg <= r.loss_kg + 1e-9))
+        ).any()
+        nd.append(not dominated)
     fr["non_dominated"] = nd
     P = fr[fr.non_dominated].copy()
     dn = (P.distance_km - P.distance_km.min()) / (P.distance_km.max() - P.distance_km.min())
