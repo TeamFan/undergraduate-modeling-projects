@@ -1,8 +1,8 @@
 # Sparse-view reconstruction from Radon projections
 
-Scientific Computing Applications and Practice, Southwest Petroleum University, June–July 2024
+Scientific Computing Applications and Practice, June–July 2024.
 
-[Paper](report/main.pdf) · [LaTeX](report/main.tex) · [Reconstruction errors](results/selection.csv)
+[Report](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/radon-reconstruction/report/main.pdf) · [LaTeX](report/main.tex) · [Reconstruction errors](results/selection.csv)
 
 How much can a finer reconstruction grid recover when the scanner records the same rays? I simulate parallel-beam scans of the digits “0038” and the Shepp–Logan phantom on a 400 × 400 grid. The detector has 143 bins per view. All methods return a 100 × 100 image for scoring against block averages of the original.
 
@@ -38,7 +38,7 @@ python -m unittest discover -s code
 python code/run_all.py
 ```
 
-The plots and paper can also be built directly from the archived arrays.
+The plots and report can also be built directly from the archived arrays.
 
 ```bash
 python code/run_all.py figures
