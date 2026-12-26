@@ -2,7 +2,7 @@
 
     python code/run_all.py          # about 30 seconds
 
-Every number and figure of the report is written to results/.
+Point-level models and figures go to results/. See artefacts.py for grouped inference.
 Compositions are analysed in log-ratio (CLR) coordinates, because oxide
 percentages are closed data (they sum to ~100%), so raw-percentage correlations
 and distances are distorted by the closure (Aitchison, 1986).
@@ -10,8 +10,6 @@ and distances are distorted by the closure (Aitchison, 1986).
 
 import json
 import time
-import warnings
-from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -24,24 +22,15 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.model_selection import LeaveOneGroupOut, cross_val_predict
 
-warnings.filterwarnings("ignore", category=RuntimeWarning)  # spurious matmul warnings (numpy 2.0 + Accelerate)
-ROOT = Path(__file__).resolve().parent.parent
-RES = ROOT / "results"
+from composition import (RES, OX, DELTA, MAJOR, load, closure, clr, clr_inv,
+                         calibrate, predict_calibrated, aitchison, holm, bh)
+
 FIG = RES / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({"font.size": 9, "legend.fontsize": 8, "savefig.bbox": "tight"})
 CB = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9"]
-OX = ["SiO2", "Na2O", "K2O", "CaO", "MgO", "Al2O3", "Fe2O3", "CuO", "PbO", "BaO", "P2O5", "SrO", "SnO2", "SO2"]
-DELTA = 0.005  # replacement value (% by weight) for "not detected", half the 0.01 reporting step
 RNG = np.random.default_rng(2022)
-MAJOR = ["SiO2", "CaO", "Al2O3", "CuO", "PbO", "BaO", "P2O5"]  # used to score the weathering correction
 MIN_CLUSTER = 3
-TYPE = {"高钾": "high-K", "铅钡": "Pb-Ba"}
-WEATHER = {"无风化": False, "风化": True}
-COLOR = {"蓝绿": "blue-green", "浅蓝": "light blue", "紫": "purple", "深绿": "dark green", "深蓝": "dark blue",
-         "浅绿": "light green", "黑": "black", "绿": "green"}
-
-
 def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
@@ -50,76 +39,6 @@ def save(fig, name):
     fig.savefig(FIG / f"{name}.pdf")
     fig.savefig(FIG / f"{name}.png", dpi=300)
     plt.close(fig)
-
-
-# ------------------------------------------------------------------ data
-def load():
-    x = pd.read_excel(ROOT / "data" / "attachment.xlsx", sheet_name=None)
-    s1, s2, s3 = x.values()
-    art = s1.copy()
-    art.columns = ["id", "decoration", "type", "color", "weathered"]
-    art["type"] = art["type"].map(TYPE)
-    art["weathered"] = art["weathered"].map(WEATHER)
-    art["color"] = art["color"].map(COLOR)
-
-    pts = s2.copy()
-    pts.columns = ["point"] + OX
-    pts[OX] = pts[OX].fillna(0.0)
-    pts["id"] = pts["point"].str.extract(r"^(\d+)")[0].astype(int)
-    pts["kind"] = np.select([pts.point.str.contains("未风化点"), pts.point.str.contains("严重风化点")],
-                            ["unweathered spot", "severely weathered spot"], "regular")
-    pts = pts.merge(art[["id", "type", "weathered", "decoration", "color"]], on="id", how="left")
-    pts.loc[pts.kind == "unweathered spot", "weathered"] = False
-    pts.loc[pts.kind == "severely weathered spot", "weathered"] = True
-    pts["total"] = pts[OX].sum(1)
-    pts["valid"] = pts.total.between(85, 105)
-    pts["point_en"] = pts.point.str.replace("部位", "-part").str.replace("未风化点", "-unweathered").str.replace(
-        "严重风化点", "-severe")
-
-    unk = s3.copy()
-    unk.columns = ["id", "weathered"] + OX
-    unk[OX] = unk[OX].fillna(0.0)
-    unk["weathered"] = unk["weathered"].map(WEATHER)
-    unk["total"] = unk[OX].sum(1)
-    return art, pts, unk
-
-
-def closure(X):
-    X = np.asarray(X, float)
-    return 100 * X / X.sum(1, keepdims=True)
-
-
-def clr(X, delta=None):
-    X = closure(np.where(np.asarray(X, float) <= 0, DELTA if delta is None else delta, X))
-    L = np.log(X)
-    return L - L.mean(1, keepdims=True)
-
-
-def clr_inv(Z):
-    E = np.exp(Z)
-    return closure(E)
-
-
-def calibrate(Zu, Zw):
-    """Calibrated weathering correction in clr coordinates.
-
-    If clr(w) = clr(u) - Delta + e, with the weathering noise e independent of the unweathered state u, the best
-    linear predictor of clr(u) given clr(w) is mu_u + S_u (S_u + S_e)^-1 (clr(w) - mu_w).  With a diagonal
-    covariance the gain of part j is b_j = var_u,j / var_w,j, capped at 1 (b = 1 gives the plain shift).
-    """
-    vu = Zu.var(0, ddof=1)
-    vw = Zw.var(0, ddof=1)
-    b = np.where(vw > 0.0, np.minimum(1.0, vu / np.where(vw > 0.0, vw, 1.0)), 1.0)
-    return Zu.mean(0), Zw.mean(0), b
-
-
-def predict_calibrated(Zw, params):
-    mu_u, mu_w, b = params
-    return mu_u + b * (Zw - mu_w)
-
-
-def aitchison(a, b):
-    return float(np.linalg.norm(clr(a[None]) - clr(b[None])))
 
 
 # ------------------------------------------------------------------ tests
@@ -143,31 +62,6 @@ def cramers_v(t):
     t = np.asarray(t)
     chi2 = stats.chi2_contingency(t, correction=False)[0]
     return float(np.sqrt(chi2 / t.sum() / (min(t.shape) - 1)))
-
-
-def holm(p):
-    p = np.asarray(p)
-    order = np.argsort(p)
-    adj = np.empty_like(p)
-    m = len(p)
-    run = 0
-    for r, i in enumerate(order):
-        run = max(run, (m - r) * p[i])
-        adj[i] = min(run, 1.0)
-    return adj
-
-
-def bh(p):
-    p = np.asarray(p)
-    m = len(p)
-    order = np.argsort(p)
-    adj = np.empty_like(p)
-    prev = 1.0
-    for r in range(m - 1, -1, -1):
-        i = order[r]
-        prev = min(prev, p[i] * m / (r + 1))
-        adj[i] = prev
-    return adj
 
 
 # ------------------------------------------------------------------ main
@@ -697,26 +591,6 @@ def extended(art, V, unk, Z, Zc, shift, sub, feats, out):
     models = pd.DataFrame(rows)
     models.to_csv(RES / "q1_correction_models.csv", index=False)
 
-    # plausibility: share of predicted major-oxide values inside the range of the unweathered points of the type
-    rows = []
-    for ty in ["high-K", "Pb-Ba"]:
-        m = (V.type == ty).to_numpy()
-        lo_, hi_ = raw[m & ~w_all].min(0), raw[m & ~w_all].max(0)
-        X = raw[m & w_all]
-        Zt = Z[m & w_all]
-        cal = calibrate(Z[m & ~w_all], Z[m & w_all])
-        add = closure(np.clip(X + raw[m & ~w_all].mean(0) - X.mean(0), 0, None))
-        preds = {"no correction": closure(X), "additive shift (wt%)": add,
-                 "clr median shift": clr_inv(Zt + np.median(Z[m & ~w_all], 0) - np.median(Zt, 0)),
-                 "clr mean shift": clr_inv(Zt + shift[ty]), "calibrated clr shift": clr_inv(predict_calibrated(Zt, cal))}
-        jj = [OX.index(o) for o in ["SiO2", "K2O", "CaO", "Al2O3", "CuO", "PbO", "BaO", "P2O5"]]
-        for name, P in preds.items():
-            inside = (P[:, jj] >= lo_[jj] - 1e-9) & (P[:, jj] <= hi_[jj] + 1e-9)
-            rows.append({"type": ty, "model": name, "n_points": len(P), "share_values_in_range": float(inside.mean()),
-                         "points_all_in_range": int(inside.all(1).sum())})
-    pd.DataFrame(rows).to_csv(RES / "q1_correction_plausibility.csv", index=False)
-
-
     # ---------------- Q2: separability of single oxides, decision tree, random forest
     from sklearn.ensemble import RandomForestClassifier
     from sklearn.tree import DecisionTreeClassifier
@@ -925,4 +799,6 @@ def extended(art, V, unk, Z, Zc, shift, sub, feats, out):
 
 
 if __name__ == "__main__":
+    from artefacts import analyse
     main()
+    analyse()

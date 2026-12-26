@@ -1,18 +1,30 @@
 # Ancient glass composition analysis (CUMCM 2022, Problem C)
 
-Undergraduate mathematical-modelling training project (Southwest Petroleum University, 2023). All analyses are implemented in Python and treat the oxide percentages as compositional (log-ratio) data; artefact attributes are tested on artefacts, and every model is validated by leaving whole artefacts out.
+Mathematical-modelling training project at Southwest Petroleum University (2023).
+The [report](report/main.pdf) compares surface chemistry within glass types, estimates
+unweathered compositions and assigns types to eight unknown objects.
 
-**Report:** [report/main.pdf](report/main.pdf)
+## Results
 
-## Main results
-
-- Surface weathering is associated with glass type (Fisher exact p = 0.011; 70% of Pb–Ba vs 33% of high-K artefacts weathered). Decoration looks unrelated in the pooled table (p = 0.10), but within high-K glass the six weathered artefacts are exactly the six decoration-B artefacts (p = 5.4 × 10⁻⁵); colour is unrelated in both types.
-- Weathering raises SiO₂ in high-K glass (median 65.5% → 93.5%) and lowers it in Pb–Ba glass (54.6% → 25.0%) while enriching PbO (20.1% → 44.1%) and P₂O₅ (0.19% → 4.97%).
-- A calibrated weathering correction in clr coordinates (best linear predictor under a perturbation model with artefact-specific noise) predicts the pre-weathering composition. On the two artefacts with both weathered and unweathered spots it lowers the mean absolute error of the major oxides from 7.30 to 3.40 and from 8.09 to 4.62 percentage points, and 23 of 26 corrected Pb–Ba points fall inside the range of unweathered glass.
-- PbO + BaO separates the two types without error (high-K ≤ 4.27%, Pb–Ba ≥ 14.34%; threshold 9.3%), confirmed by a classification tree, a random forest and a log-ratio logistic model in leave-one-artefact-out validation (67, 67 and 66 of 67 points).
-- Pb–Ba glass divides into four sub-classes (copper-free, impurity-bearing, barium-free, low-impurity) that k-means reproduces exactly and that are stable to measurement noise (mean ARI 0.91 at 10%); the gap statistic shows that they partition a graded continuum. High-K glass has no supported sub-classes.
-- The 8 unknown artefacts get the same type from the rule, the logistic model and an Aitchison-distance classifier (A1, A6, A7 high-K; the others Pb–Ba), unchanged under 40% multiplicative noise and all detection-limit and regularisation settings.
-- Two of 55 oxide-pair correlations differ between the types after FDR control, most clearly Fe₂O₃–CuO (r = 0.62 in high-K vs −0.49 in Pb–Ba).
+* Among 58 artefacts, 28 of 40 Pb–Ba and six of 18 high-K objects show weathering
+  (Fisher p = 0.0113). In the high-K group the six weathered objects are exactly
+  those with decoration B. Ordinary-site profiles give multivariate permutation
+  p-values of 0.251 and 0.062 for high-K and Pb–Ba glass.
+* On the two paired objects, the median log-ratio shift yields errors of 2.81 and
+  3.63 percentage points on seven major oxides. A baseline using only the
+  unweathered training mean gives 1.98 and 4.42. The calibrated shift places all
+  seven estimates inside the observed unweathered ranges at 25 of 26 Pb–Ba sites.
+* A PbO + BaO threshold fitted separately in each of 56 leave-one-artefact-out
+  folds classifies 67 of 67 sites correctly. The 4-group Ward partition describes
+  chemical variation within Pb–Ba glass. No high-K cut from 2 to 5 groups meets
+  the minimum group size.
+* A1, A6 and A7 fall in the high-K group. The remaining five fall in Pb–Ba.
+  With log-scale noise of 0.40 the threshold changes A5’s assignment in 8.91% of
+  100,000 draws. The logistic model retained A5 in 2,000 of 2,000 trials.
+* The largest difference in weathering-adjusted correlations between glass types
+  is Fe₂O₃–CuO. With one ordinary-site profile per object the correlations are
+  0.797 and −0.447. The difference has a pointwise 95% bootstrap interval of
+  [0.514, 1.552].
 
 ## Contents
 
@@ -21,6 +33,8 @@ Undergraduate mathematical-modelling training project (Southwest Petroleum Unive
 | `data/attachment.xlsx` | Contest data (sheet 1: 58 artefacts; sheet 2: 69 sampling points; sheet 3: 8 unknowns) |
 | `data/problem_C_2022.pdf` | Problem statement (Chinese) |
 | `code/run_all.py` | Complete analysis; writes every table and figure |
+| `code/composition.py` | Shared sampling labels, closure and log-ratio transforms |
+| `code/artefacts.py` | Ordinary-site inference, grouped margins, benchmarks and whole-object resampling |
 | `results/` | CSV/JSON outputs; `results/figures/` PDF + PNG figures |
 | `report/main.tex`, `report/main.pdf` | Report |
 
@@ -33,7 +47,9 @@ python code/run_all.py      # about 1 minute
 cd report && latexmk -pdf main.tex
 ```
 
-Fixed seeds (2022 for the main analysis, 2023 for the additional checks). Tested with Python 3.9 on macOS 27.2 (Apple M5) and on Linux x86-64 with the pinned versions; outputs agree up to floating-point rounding.
+The grouped analyses run independently with `python code/artefacts.py`.
+The point analyses use seeds 2022 and 2023. Seeds 10261–10263 separate
+ordinary-site inference, threshold perturbations and reconstruction intervals.
 
 | Report item | Output file (in `results/`) |
 |---|---|
@@ -48,3 +64,7 @@ Fixed seeds (2022 for the main analysis, 2023 for the additional checks). Tested
 | Table 7 (unknown artefacts) | `q3_unknown_classification.csv`, `q3_unknown_subclass.csv` |
 | Fig. 7, Problem 4 | `q4_within_type_pairs.csv`, `q4_clr_correlation_*.csv`, `q4_correlation_differences.csv`, `q4_bootstrap_intervals.csv`, `figures/q4_correlations.pdf` |
 | Table 8 (sensitivity to δ, correction estimator and C) | `q5_sensitivity_delta_C.csv` |
+| Ordinary-site centre tests and partial correlations | `q1_ordinary_sites.csv`, `q4_ordinary_sites.csv` |
+| Mean and geometric-centre comparisons | `q1_location_benchmarks.csv` |
+| Median reconstructions with 90% resampling intervals | `q1_median_reconstructions.csv` |
+| Held-out threshold and noise comparisons | `q2_heldout_margin.csv`, `q3_threshold_sensitivity.csv` |
