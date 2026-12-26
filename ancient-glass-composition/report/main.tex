@@ -31,6 +31,10 @@
 \rhead{\small Page \thepage\ of \pageref*{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
 
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\AddToHook{cmd/bibitem/before}{\interlinepenalty=10000}
 \begin{document}
 
 %% ================================================================== Summary
@@ -357,7 +361,7 @@ The weathered Pb--Ba points lie on one side of the unweathered cloud, and the co
 For the Pb--Ba point 02, for example, the prediction is \ox{SiO_2} 63.0\% (90\% interval 57.5--68.2\%) and PbO 21.3\% (17.4--25.3\%), against measured values of 36.3\% and 47.4\% on the weathered surface.
 For the high-K point 07 it is \ox{SiO_2} 79.8\% (68.0--86.0\%) with \ox{K_2O} 0.48\% (0.03--9.05\%): potassium was not detected on this surface, so the model can only say that it was low and very uncertain.
 The intervals of high-K glass are generally wide, which reflects the six weathered points from which its correction is estimated.
-For the same reason, four high-K points with a residual \ox{K_2O} of 0.6--1.0\% receive predictions of 16--22\% \ox{K_2O}, above the largest value (14.5\%) found on unweathered high-K glass; these values should be read as indicating a potassium-rich original glass, not as precise reconstructions.
+Four high-K points retain 0.6--1.0\% \ox{K_2O}. Their predicted concentrations of 16--22\% exceed the maximum of 14.5\% measured on unweathered high-K glass. These extrapolations suggest potassium-rich glass, but the data give little guidance on the original concentration above 14.5\%.
 
 \subsection{Model Testing}
 On artefacts 49 and 50, an unweathered spot supplies a within-object reference. Spatial heterogeneity can also contribute to the discrepancy between spots.
@@ -446,7 +450,7 @@ An $\ell_2$-regularised logistic regression on the 14 clr coordinates, finally, 
 All three methods therefore point to lead as the decisive variable, and the rule \cref{eq:rule} is as accurate as the more complex models while being directly interpretable.
 
 \subsection{Ward clustering and chemical profiles}
-Within each type, sub-classes should reflect differences in recipe or raw materials, not differences in weathering, so we cluster the weathering-corrected clr coordinates, $z+\hat\Delta_t$ for weathered points.
+To compare recipes and raw materials within type $t$, we cluster the clr coordinates after adding the common weathering shift $\hat\Delta_t$ to each weathered point. Unweathered points retain their measured coordinates.
 A common shift preserves within-status differences between points. Calibrating each coordinate would contract some of those differences before clustering.
 For each type, six oxides that carry its chemical variation are used: \ox{K_2O}, CaO, \ox{Al_2O_3}, \ox{Fe_2O_3}, CuO and \ox{SiO_2} for high-K glass, and PbO, BaO, \ox{SiO_2}, CuO, \ox{P_2O_5} and \ox{Al_2O_3} for Pb--Ba glass; the coordinates are standardised to unit variance so that each oxide has equal weight.
 
@@ -507,7 +511,7 @@ The best unconstrained partition, with a silhouette of 0.48 at $k=2$, separates 
 A division is rational if it does not depend on the particular algorithm and if the data contain a structure that it describes.
 For the first point, we compare the Ward partition with four alternatives at the same $k$ by the adjusted Rand index \citep{hubert1985}, which is 1 for identical partitions and close to 0 for unrelated ones (\cref{tab:rat}).
 k-means reproduces the Ward partition exactly in both types and complete linkage almost exactly (ARI 0.95 for Pb--Ba glass), whereas average linkage and a Gaussian mixture with diagonal covariances split off single points and agree less.
-Clustering on all 14 clr coordinates instead of six oxides gives a quite different partition of Pb--Ba glass (ARI 0.33), because the eight additional coordinates are mostly trace oxides near the detection limit, whose replaced values add noise; this is why we cluster on the oxides that carry the chemistry of each type.
+For Pb--Ba glass, the partition based on all 14 clr coordinates agrees only weakly with the six-oxide partition (ARI 0.33). Most of the eight additional oxides occur near the detection limit, where the replacement of zeros can strongly affect log-ratios. We use the six-oxide partition for chemical interpretation.
 
 \begin{table}[ht]
 \centering
