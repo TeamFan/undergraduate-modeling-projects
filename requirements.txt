@@ -1,4 +1,4 @@
-# Python 3.9 (tested on macOS 27.2, Apple M5). Exact versions used to produce the results.
+# Python 3.9 reference environment for the course experiments.
 numpy==2.0.2
 scipy==1.13.1
 pandas==2.3.3
