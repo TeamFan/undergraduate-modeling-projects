@@ -9,13 +9,13 @@ My [bachelor's thesis on thyroid cancer recurrence](https://github.com/TeamFan/t
 | [medical-warehouse-location](medical-warehouse-location/) | SWPU modelling contest 2023, Problem A (team, third prize) | Spherical vertex condition, subset dynamic programming, Pareto route covers, joint location and routing | [PDF](medical-warehouse-location/report/main.pdf) |
 | [supplier-selection-planning](supplier-selection-planning/) | CUMCM 2021 Problem C (training exercise, 2023) | Order-size forecasts, exact supplier count on scenarios, integer reservations, inventory feedback | [PDF](supplier-selection-planning/report/main.pdf) |
 | [mpi-black-scholes](mpi-black-scholes/) | Course project, Large-Scale Scientific Computing (2024) | MPI block streams, conditional Monte Carlo for Asian calls, Crank–Nicolson and gamma convergence, scaling | [PDF](mpi-black-scholes/report/main.pdf) |
-| [radon-reconstruction](radon-reconstruction/) | Course project, Scientific Computing Applications (2024) | Over/underdetermined systems, SVD, FBP, LSQR, Tikhonov, TV (Chambolle–Pock) | [PDF](radon-reconstruction/report/main.pdf) |
+| [radon-reconstruction](radon-reconstruction/) | Course project, Scientific Computing Applications (2024) | Numerical rank, detector footprints, LSQR, Tikhonov and TV with held-out rays | [PDF](radon-reconstruction/report/main.pdf) |
 | [ancient-glass-composition](ancient-glass-composition/) | CUMCM 2022 Problem C (training exercise, 2023) | Log-ratios, exact tests, held-out artefact classification, Ward clustering, whole-object resampling | [PDF](ancient-glass-composition/report/main.pdf) |
 
 ## Requirements
 
 - Python 3.9 with the pinned packages in [`requirements.txt`](requirements.txt). The `mpich` wheel provides `mpiexec` for the MPI project, so no system MPI is needed.
-- The depot calculations use a C++17 compiler. Rendering those plots also uses pdfLaTeX, standalone, PGFPlots and pdftoppm.
+- The depot and tomography calculations use a C++17 compiler. Rendering the depot plots also uses pdfLaTeX, standalone, PGFPlots and pdftoppm.
 - Compiling the reports uses a TeX distribution with pdfLaTeX and `latexmk`.
 
 ```bash

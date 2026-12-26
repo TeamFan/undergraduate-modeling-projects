@@ -1,6 +1,8 @@
-"""Spectral analysis of the projection matrices on the 100 x 100 grid: rank, null
-space, conditioning, the null-space error bound of Proposition 3.1 and the
-discrete Picard plot.
+"""Numerical ranks, projections onto retained modes and Picard coefficients.
+
+Rank and nullity columns use a relative cutoff. The field null_fraction is
+the discarded norm fraction, and ls_residual_floor uses the same truncation.
+The exact null-space bound in the paper uses the mathematical rank.
 
     python code/spectral.py
 
@@ -15,12 +17,12 @@ import pandas as pd
 from common import ANGLES, N, PHANTOMS, RES, add_noise, coarse, make_data, phantoms_fine
 from tomo import angles, system_matrix
 
-RANK_TOL = 1e-7          # singular values below RANK_TOL * sigma_1 are treated as zero (eigenvalue accuracy ~1e-8)
+RANK_TOL = 1e-7          # relative singular-value cutoff for the Gram eigensolver
 
 
 def spectrum(A):
-    """Singular values and an orthonormal basis of range(A^T), from the smaller Gram matrix.
-    Returns (sigma descending, V with columns = right singular vectors for sigma > 0 or None, U or None)."""
+    """Singular values and the corresponding right or left basis, from the smaller Gram matrix.
+    Returns (sigma descending, V with columns = right singular vectors for the larger data space or None, U or None)."""
     M, n = A.shape
     if M < n:
         lam, U = np.linalg.eigh((A @ A.T).toarray())

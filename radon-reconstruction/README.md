@@ -1,52 +1,56 @@
-# Sparse-view image reconstruction from Radon projections
+# Sparse-view reconstruction from Radon projections
 
-Course project, *Scientific Computing Applications and Practice* (Southwest Petroleum University, June–July 2024).
-The parallel-beam projection matrix of a 100 × 100 image is assembled explicitly for 5 to 180 angles, so that its rank, null space and singular values can be computed exactly. Filtered back-projection (FBP), LSQR, Tikhonov regularisation and total-variation (TV) regularisation (Chambolle–Pock) are compared on data simulated on a four-times finer grid, with oracle parameters and with the discrepancy principle, for two phantoms, three noise levels and three noise realisations.
+Scientific Computing Applications and Practice, Southwest Petroleum University, June–July 2024
 
-**Report:** [report/main.pdf](report/main.pdf)
+[Paper](report/main.pdf) · [LaTeX](report/main.tex) · [Reconstruction errors](results/selection.csv)
 
-## Main results
+How much can a finer reconstruction grid recover when the scanner records the same rays? I simulate parallel-beam scans of the digits “0038” and the Shepp–Logan phantom on a 400 × 400 grid. The detector has 143 bins per view. All methods return a 100 × 100 image for scoring against block averages of the original.
 
-- With 10 angles the 1,430 equations have rank 1,243, so 88% of the 10,000-dimensional image space is invisible to the measurements. With 90 and 180 angles the systems have full column rank, but condition numbers of 4.3 × 10⁶ and 1.4 × 10⁴.
-- Every method whose output lies in the range of Aᵀ (FBP before clipping, LSQR from zero, Tikhonov) has a relative error at least equal to the null-space fraction of the object (Proposition 3.1). With 10 angles this bound is 0.734 for the "0038" digits phantom and 0.511 for Shepp–Logan; LSQR and Tikhonov reach 0.742/0.741 and 0.521/0.519.
-- TV is the only method that beats the bound: 0.246 (digits) and 0.301 (Shepp–Logan) at 10 angles with 1% noise, against 1.21 and 0.74 for FBP. At 180 angles FBP, LSQR and Tikhonov reach 0.19–0.23 on the digits phantom and TV 0.10.
-- The discretisation (model) error of 6–8% (digits) and 2–3% (Shepp–Logan) dominates 1% noise. The discrepancy principle with the noise level alone fails (relative errors near 1 for LSQR and Tikhonov at 180 angles); with the total data error it matches the oracle to within 0.01 in almost all cases.
-- Generating the data with the reconstruction operator itself (inverse crime) would have lowered the TV error at 180 angles from 0.101 to 0.013.
-- A restricted angular range is more damaging than few angles: 90 angles over 90° give TV 0.429 on the digits phantom, worse than 10 angles over 180°.
+## Geometry and parameter selection
 
-## Contents
+With ten views, the point projector has 1,430 rows and numerical rank 1,243 at a relative singular-value cutoff of 10⁻⁷. The discarded directions account for 73.4% of the norm of the digits and 51.1% of the norm of Shepp–Logan. A lower bound from the exact null space applies to reconstructions in the row space. The numerical projections depend on the cutoff. With 90 and 180 views both matrices have full numerical column rank, with condition numbers of 4.32 × 10⁶ and 1.44 × 10⁴.
 
-| Path | Content |
-|---|---|
-| `code/tomo.py` | Pixel-driven projector, phantoms, FBP (Ram–Lak, Shepp–Logan, Hann), LSQR, Tikhonov, TV (primal–dual), error measures |
-| `code/common.py` | Grids, angle sets, noise levels, parameter grids, data simulation on the fine grid |
-| `code/sweep.py` | Main experiment: all methods, angles, noise levels, seeds and parameters; oracle and discrepancy selection; inverse-crime comparison |
-| `code/spectral.py` | Rank, singular values, null-space bound and Picard coefficients on the 100 × 100 grid |
-| `code/ablations.py` | FBP filter windows, limited-angle data, TV convergence, timing |
-| `code/figures.py` | All figures from the files in `results/` |
-| `code/run_all.py` | Runs the four scripts above in order |
-| `results/` | CSV, NPZ and figure outputs (`results/figures/`, PDF and PNG) |
-| `report/main.tex`, `report/main.pdf` | Report |
+The baseline compares filtered back-projection, LSQR, Tikhonov regularisation and total variation (TV). The [sweep](results/all_runs.csv) contains 2,940 fits to fine-grid measurements and 1,260 controls with matching projection and reconstruction geometry. The grid oracle uses the image to choose a parameter. The discrepancy rule comes within 0.01 of its mean relative error in 27 of 72 comparisons using the noise norm and 61 using the total data error. The latter requires the true image.
 
-## Reproduce
+To choose a TV penalty from the scan, I hide 17 bins per view, fit seven weights on the remaining measurements and select the weight with the smallest prediction error on the hidden bins. The selected fit then uses all the measurements. A primal–dual gap bounds the optimisation error of each refit.
+
+## Reconstruction accuracy
+
+The entries are mean relative image errors at 1% noise over three realisations. The two binned projectors integrate a pixel footprint over the detector channels. The last column averages each 2 × 2 block of the fitted image before scoring.
+
+| Phantom | Views | Point, 100 × 100 | Binned, 100 × 100 | Binned, 200 × 200 |
+|---|---:|---:|---:|---:|
+| Digits | 10 | 0.2643 | 0.2275 | 0.1314 |
+| Digits | 45 | 0.1115 | 0.1056 | 0.0427 |
+| Digits | 180 | 0.0977 | 0.0958 | 0.0326 |
+| Shepp–Logan | 10 | 0.2314 | 0.2316 | 0.1691 |
+| Shepp–Logan | 45 | 0.0890 | 0.0856 | 0.0478 |
+| Shepp–Logan | 180 | 0.0991 | 0.0918 | 0.0316 |
+
+Across both noise levels (1% and 5%), the finer grid has lower image error than both coarse projectors on all 36 paired scans. The size of the gain varies with the image and the noise. For Shepp–Logan at 45 views and 5% noise, refining the binned grid lowers the error from 0.1334 to 0.1283. The study fixes relative noise at each view count, so it does not establish an optimal allocation of a fixed radiation dose.
+
+## Reproduction
+
+Run these commands from this directory with the [Python dependencies](../requirements.txt) and a C++17 compiler on a Unix-like system. The masked fits compile the projection kernel in a temporary directory using `CXX` (default `c++`). Spectral calculations store dense Gram matrices of up to 10,000 × 10,000 entries and require several gigabytes of memory.
 
 ```bash
-pip install -r ../requirements.txt
-python code/run_all.py            # about 45 minutes on 4 cores; noise seeds fixed
-python code/run_all.py figures    # redraw all figures from results/ (seconds)
+python -m unittest discover -s code
+python code/run_all.py
 ```
 
-`sweep.py` runs its 18 jobs in a pool of four processes (about 18 minutes); `spectral.py` needs a few GB of memory for the dense 10,000 × 10,000 Gram matrices (about 10 minutes); `ablations.py` reads the oracle TV parameters from `results/best_by_method.csv` (about 16 minutes). The digits phantom is rendered with the DejaVu Sans font shipped with matplotlib, so it is the same on every platform. Timings in `results/timing.csv` (report Section 5.8) are single-core measurements and depend on the machine.
+The plots and paper can also be built directly from the archived arrays.
 
-| Report item | Script | Output file |
+```bash
+python code/run_all.py figures
+latexmk -cd -pdf report/main.tex
+```
+
+| Calculation | Source | Numerical output |
 |---|---|---|
-| Table 1, Fig. 1(a), Fig. 2 | `spectral.py` | `results/system_sizes.csv`, `results/singular_values.csv`, `results/nullspace_bound.csv`, `results/nullspace_digits_10.npz` |
-| Fig. 1(b) (Picard plot), residual floors | `spectral.py` | `results/picard.csv`, `results/nullspace_bound.csv` |
-| Fig. 3, Table 2 | `sweep.py` | `results/best_by_method.csv` (every run: `results/all_runs.csv`) |
-| Fig. 4 | `sweep.py` | `results/recon_examples.npz` |
-| Fig. 5 | `sweep.py` | `results/lsqr_paths.csv`, `results/all_runs.csv` |
-| Table 3 (discrepancy principle) | `sweep.py` | `results/discrepancy.csv` |
-| Table 4 (inverse crime) | `sweep.py` | `results/inverse_crime.csv` |
-| Table 5 (FBP windows) | `ablations.py` | `results/fbp_windows.csv` |
-| Table 6 (limited angle) | `ablations.py` | `results/limited_angle.csv` |
-| Fig. 6, Section 5.8 | `ablations.py` | `results/tv_convergence.csv`, `results/timing.csv` |
+| Discrete projector, phantoms and solvers | [tomo.py](code/tomo.py), [common.py](code/common.py) | [Example reconstructions](results/recon_examples.npz) |
+| Numerical rank and spectral projections | [spectral.py](code/spectral.py) | [Dimensions](results/system_sizes.csv), [singular values](results/singular_values.csv), [discarded components](results/nullspace_bound.csv), [Picard coefficients](results/picard.csv) |
+| Baseline and matched controls | [sweep.py](code/sweep.py) | [Oracle](results/best_by_method.csv), [discrepancy](results/discrepancy.csv), [matched data](results/inverse_crime.csv), [LSQR paths](results/lsqr_paths.csv) |
+| Windows, angle limits and convergence | [ablations.py](code/ablations.py) | [Filters](results/fbp_windows.csv), [limited angles](results/limited_angle.csv), [TV iterations](results/tv_convergence.csv), [timings](results/timing.csv) |
+| Pixel footprints and masked selection | [footprint.py](code/footprint.py), [beam.cpp](code/beam.cpp), [selection.py](code/selection.py) | [Candidate scores](results/selection_path.csv), [refits and second mask](results/selection.csv), [images](results/selected_examples.npz) |
+| Longer paths with two smaller weights | [path_length.py](code/path_length.py) | [Candidate scores](results/long_path.csv), [refits](results/long_refit.csv) |
+| Figures | [figures.py](code/figures.py), [selected_figure.py](code/selected_figure.py) | [Plots and image panels](results/figures/) |

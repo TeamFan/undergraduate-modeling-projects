@@ -4,14 +4,12 @@ algorithms (FBP, LSQR, Tikhonov, TV-regularised primal-dual) and error measures.
 import os
 
 import numpy as np
-import scipy.sparse as sp
-from scipy.sparse.linalg import lsqr
 from PIL import Image, ImageDraw, ImageFont
 
 
 # ------------------------------------------------------------------ phantoms
 def _font(size):
-    """DejaVu Sans as shipped with matplotlib, so that the phantom is identical on every platform."""
+    """DejaVu Sans from the plotting package for the digit phantom."""
     import matplotlib
     path = os.path.join(matplotlib.get_data_path(), "fonts", "ttf", "DejaVuSans.ttf")
     return ImageFont.truetype(path, size=size)
@@ -22,8 +20,14 @@ def digits_phantom(n=100, text="0038"):
     img = Image.new("L", (n, n), 0)
     draw = ImageDraw.Draw(img)
     font = _font(int(0.16 * n))
-    w = draw.textlength(text, font=font)
-    draw.text(((n - w) / 2, 0.38 * n), text, fill=255, font=font)
+    if n == 400 and text == "0038":
+        # Fix the glyph origins used on the 400-pixel simulation grid.
+        # Kerning and rounding otherwise depend on the text layout backend.
+        for x, glyph in zip((119,159,200,241), text):
+            draw.text((x,152),glyph,fill=255,font=font)
+    else:
+        width = draw.textlength(text, font=font)
+        draw.text(((n - width)/2,0.38*n),text,fill=255,font=font)
     return np.asarray(img, float) / 255.0
 
 
@@ -41,6 +45,7 @@ def system_matrix(n, angles_deg, n_det=None):
     its mass is split linearly between the two detector bins adjacent to
     s = x cos(theta) + y sin(theta).  Row index = angle * n_det + bin.
     Returns a CSR matrix of shape (len(angles) * n_det, n * n) and n_det."""
+    import scipy.sparse as sp
     if n_det is None:
         n_det = int(np.ceil(np.sqrt(2) * n)) + 1
     c = (n - 1) / 2.0
@@ -169,6 +174,7 @@ def lsqr_path(P, b, kmax, record=(), x_true=None):
 
 def tikhonov(A, b, lam, iters=500):
     """argmin ||A x - b||^2 + lam^2 ||x||^2 by damped LSQR."""
+    from scipy.sparse.linalg import lsqr
     return lsqr(A, b, damp=lam, iter_lim=iters, atol=1e-10, btol=1e-10)[0]
 
 
@@ -205,7 +211,7 @@ def op_norm(P, iters=50, seed=0):
 def tv_pdhg(P, b, n, lam, iters=600, nonneg=True, LA=None, history=None, x_true=None):
     """min_{x >= 0} 1/2 ||A x - b||^2 + lam TV(x)   (isotropic TV)
     by the primal-dual hybrid gradient method of Chambolle and Pock (2011)
-    with K = [A; lam grad], ||grad||^2 <= 8 and tau = sigma = 0.99 / ||K||.
+    with K = [A; lam grad], ||grad||^2 <= 8 and tau = sigma = 0.99 / sqrt(LA**2 + 8*lam**2).
     If `history` is a list, (iteration, objective, relative error) is appended every 10 iterations."""
     if LA is None:
         LA = op_norm(P)
