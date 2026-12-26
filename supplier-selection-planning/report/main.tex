@@ -3,7 +3,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{microtype}
-\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage[hmargin=25mm,vmargin=24mm,headheight=14pt]{geometry}
 \setlength{\emergencystretch}{2em}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{amsmath,amssymb,amsthm}
@@ -829,7 +829,7 @@ It provides a common valuation for all policies, without an assumption about res
 \Cref{tab:balance} shows how strongly the comparison depends on the closing balance.
 The smaller supplier portfolio saves 18{,}872 purchase units in the pooled simulation but carries $25{,}952\units$ less product at the end.
 At $v=0.72$ the difference falls to 187 purchase units.
-The principal benefit is lower capital committed to stock over the horizon.
+Lower average inventory also reduces the capital tied up in stock over the horizon.
 A plant with costly order adjustments would need to compare that financing benefit with the cost of changing its reservations.
 
 \begin{table}[htbp]
@@ -866,6 +866,17 @@ It reserves three full carrier loads and a partial fourth in week one.
 If S374 cannot assure that first shipment, holding another $6{,}000\units$ of product equivalent before production starts offers a specific alternative to accepting a high risk of a reserve breach.
 The delivery history supports an A-first schedule when transport volume is a priority.
 The choice between that schedule and the lower purchase-cost objective depends on the freight rate and on the response of C suppliers to large orders.
+
+The choice also depends on how the plant values its final stock.
+With the order-size distribution, the break-even freight rate is
+about 0.202 in C-price units per cubic metre when the comparison
+includes purchase and shipment costs alone.
+Crediting the closing balance at 0.72 per unit of product brings
+that threshold down to 0.036. The other two distributions give a
+threshold of 0.026 after the credit. A rate of at least 0.037 therefore
+favours the A-first plan in all three comparisons at this valuation,
+holding storage charges fixed. A warehouse tariff would require a
+record of which grades the plant consumes each week.
 
 For expansion, the first decision is whether the plant can secure repeated deliveries near each supplier's strongest four-week level.
 One additional observed run cuts the service-based limit by nearly a quarter even though the membership of the top 50 is unchanged.
