@@ -1,8 +1,8 @@
 # Parallel Monte Carlo and finite-difference pricing in the Black–Scholes model
 
-Course project in Large-Scale Scientific Computing Infrastructure, Southwest Petroleum University, 2024.
+Course project in Large-Scale Scientific Computing Infrastructure, 2024.
 
-[Report](report/main.pdf) · [LaTeX source](report/main.tex) · [Numerical results](results/)
+[Report](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/mpi-black-scholes/report/main.pdf) · [LaTeX](report/main.tex) · [Numerical results](results/)
 
 ## Pricing and precision
 
@@ -24,6 +24,7 @@ python3 code/experiments.py
 python3 code/refinement.py
 python3 code/diagnostics.py
 python3 code/comparisons.py
+latexmk -cd -pdf report/main.tex
 ```
 
 The conditional study provides the independent price reference for the conventional convergence plots. The diagnostics and comparisons read the included scaling runs. To collect fresh MPI timings, run `python3 code/benchmark.py` before the diagnostics and comparisons. This measures the ordinary joint European and Asian path kernel.
