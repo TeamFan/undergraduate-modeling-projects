@@ -1,66 +1,43 @@
-# Undergraduate modelling and scientific-computing projects
+# Undergraduate modelling and scientific computing
 
-Five projects from my B.Sc. in Information and Computing Sciences at Southwest Petroleum University (2021–2025), covering facility location and vehicle routing, stochastic supply planning, parallel option pricing, tomographic reconstruction and compositional data analysis. Each folder contains the code, numerical results, figures and a report with its LaTeX source. The contest projects also include their data files.
+Five projects on routing, production planning, parallel computation,
+inverse problems and compositional data. Each project page links the
+results to the code and gives the commands for that experiment.
 
-My [bachelor's thesis on thyroid cancer recurrence](https://github.com/TeamFan/thyroid-cancer-recurrence) is in a separate repository.
+| Project | Setting | Report |
+| --- | --- | --- |
+| [Medical supplies and helicopter routes](medical-warehouse-location/) | 2023 university modelling contest, Problem A, team entry | [PDF](medical-warehouse-location/report/main.pdf) · [Download](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/medical-warehouse-location/report/main.pdf) · [TeX](medical-warehouse-location/report/main.tex) |
+| [Supplier selection and carrier allocation](supplier-selection-planning/) | 2023 training project on CUMCM 2021, Problem C | [PDF](supplier-selection-planning/report/main.pdf) · [Download](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/supplier-selection-planning/report/main.pdf) · [TeX](supplier-selection-planning/report/main.tex) |
+| [Parallel option pricing with MPI](mpi-black-scholes/) | Large-scale scientific computing, 2024 | [PDF](mpi-black-scholes/report/main.pdf) · [Download](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/mpi-black-scholes/report/main.pdf) · [TeX](mpi-black-scholes/report/main.tex) |
+| [Sparse-view Radon reconstruction](radon-reconstruction/) | Scientific computing applications, 2024 | [PDF](radon-reconstruction/report/main.pdf) · [Download](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/radon-reconstruction/report/main.pdf) · [TeX](radon-reconstruction/report/main.tex) |
+| [Chemical composition of ancient glass](ancient-glass-composition/) | 2023 training project on CUMCM 2022, Problem C | [PDF](ancient-glass-composition/report/main.pdf) · [Download](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/ancient-glass-composition/report/main.pdf) · [TeX](ancient-glass-composition/report/main.tex) |
 
-| Project | Setting | Methods | Report |
-|---|---|---|---|
-| [medical-warehouse-location](medical-warehouse-location/) | SWPU modelling contest 2023, Problem A (team, third prize) | Spherical vertex condition, subset dynamic programming, Pareto route covers, joint location and routing | [PDF](medical-warehouse-location/report/main.pdf) |
-| [supplier-selection-planning](supplier-selection-planning/) | CUMCM 2021 Problem C (training exercise, 2023) | Order-size forecasts, exact supplier count on scenarios, integer reservations, inventory feedback | [PDF](supplier-selection-planning/report/main.pdf) |
-| [mpi-black-scholes](mpi-black-scholes/) | Course project, Large-Scale Scientific Computing (2024) | MPI block streams, conditional Monte Carlo for Asian calls, Crank–Nicolson and gamma convergence, scaling | [PDF](mpi-black-scholes/report/main.pdf) |
-| [radon-reconstruction](radon-reconstruction/) | Course project, Scientific Computing Applications (2024) | Numerical rank, detector footprints, LSQR, Tikhonov and TV with held-out rays | [PDF](radon-reconstruction/report/main.pdf) |
-| [ancient-glass-composition](ancient-glass-composition/) | CUMCM 2022 Problem C (training exercise, 2023) | Log-ratios, exact tests, held-out artefact classification, Ward clustering, whole-object resampling | [PDF](ancient-glass-composition/report/main.pdf) |
+The [BibTeX file](CITATION.bib) contains one entry per report. The
+[bachelor's thesis on thyroid cancer recurrence](https://github.com/TeamFan/thyroid-cancer-recurrence)
+has its own repository.
 
-## Requirements
+## Reading and reproducing the reports
 
-- Python 3.9 with the pinned packages in [`requirements.txt`](requirements.txt). The `mpich` wheel provides `mpiexec` for the MPI project, so no system MPI is needed.
-- The depot and tomography calculations use a C++17 compiler. Rendering the depot plots also uses pdfLaTeX, standalone, PGFPlots and pdftoppm.
-- Compiling the reports uses a TeX distribution with pdfLaTeX and `latexmk`.
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-## Reproducing the results
-
-Run the commands below from the repository root. The project folders give data sources, parameter settings and links to the results. Scaling times depend on the machine and the process layout.
-
-| Project | Command |
-|---|---|
-| medical-warehouse-location | `python medical-warehouse-location/code/run_all.py` |
-| supplier-selection-planning | `python supplier-selection-planning/code/run_all.py` |
-| | `python supplier-selection-planning/code/supplementary.py` |
-| | `python supplier-selection-planning/code/planning.py` |
-| | `python supplier-selection-planning/code/support.py` |
-| | `python supplier-selection-planning/code/feedback.py` |
-| | `python supplier-selection-planning/code/service.py` |
-| mpi-black-scholes | `python mpi-black-scholes/code/asian_study.py` |
-| | `python mpi-black-scholes/code/experiments.py` |
-| | `python mpi-black-scholes/code/refinement.py` |
-| | `python mpi-black-scholes/code/benchmark.py` |
-| | `python mpi-black-scholes/code/diagnostics.py` |
-| | `python mpi-black-scholes/code/comparisons.py` |
-| radon-reconstruction | `python radon-reconstruction/code/run_all.py` |
-| ancient-glass-composition | `python ancient-glass-composition/code/run_all.py` |
-| | `python ancient-glass-composition/code/artefacts.py` |
-
-## Building the reports
+Each project includes the LaTeX source, report figures and numerical
+results. To compile a report with pdfLaTeX and latexmk, use its project
+directory in the path below. For example, from this repository root run
 
 ```bash
-cd <project>/report && latexmk -pdf main.tex
+latexmk -cd -pdf radon-reconstruction/report/main.tex
 ```
 
-Figures are read from `../results/figures/`, so the reports build from the committed results without rerunning the code.
+The [reference environment](requirements.txt) uses Python 3.9.
+To reproduce the numerical work, install the packages in a separate
+environment with `python -m pip install -r requirements.txt` and follow
+the commands in the individual project folders.
 
-## Repository layout
+- Depot routing and tomography use a C++17 compiler.
+- Drawing the depot maps also uses pdfLaTeX, standalone, PGFPlots and
+  pdftoppm.
+- Only the parallel pricing benchmarks require an MPI launcher.
+  The reference environment uses MPICH and mpi4py.
 
-```text
-<project>/
-├── README.md        # main results, contents, report item → output file
-├── code/            # scripts (run_all.py or equivalent)
-├── data/            # input data (contest attachments where applicable)
-├── results/         # CSV/JSON and figures (PDF + PNG)
-└── report/          # main.tex and compiled main.pdf
-```
+The two CUMCM studies use the original [2021](https://www.mcm.edu.cn/html_cn/node/90d223833c1eb50f899aa096a66c6896.html)
+and [2022](https://www.mcm.edu.cn/html_cn/node/388239ded4b057d37b7b8e51e33fe903.html)
+contest data. The hospital locations, demand and loss rates come from
+the [university contest attachments](medical-warehouse-location/data/).
