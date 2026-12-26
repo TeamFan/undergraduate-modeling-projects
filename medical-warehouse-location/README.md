@@ -22,6 +22,10 @@ At Ziyang, the [68 efficient pairs](results/q3_tradeoff.csv) include a three-air
 
 We compare all [47 sites](results/q4_candidates.csv) using common distance and loss scales. [Chengdu](results/q4_route_detail.csv) saves both kilometres and cargo over the Ziyang compromise. A continuous search from the best grid point leads to [104.2304°E, 30.6217°N](results/q4_local_route_detail.csv). The routes are optimal at that coordinate for the common score. The location search is local.
 
+## Delivery window
+
+With the mileage of the Ziyang compromise, 40 of 47 sites can finish deliveries within the 300 minutes in the loss table. At 15 minutes per stop this falls to 25. The [stop allowances](results/q4_stop_budget.csv) and [timed routes](results/q4_timed_routes.csv) distinguish a common distance cap from the original commitments at Chengdu and the eastern site. At zero stop time the grid site at 104.50°E, 30.75°N minimises loss among the 47 within that mileage, using three aircraft and losing 46.33 kg. The contest comparison uses zero stop time throughout.
+
 ## Calculation
 
 - [Geometry and loss model](code/model.py) compute great-circle distances, tangent gradients and the fitted exponent.
@@ -31,7 +35,7 @@ We compare all [47 sites](results/q4_candidates.csv) using common distance and l
 
 ## Reproduction
 
-Run from this directory with Python, NumPy, pandas, xlrd and a C++17 compiler. The compiler defaults to `c++` and can be set using `CXX`. The calculation reads the three original workbooks in [data](data/). The route tests compare the algorithm with exhaustive permutations and flight splits on 36 small instances.
+Run from this directory with Python, NumPy, pandas, xlrd and a C++17 compiler. The compiler defaults to `c++` and can be set using `CXX`. The calculation reads the three original workbooks in [data](data/). The route tests compare the algorithm with exhaustive permutations and flight splits on 36 small instances and check stop budgets and timed routes on 24 more.
 
 ```sh
 python3 code/test_routes.py

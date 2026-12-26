@@ -77,9 +77,9 @@ struct Network {
             }
         }
     }
-    Path tour(Mask s) const {
+    Path tour(Mask s, int i=-1) const {
         Path route;
-        int i = end[s];
+        if (i<0) i = end[s];
         while (s) {
             route.push_back(i);
             s ^= 1u << i;
@@ -245,12 +245,75 @@ bool insert_label(Labels& labels, double km, double excess) {
     return true;
 }
 
+// For a fixed visited set and final stop the shortest prefix also
+// maximizes the stop time tolerated by the delivery horizon.
+struct StopBudget {
+    const Network& g;
+    double cap, horizon, best = -1., distance = INF;
+    struct Choice { Mask visits; int last; double km, slack; };
+    vector<vector<Choice>> through;
+    vector<Choice> stack, answer;
+    vector<int> order;
+    unordered_map<unsigned, Labels> seen;
+
+    void partition(Mask left, int k, double km, double slack) {
+        if (slack <= best || km + g.cycle[left] > cap + EPS) return;
+        if (!left) {
+            best = slack;
+            distance = km;
+            answer = stack;
+            return;
+        }
+        if (!k || !insert_label(seen[left*(g.fleet+1)+k],km,-slack)) return;
+        int i = *find_if(order.begin(),order.end(),[=](int j) {return left & (1u<<j);});
+        for (const Choice& r : through[i]) {
+            if (r.slack <= best) break;
+            if ((left & r.visits) != r.visits) continue;
+            if (k == 1 && left != r.visits) continue;
+            stack.push_back(r);
+            partition(left ^ r.visits, k-1, km+r.km, min(slack,r.slack));
+            stack.pop_back();
+        }
+    }
+    vector<Path> solve() {
+        through.resize(g.n);
+        for (Mask s=1; s<=g.all; ++s) {
+            const auto lower = g.cycle[g.all ^ s];
+            if (g.load[s]>g.payload || g.cycle[s]>g.range || g.cycle[s]+lower>cap+EPS) continue;
+            for (Mask t=s; t; t &= t-1) {
+                int j = bit(t);
+                double leg = g.H(s,j), total = leg + g.d[j][g.n];
+                if (leg>horizon || total>g.range || total+lower>cap+EPS) continue;
+                double slack = count(s)>1 ? (horizon-leg)/(count(s)-1) : INF;
+                for (Mask z=s; z; z &= z-1)
+                    through[bit(z)].push_back({s,j,total,slack});
+            }
+        }
+        for (int i=0; i<g.n; i++) {
+            order.push_back(i);
+            sort(through[i].begin(),through[i].end(),[](const Choice& a,const Choice& b) {
+                return a.slack>b.slack;
+            });
+        }
+        sort(order.begin(),order.end(),[&](int i,int j){return through[i].size()<through[j].size();});
+        partition(g.all,g.fleet,0,INF);
+        vector<Path> result;
+        for (const auto& r:answer) {
+            auto path = g.tour(r.visits,r.last);
+            reverse(path.begin(),path.end());
+            result.push_back(path);
+        }
+        return result;
+    }
+};
+
 struct Loss {
     const Network& g;
     double cap, best;
     bool limited;
     struct Point { double km, extra; vector<Path> paths; };
     bool frontier = false;
+    double wait = 0, deadline = INF;
     vector<Point> points;
     bool dominated(double km, double extra) const {
         for (const auto& p : points)
@@ -278,6 +341,7 @@ struct Loss {
     void enumerate(Mask s, int i, double km, double extra, double load) {
         Mask rest = g.all ^ s;
         const double back = km + g.d[i][g.n];
+        if (km + (count(s)-1)*wait > deadline + EPS) return;
         if (back > g.range || extra > best + EPS || load > g.payload) return;
         if (limited && km + g.H(rest | (1u << i), i) > cap + EPS) return;
         if (!insert_label(prefix[s*g.n+i], km, extra)) return;
@@ -300,7 +364,7 @@ struct Loss {
             int j = bit(t);
             double arrival = km + g.d[i][j];
             enumerate(s | (1u << j), j, arrival,
-                      extra + max(0., g.loss(j,arrival)-g.direct[j]), load+g.q[j]);
+                      extra + max(0., g.loss(j,arrival+count(s)*wait)-g.direct[j]), load+g.q[j]);
         }
         current.pop_back();
     }
@@ -368,6 +432,25 @@ int main() {
             auto paths=fleets->solve(k,limit,capacity,ceiling);
             cout << paths.size() << " " << fleets->best << " ";
             show(paths);
+        } else if (action == "slack") {
+            double cap, horizon;
+            cin >> cap >> horizon;
+            if (g.cycle.empty()) g.tours();
+            StopBudget problem{g,cap,horizon};
+            auto routes=problem.solve();
+            cout << problem.best << " " << problem.distance << " ";
+            show(routes);
+        } else if (action == "timed") {
+            double cap, ceiling, wait, deadline;
+            cin >> cap >> ceiling >> wait >> deadline;
+            if (g.cycle.empty()) g.tours();
+            Loss problem(g,cap,ceiling);
+            problem.wait = wait;
+            problem.deadline = deadline;
+            problem.solve();
+            if (problem.solution.empty()) throw runtime_error("no timed plan within bounds");
+            cout << problem.distance << " " << g.floor_loss + problem.best << " ";
+            show(problem.solution);
         } else if (action == "box") {
             double cap, ceiling;
             cin >> cap >> ceiling;

@@ -25,7 +25,8 @@ def compile_engine(target):
 class Instance:
     """Distances, local handover and independent reconstruction of all reported plans."""
 
-    def __init__(self, cities, location, exponent=3.0, plateau=False):
+    def __init__(self, cities, location, exponent=3.0, plateau=False, fleet=FLEET):
+        self.fleet = fleet
         d = distance_matrix(location, cities)
         ix = np.flatnonzero(d[0, 1:] > 1.e-9)
         self.names = cities.name_en.to_numpy()[ix].tolist()
@@ -42,12 +43,12 @@ class Instance:
 
     def configure(self, engine):
         n = len(self.names)
-        engine.send(f"{n} {FLEET} {RANGE} {PAYLOAD} 0.12 {self.p} {5*SPEED} {int(self.plateau)}")
+        engine.send(f"{n} {self.fleet} {RANGE} {PAYLOAD} 0.12 {self.p} {5*SPEED} {int(self.plateau)}")
         engine.send(" ".join(map(str, self.q)))
         engine.send(" ".join(map(str, self.d.ravel())))
 
-    def evaluate(self, routes, limit=RANGE, capacity=PAYLOAD):
-        if not 1 <= len(routes) <= FLEET or any(not path for path in routes):
+    def evaluate(self, routes, limit=RANGE, capacity=PAYLOAD, wait=0.):
+        if not 1 <= len(routes) <= self.fleet or any(not path for path in routes):
             raise ValueError("invalid number of flights")
         if sorted(i for path in routes for i in path) != list(range(len(self.names))):
             raise ValueError("missing or repeated destination")
@@ -56,15 +57,16 @@ class Instance:
             carried = float(sum(self.q[path]))
             loads.append(carried)
             elapsed, previous = 0., -1
-            for j in path + [-1]:
+            for stops,j in enumerate(path + [-1]):
                 km = float(self.d[previous, j])
                 legs.append(km)
                 elapsed += km
                 quantity = float(self.q[j]) if j != -1 else 0.
-                loss = quantity * self.rate(elapsed)
+                exposure = elapsed + stops*wait
+                loss = quantity * self.rate(exposure)
                 losses.append(loss)
                 records.append(dict(helicopter=h, hospital=self.names[j] if j != -1 else "(return)",
-                                    leg_km=km, cumulative_km=elapsed, arrival_min=elapsed*60/SPEED,
+                                    leg_km=km, cumulative_km=elapsed, arrival_min=exposure*60/SPEED,
                                     demand_kg=quantity, on_board_before_kg=carried, loss_kg=loss))
                 carried -= quantity
                 previous = j
@@ -109,7 +111,24 @@ class Engine:
     def plan(self, task):
         a, b, paths = self.read().split(maxsplit=2)
         limits = list(map(float, task.split()[2:4])) if task.startswith("fleet") else []
-        plan, _ = self.instance.evaluate(json.loads(paths), *limits)
+        if task.startswith("slack"):
+            if float(a)<0:
+                return None
+            cap, deadline = map(float, task.split()[1:])
+            routes = json.loads(paths)
+            if float(a)>1e30:
+                plan, _ = self.instance.evaluate(routes)
+                assert all(len(r)==1 for r in routes) and plan["distance_km"]<=cap+TOL
+                return dict(stop_min=math.inf, **plan)
+            plan, _ = self.instance.evaluate(routes, wait=float(a))
+            np.testing.assert_allclose([plan["max_arrival_min"]*SPEED/60, plan["distance_km"]],
+                                       [deadline, float(b)], rtol=0, atol=TOL)
+            assert plan["distance_km"] <= cap + TOL
+            return dict(stop_min=float(a)*60/SPEED, **plan)
+        wait = float(task.split()[3]) if task.startswith("timed") else 0.
+        plan, _ = self.instance.evaluate(json.loads(paths), *limits, wait=wait)
+        if task.startswith("timed") and plan["max_arrival_min"]*SPEED/60 > float(task.split()[4])+TOL:
+            raise ValueError("delivery beyond time budget")
         if task.startswith("distance"):
             plan["tsp_km"] = float(a)
         if task.startswith(("distance", "fleet")):
@@ -117,7 +136,7 @@ class Engine:
         else:
             np.testing.assert_allclose([float(a), float(b)], [plan["distance_km"], plan["loss_kg"]],
                                        atol=TOL, rtol=0)
-            cap, ceiling = map(float, task.split()[1:])
+            cap, ceiling = map(float, task.split()[1:3])
             if (cap > 0 and plan["distance_km"] > cap+TOL) or plan["loss_kg"] > ceiling+TOL:
                 raise ValueError("box violation")
         return plan
@@ -418,6 +437,53 @@ def service_delays():
     pd.DataFrame(rows).to_csv(RES/"q4_service_delays.csv",index=False)
 
 
+def delivery_window(cities, base, main, summary, executable):
+    """Compare delivery horizons at common, site-specific and aircraft budgets."""
+    cap = main["compromise"]["distance_km"]
+    loc = summary["local"]
+    sites = pd.read_csv(RES/"q4_candidates.csv",float_precision="round_trip")
+    xy = {r.site:[r.lon, r.lat] for r in sites.itertuples()}
+    xy["local"] = [loc["lon"],loc["lat"]]
+    xy["Ziyang"] = base
+    baseline = {"Ziyang":main["compromise"], "Chengdu":summary["winner"], "local":loc}
+    horizons, losses = [], []
+    for name, position in xy.items():
+        for fleet in [FLEET,3]:
+            g = Instance(cities, position, fleet=fleet)
+            reference = baseline.get(name)
+            budgets = {"common":cap}
+            fixed = None
+            if reference:
+                route = g.indices(reference)
+                _, records = g.evaluate(route)
+                data = pd.DataFrame(records)
+                prior = data.groupby("helicopter").cumcount()
+                usable = (prior>0)&(data.demand_kg>0)
+                fixed = ((300-data.arrival_min[usable])/prior[usable]).min()
+                if abs(reference["distance_km"]-cap)>TOL:
+                    budgets["site"] = reference["distance_km"]
+            with Engine(executable,g) as solver:
+                for budget, distance in budgets.items():
+                    row = dict(site=name, budget=budget, cap_km=distance, fleet=fleet, fixed_min=fixed)
+                    winner = solver.solve(f"slack {distance} {5*SPEED}")
+                    horizons.append(dict(**row,feasible=bool(winner),**(winner or {})))
+                    if not winner:
+                        continue
+                    for minutes in [0,5,10,15]:
+                        if minutes>winner["stop_min"]:
+                            continue
+                        wait = minutes*SPEED/60
+                        feasible, _ = g.evaluate(g.indices(winner),wait=wait)
+                        ceiling = feasible["loss_kg"]
+                        if fixed is not None and minutes<=fixed:
+                            base_plan, _ = g.evaluate(route,wait=wait)
+                            ceiling = min(ceiling,base_plan["loss_kg"])
+                        plan = solver.solve(f"timed {distance} {ceiling+TOL} {wait} {5*SPEED}")
+                        losses.append(dict(**row,stop_min=minutes,**plan))
+    export_table(horizons,"q4_stop_budget.csv")
+    export_table(losses,"q4_timed_routes.csv")
+
+
 def run(cities, base, weighted):
     RES.mkdir(exist_ok=True)
     with TemporaryDirectory() as temp:
@@ -427,5 +493,6 @@ def run(cities, base, weighted):
         summary = sites(cities, base, weighted, engine, main["compromise"])
         continuation(cities, base, main, summary, engine)
         service_delays()
+        delivery_window(cities,base,main,summary,engine)
     (RES/"results_q4.json").write_text(json.dumps(summary, indent=2)+"\n")
     return main, summary

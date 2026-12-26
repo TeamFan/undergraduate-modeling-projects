@@ -407,7 +407,7 @@ Speed (km/h) & Shortest & Compromise & Minimum loss \\
 We replace the cubic by $0.12(t/300)^p$ and optimise again subject to the exact distance of plan 18. The same three routes minimise loss for $p=2,3,4$ at this cap, with 117.28, 54.66 and 27.92\,kg respectively. The direction of the change follows from the delivery times. Every arrival on these routes falls below 300 minutes, so raising the exponent decreases the loss fraction.
 
 \paragraph{What follows from the tabulated interval?}
-Suppose the cubic holds through 300 minutes and the subsequent loss rate can follow any nondecreasing continuation. The pointwise smallest law in this class is $L_{\rm flat}(t)=0.12\min\{(t/300)^3,1\}$. We solve the loss problem again with this function. At the shortest distance, the best possible loss falls to 275.34\,kg. In contrast, at the distance of plan 18 the optimum is 54.66\,kg, identical to its cubic value. At Chengdu and the local site, repeating the test at their respective selected distances yields 53.53 and 51.67\,kg. In each of these three cases, all arrivals on the selected plan precede 300 minutes.
+Suppose the cubic holds through 300 minutes and the subsequent loss rate can follow any nondecreasing continuation. The pointwise smallest law in this class is $L_{\rm flat}(t)=0.12\min\{(t/300)^3,1\}$. We solve the loss problem again with this function. At the shortest distance, the best possible loss falls to 275.34\,kg. At the distance of plan 18 the optimum is 54.66\,kg, identical to its cubic value. At Chengdu and the local site, repeating the test at their respective selected distances yields 53.53 and 51.67\,kg. In each of these three cases, all arrivals on the selected plan precede 300 minutes.
 
 For any continuation $L$ in this class and any alternative $P$ in the same distance budget at the same site, the selected plan $P^*$ satisfies
 \[
@@ -434,12 +434,114 @@ Local search & 51.67 & 85.34 & 131.51 & 192.23 & 268.4 & 362.5 \\
 
 With ten minutes per stop, the shortest plan loses 871.68\,kg and its last delivery falls 185 minutes beyond the data. All three alternatives finish deliveries within 271 minutes. The eastern site still has the lowest loss, yet the difference between its manifest and Chengdu's is only 1.79\,kg. By comparison, changing the stop delay from five to ten minutes adds more than 45\,kg on either manifest. Direct timing data would therefore be especially valuable before distinguishing these sites in practice.
 
+\subsection{Routing within the observed delivery window}
+
+The contest sets stop times to zero. To test a dispatch plan with
+unloading, I now require every delivery to fall within the 300 minutes
+covered by the observations. The return can take place later since
+the hold is empty. For each depot I ask how much time $h$ per stop
+can be allowed if the total mileage cannot exceed that of the three
+aircraft in plan 18. This comparison gives each depot the same
+2,898.12\,km budget, computed before rounding.
+
+Consider a flight visiting $S$ with final delivery at $j$. Its last
+arrival is the latest, so a route with outbound length $u$ is feasible
+exactly when
+\[
+ 60u/v + (|S|-1)h \le 300,\qquad u+d_{j0}\le 2{,}000
+\]
+and its load fits the aircraft. Replacing $u$ by $H(S,j)$ in
+\eqref{eq:hk} improves both inequalities and preserves all assignments.
+For $|S|>1$ the largest admissible delay for this choice is therefore
+\[
+ h(S,j)=\frac{300-60H(S,j)/v}{|S|-1}.
+\]
+A single-stop flight that reaches its destination on time imposes no
+restriction on $h$. I discard negative bounds. Each partial cover
+carries the sum of its closed distances and the minimum delay bound
+of its flights. Among labels with identical remaining hospitals and
+fleet, a lower distance and a higher delay allowance dominate. These
+two inequalities persist after appending any common completion. The
+best surviving minimum gives the maximum tolerable stop time.
+
+To minimise loss at a given $h$, I use the full route labels from
+the distance--loss search. An extension after $k$ deliveries reaches
+its next stop at $60u/v+kh$. Prefixes visiting the same set have the
+same $k$, so the dominance argument still applies. I discard arrivals
+after 300 minutes. The optimisation accounts for the full trip mileage
+on every flight.
+
+\begin{table}[htbp]\centering\small
+\caption{Reoptimised flights within 300 minutes and the mileage of plan 18.
+The second column gives the maximum delay in minutes per stop. The
+other columns give minimum loss in kilograms at each fixed delay, with
+up to ten aircraft. The eastern coordinate is the local search point
+in \cref{tab:compare}.}\label{tab:stops}
+\begin{tabular}{lrrrrr}
+\toprule
+Depot & Maximum $h$ & 0 min & 5 min & 10 min & 15 min \\
+\midrule
+Ziyang & 18.05 & 54.66 & 89.17 & 135.00 & 193.46 \\
+Chengdu & 19.16 & 49.36 & 82.59 & 128.28 & 188.45 \\
+Eastern coordinate & 19.46 & 47.45 & 79.88 & 124.64 & 183.72 \\
+Grid 104.50E 30.75N & 19.99 & 46.33 & 78.92 & 124.22 & 184.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of the 47 candidates, 40 have a feasible cover at zero delay.
+At 5, 10 and 15 minutes, 34, 29 and 25 sites remain.
+The grid site at $(104.50^\circ\mathrm E,30.75^\circ\mathrm N)$ maximises
+the stop allowance and minimises loss among the 47 at each of these
+four delays (\cref{tab:stops}). Three flights suffice for each optimum.
+The eastern coordinate was found separately. At 15 minutes it saves
+another 0.61\,kg with four aircraft. Restricting it to three raises
+the minimum loss to 187.36\,kg. Fleet availability can therefore
+reverse a close comparison between locations.
+
 \section{Implications for the depot decision}
-Direct coverage, closed travel and early delivery give distinct answers to the contest questions. Ziyang has the strongest case when all destinations count equally and receive direct service. From there two flights achieve the shortest aggregate distance, but the long return circuit leaves three substantial consignments exposed for over 350 minutes. Assigning a third flight to the western destinations removes this concentration of loss for an extra 11.74\% in mileage. When the site can also vary, Chengdu and the nearby eastern candidate both deliver the same monthly quantity with lower mileage and loss than the three-flight compromise at Ziyang.
+Direct coverage, closed travel and early delivery give distinct answers
+to the contest questions. Ziyang minimises the sum of unweighted
+direct distances. From there two flights minimise aggregate mileage.
+The long circuit leaves three substantial consignments exposed for over
+350 minutes. A third flight to the western destinations reduces the
+estimated loss by 87.37\% at a mileage premium of 11.74\%.
 
-A location decision also commits the operator to a pattern of aircraft use. A choice between them would benefit from measurements of turnaround times and the feasibility of co-locating the depot with the Chengdu hospital. At a fixed flight speed the return leg matters for fuel and aircraft availability, even after the last parcel leaves the aircraft. The prefix method can include this term because the number of prior stops is known from the visited set. A binding duty-time limit would then enter the route feasibility test alongside range.
+If the depot can move, the common distance--loss score favours Chengdu
+among the 47 candidates. The eastern coordinate offers a nearby
+alternative. Its three-flight compromise adds 5.00\,km and saves
+1.86\,kg relative to Chengdu. With a linear operating cost per kilometre
+and a common value per kilogram, the break-even value of one kilogram
+is about 2.69 times the cost of flying one kilometre for these two
+manifests. The joint score uses scales set by the endpoint plans.
 
-All candidate comparisons use the monthly quantities in the attachments. If the requirement were expressed as a net mass of usable supplies at each destination, a fixed order with loss fraction $L_j$ would require loading $q_j/(1-L_j)$ at departure. Payload would then depend on order, and the present distance-only test for a feasible subset would need to account for that dependence. This distinction matters most on the late western deliveries and clarifies the interpretation of the loss savings.
+The available mileage matters as much as the choice of site. At
+Chengdu, optimising all routes within the original 2,831.25\,km
+leaves the 14.92-minute stop allowance unchanged. At the eastern site,
+the corresponding limit is 15.26 minutes within 2,836.25\,km.
+Giving each site the mileage of plan 18 adds more than four minutes
+of slack per stop. The resulting gain requires a change in both the
+mileage budget and the manifest. Actual unloading times and the
+availability of a fourth aircraft would help distinguish these sites.
+
+The preferred grid point also depends on how the mileage is
+priced. At zero stop time, the plan at
+$(104.50^\circ\mathrm E,30.75^\circ\mathrm N)$ uses 66.37\,km more
+than the Chengdu compromise and saves 7.20\,kg. Nearly the entire
+mileage budget is used. A dispatcher with an approved flight allowance
+can choose this plan to preserve cargo. A planner comparing the
+cost of the depots would still need to account for those additional
+kilometres, along with the cost of locating the base away from a
+hospital. Neither location expense nor a monetary value for lost
+supplies is given in the attachments.
+
+The monthly quantities in the attachments specify loads. If a hospital
+required a net usable mass $q_j$, a flight with loss fraction
+$L_j$ would need to leave with $q_j/(1-L_j)$ for that stop.
+Payload feasibility would then depend on the order of deliveries.
+Late western stops would be most sensitive to this change. The exact
+subset search would need to retain load as a resource along with
+length and loss.
 
 \begingroup\small
 \begin{thebibliography}{99}
