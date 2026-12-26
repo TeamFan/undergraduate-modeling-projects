@@ -2,23 +2,25 @@
 for the Black-Scholes model (European and discretely monitored Asian calls)."""
 
 import numpy as np
-from scipy.interpolate import CubicSpline
-from scipy.linalg import solve_banded
-from scipy.stats import norm
+from statistics import NormalDist
+
+norm = NormalDist()
 
 
 # ------------------------------------------------------------------ closed forms
 def bs_call(S0, K, T, r, sigma):
     d1 = (np.log(S0 / K) + (r + 0.5 * sigma ** 2) * T) / (sigma * np.sqrt(T))
     d2 = d1 - sigma * np.sqrt(T)
-    return S0 * norm.cdf(d1) - K * np.exp(-r * T) * norm.cdf(d2)
+    cdf = norm.cdf if np.ndim(d1) == 0 else np.vectorize(norm.cdf, otypes=[float])
+    return S0 * cdf(d1) - K * np.exp(-r * T) * cdf(d2)
 
 
 def bs_call_greeks(S0, K, T, r, sigma):
     """Delta and gamma of the European call (S0 may be an array)."""
     S0 = np.asarray(S0, float)
     d1 = (np.log(S0 / K) + (r + 0.5 * sigma ** 2) * T) / (sigma * np.sqrt(T))
-    return norm.cdf(d1), norm.pdf(d1) / (S0 * sigma * np.sqrt(T))
+    return np.vectorize(norm.cdf, otypes=[float])(d1), (
+        np.exp(-d1**2/2) / (np.sqrt(2*np.pi)*S0*sigma*np.sqrt(T)))
 
 
 def geometric_asian_call(S0, K, T, r, sigma, M):
@@ -45,10 +47,11 @@ def simulate(rng, n, S0, K, T, r, sigma, M, antithetic=False):
         geo    : e^{-rT} (G - K)^+,  G = geometric mean   (control, closed form)
 
     Memory is O(n); the work is O(n M)."""
-    dt = T / M
-    drift = (r - 0.5 * sigma ** 2) * dt
-    vol = sigma * np.sqrt(dt)
+    drift = (r - 0.5 * sigma ** 2) * (T / M)
+    vol = sigma * np.sqrt(T / M)
     signs = (1.0, -1.0) if antithetic else (1.0,)
+    if n <= 0 or M < 1 or n % len(signs):
+        raise ValueError("positive path count, monitoring dates and complete pairs required")
     m = n // len(signs)
     logS = [np.full(m, np.log(S0)) for _ in signs]
     sumS = [np.zeros(m) for _ in signs]
@@ -95,10 +98,12 @@ def estimates(st, S0, K, T, r, sigma, M):
     coefficient beta = Cov(X, Y)/Var(Y) is estimated from the same samples
     (its O(1/n) bias is negligible at the sample sizes used here)."""
     n = st["n"]
+    if n < 2:
+        raise ValueError("at least two independent observations required")
 
     def mean_var(a):
         mu = st[f"s_{a}"] / n
-        return mu, (st[f"ss_{a}"] - n * mu * mu) / (n - 1)
+        return mu, max((st[f"ss_{a}"] - n * mu * mu) / (n - 1), 0.0)
 
     def cov(a, b, key):
         return (st[key] - n * (st[f"s_{a}"] / n) * (st[f"s_{b}"] / n)) / (n - 1)
@@ -109,10 +114,11 @@ def estimates(st, S0, K, T, r, sigma, M):
         mx, vx = mean_var(x)
         my, vy = mean_var(y)
         cxy = cov(x, y, key)
-        beta = cxy / vy
+        beta = cxy / vy if vy > 0 else 0.0
+        corr = cxy / np.sqrt(vx*vy) if vx*vy > 0 else None
         res[x] = {"plain": mx, "plain_se": np.sqrt(vx / n),
-                  "cv": mx - beta * (my - ey), "cv_se": np.sqrt(max(vx - cxy ** 2 / vy, 0.0) / n),
-                  "beta": beta, "corr": cxy / np.sqrt(vx * vy)}
+                  "cv": mx - beta * (my - ey), "cv_se": np.sqrt(max(vx - beta * cxy, 0.0) / n),
+                  "beta": beta, "corr": corr}
     return res
 
 
@@ -125,6 +131,8 @@ def cn_grid(K, T, r, sigma, Smax, M=250, N=2000, rannacher=2):
     that damp the oscillations caused by the kink of the payoff; 0 gives plain CN.
     Returns the grid S and the values V(T, S_j) at time to maturity T.
     """
+    from scipy.linalg import solve_banded
+
     S = np.linspace(0.0, Smax, N + 1)
     i = np.arange(1, N)
     V = np.maximum(S - K, 0.0)
@@ -148,8 +156,8 @@ def cn_grid(K, T, r, sigma, Smax, M=250, N=2000, rannacher=2):
         Vn[0], Vn[-1] = 0.0, upper(tau + h)
         return Vn
 
-    if rannacher < 0 or rannacher % 2 != 0:
-        raise ValueError(f"rannacher must be a nonnegative even integer, got {rannacher}")
+    if not 0 <= rannacher <= 2*M or rannacher % 2 != 0:
+        raise ValueError(f"rannacher must be an even integer between 0 and 2M, got {rannacher}")
     dt = T / M
     tau = 0.0
     for _ in range(rannacher):           # implicit Euler half-steps
@@ -165,5 +173,7 @@ def cn_grid(K, T, r, sigma, Smax, M=250, N=2000, rannacher=2):
 def cn_call(S0, K, T, r, sigma, M=250, N=2000, smax=4.0, rannacher=2):
     """European call by Crank-Nicolson on S in [0, smax*S0] (see cn_grid).
     The price at S0 is read by cubic interpolation, so N need not place S0 on a node."""
+    from scipy.interpolate import CubicSpline
+
     S, V = cn_grid(K, T, r, sigma, smax * S0, M=M, N=N, rannacher=rannacher)
     return float(CubicSpline(S, V)(S0))

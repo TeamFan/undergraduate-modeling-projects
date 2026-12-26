@@ -4,7 +4,7 @@
 
 Each configuration is run REPEATS times as a fresh `mpiexec` job.  We record
 (i) the compute time reported by the program (max over ranks, from the first
-barrier to the end of the reduction) and (ii) the wall time of the whole job
+barrier through the local aggregation before the gather) and (ii) the wall time of the whole job
 including process start-up and imports.
 """
 
@@ -22,6 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
+from comparisons import scaling
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE = ROOT / "code"
@@ -74,6 +75,13 @@ def machine():
 
 
 def plot_scaling(s, info, f_hat):
+    intervals = scaling(pd.read_csv(RES / "scaling_raw.csv"))
+    intervals.to_csv(RES / "scaling_intervals.csv",index=False)
+
+    def errors(mode,kind):
+        z = intervals[intervals["mode"] == mode]
+        return np.vstack([z[kind]-z[kind+"_lo"],z[kind+"_hi"]-z[kind]])
+
     st = s[s["mode"] == "strong"]
     wk = s[s["mode"] == "weak"]
     p = st.ranks.to_numpy(float)
@@ -81,9 +89,9 @@ def plot_scaling(s, info, f_hat):
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.2), gridspec_kw={"wspace": 0.3})
     ax = axes[0]
     ax.plot(p, p, ":", c="#999999", label="ideal")
-    ax.errorbar(st.ranks, st.speedup, yerr=st.speedup * st.t_std / st.t_mean, fmt="o-", c=CB[0], ms=4,
+    ax.errorbar(st.ranks, st.speedup, yerr=errors("strong","kernel"), fmt="o-", c=CB[0], ms=4,
                 capsize=2, label="compute time")
-    ax.plot(st.ranks, st.wall_speedup, "s--", c=CB[1], ms=4, label="wall time of job")
+    ax.errorbar(st.ranks, st.wall_speedup, yerr=errors("strong","job"), fmt="s--", c=CB[1], ms=4, label="wall time of job")
     ax.plot(p, 1 / ((1 - f_hat) + f_hat / p), "-.", c=CB[2], label=f"Amdahl fit, f = {f_hat:.2f}")
     if n_perf:
         ax.axvline(n_perf + 0.5, c="#cccccc", lw=0.8)
@@ -92,9 +100,9 @@ def plot_scaling(s, info, f_hat):
     ax.set_title(f"a) strong scaling, {STRONG_PATHS / 1e6:.0f}M paths", loc="left", fontsize=9)
     ax.legend(loc="upper left")
     ax = axes[1]
-    ax.errorbar(wk.ranks, wk.efficiency, yerr=wk.efficiency * wk.t_std / wk.t_mean, fmt="o-", c=CB[0], ms=4,
+    ax.errorbar(wk.ranks, wk.efficiency, yerr=errors("weak","kernel"), fmt="o-", c=CB[0], ms=4,
                 capsize=2, label="compute time")
-    ax.plot(wk.ranks, wk.wall_efficiency, "s--", c=CB[1], ms=4, label="wall time of job")
+    ax.errorbar(wk.ranks, wk.wall_efficiency, yerr=errors("weak","job"), fmt="s--", c=CB[1], ms=4, label="wall time of job")
     if n_perf:
         ax.axvline(n_perf + 0.5, c="#cccccc", lw=0.8)
     ax.set_ylim(0, 1.1)

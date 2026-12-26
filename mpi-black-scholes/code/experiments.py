@@ -1,6 +1,7 @@
 """Accuracy, convergence and variance-reduction experiments (serial part).
 
-    python code/experiments.py        # about 5 minutes
+    python code/asian_study.py
+    python code/experiments.py
 
 Writes results/*.csv, results/experiments.json and results/figures/*.
 """
@@ -94,6 +95,11 @@ def main():
     ref = estimates(moments(simulate(rng, 4_000_000, T=T, M=M, antithetic=True, **P)), T=T, M=M, **P)
     asian_ref, asian_ref_se = ref["asian"]["cv"], ref["asian"]["cv_se"]
 
+    # A separate stream of conditional estimates supplies the RMSE reference.
+    controls = pd.read_csv(RES / "asian_controls.csv")
+    target = controls[(controls["T"]==T)&(controls.K==P["K"])&(controls.method=="cubic")].iloc[0]
+    out.update(asian_paired_price=asian_ref,asian_paired_se=asian_ref_se)
+    asian_ref, asian_ref_se = float(target.price),float(target.mean_se)
     truth = {"euro": ex_e, "asian": asian_ref}
     mc["err"] = mc.apply(lambda r: r.value - truth[r.option], axis=1)
     mc["covered"] = (mc.err.abs() <= Z99 * mc.se)

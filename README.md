@@ -8,7 +8,7 @@ My [bachelor's thesis on thyroid cancer recurrence](https://github.com/TeamFan/t
 |---|---|---|---|
 | [medical-warehouse-location](medical-warehouse-location/) | SWPU modelling contest 2023, Problem A (team, third prize) | Spherical vertex condition, subset dynamic programming, Pareto route covers, joint location and routing | [PDF](medical-warehouse-location/report/main.pdf) |
 | [supplier-selection-planning](supplier-selection-planning/) | CUMCM 2021 Problem C (training exercise, 2023) | Chance-constrained supplier selection (SAA), LP with uncertainty-dependent safety stock, carrier assignment MILP, out-of-sample simulation | [PDF](supplier-selection-planning/report/main.pdf) |
-| [mpi-black-scholes](mpi-black-scholes/) | Course project, Large-Scale Scientific Computing (2024) | MPI-parallel Monte Carlo, antithetic and control variates, Asian options, Crank–Nicolson, strong/weak scaling | [PDF](mpi-black-scholes/report/main.pdf) |
+| [mpi-black-scholes](mpi-black-scholes/) | Course project, Large-Scale Scientific Computing (2024) | MPI block streams, conditional Monte Carlo for Asian calls, Crank–Nicolson and gamma convergence, scaling | [PDF](mpi-black-scholes/report/main.pdf) |
 | [radon-reconstruction](radon-reconstruction/) | Course project, Scientific Computing Applications (2024) | Over/underdetermined systems, SVD, FBP, LSQR, Tikhonov, TV (Chambolle–Pock) | [PDF](radon-reconstruction/report/main.pdf) |
 | [ancient-glass-composition](ancient-glass-composition/) | CUMCM 2022 Problem C (training exercise, 2023) | Log-ratios, exact tests, held-out artefact classification, Ward clustering, whole-object resampling | [PDF](ancient-glass-composition/report/main.pdf) |
 
@@ -32,9 +32,12 @@ Run the commands below from the repository root. The project folders give data s
 | medical-warehouse-location | `python medical-warehouse-location/code/run_all.py` |
 | supplier-selection-planning | `python supplier-selection-planning/code/run_all.py` |
 | | `python supplier-selection-planning/code/supplementary.py` |
-| mpi-black-scholes | `python mpi-black-scholes/code/experiments.py` |
+| mpi-black-scholes | `python mpi-black-scholes/code/asian_study.py` |
+| | `python mpi-black-scholes/code/experiments.py` |
+| | `python mpi-black-scholes/code/refinement.py` |
 | | `python mpi-black-scholes/code/benchmark.py` |
 | | `python mpi-black-scholes/code/diagnostics.py` |
+| | `python mpi-black-scholes/code/comparisons.py` |
 | radon-reconstruction | `python radon-reconstruction/code/run_all.py` |
 | ancient-glass-composition | `python ancient-glass-composition/code/run_all.py` |
 | | `python ancient-glass-composition/code/artefacts.py` |
