@@ -34,6 +34,10 @@
 \author{Xiangyu Luo\thanks{Southwest Petroleum University, Chengdu, China (\href{mailto:louang.620@gmail.com}{louang.620@gmail.com}). Course project in Large-Scale Scientific Computing Infrastructure, 2024.}}
 \date{}
 
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\AddToHook{cmd/bibitem/before}{\interlinepenalty=10000}
 \begin{document}
 \maketitle
 
@@ -660,6 +664,16 @@ Fitting Amdahl's curve to inverse strong-scaling speed-ups gives $f=0.80$. A lit
 The price at one spot is a weak diagnostic of a grid scheme. On the one-year European contract the standard grid attains a price error below $4\times10^{-5}$ with or without damping. The second difference near the strike reveals a much larger oscillation. Joint refinement separates two ways to control it. One full interval of implicit start-up gives good price accuracy, while two such intervals give close to second-order convergence in gamma on both refinement paths. This distinction matters when the same surface supplies the price and its derivatives.
 
 The arithmetic Asian calculation benefits most from isolating the small exercise error left after analytic conditioning. For the main contract the conditional calculation reduces the standard deviation of a batch from $1.78\times10^{-3}$ with a geometric control to $1.78\times10^{-5}$. Analytic centring of the leading quadratic and cubic terms reduces it further to $9.09\times10^{-8}$. These gains rely on the Gaussian path model, fixed positive observation weights and a one-dimensional exercise threshold. Their magnitude varies with strike and maturity. A different payoff or stochastic volatility model would require its own conditioning variable and moment calculation.
+
+The serial cost of the two controls sets a useful threshold for the
+choice of estimator. At a fixed time budget, independent batches of
+variance $v$ and duration $t$ give a mean with variance approximately
+$vt$ divided by the budget. At a one-year maturity and strike 52,
+the conditional method therefore needs a variance reduction above
+$0.2140/0.0296\simeq7.23$ to cover its extra work. The measured batch
+variance ratio exceeds this threshold by several orders of magnitude.
+The comparison applies to repeated pricing with the same monitoring
+schedule and excludes the pilot used to fit the geometric coefficient.
 
 For the conventional MPI kernel, eight ranks bring the lowest complete job time in the recorded runs. The process count that minimises elapsed time depends on the work per rank and the time spent outside the path loop. For the conditional kernel, each worker also prepares the control moments and stores residuals for every monitoring date in a block. Its separate serial timing measures the extra cost of each batch. A scaling experiment for that estimator would have to repeat the comparison at a range of block sizes, timing the matrix product separately from the root solves. The common-block design makes it possible to conduct such a comparison at fixed sampled paths.
 
