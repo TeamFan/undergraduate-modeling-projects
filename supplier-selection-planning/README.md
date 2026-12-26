@@ -1,16 +1,16 @@
 # Ordering and carrier allocation with uncertain supply
 
-A 24-week procurement study for Problem C of the 2021 China Undergraduate Mathematical Contest in Modeling. Undergraduate training project at Southwest Petroleum University, 2023.
+A 24-week procurement study for Problem C of the 2021 China Undergraduate Mathematical Contest in Modeling. Undergraduate training project, 2023.
 
-[Paper](report/main.pdf) · [Order workbook](results/附件A%20订购方案数据结果.xlsx) · [Carrier workbook](results/附件B%20转运方案数据结果.xlsx) · [Weekly reservations](results/reservations.csv)
+[Report](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/supplier-selection-planning/report/main.pdf) · [LaTeX](report/main.tex) · [Order workbook](results/附件A%20订购方案数据结果.xlsx) · [Carrier workbook](results/附件B%20转运方案数据结果.xlsx) · [Weekly reservations](results/reservations.csv)
 
 The plant produces 28,200 m³ each week. It starts with two weeks of stock and aims to keep at least that amount at every weekly close. A supplier can ship more or less than the order. The plant buys what is shipped and adds only what arrives after transit to its stock. The carrier workbook assigns the booked quantities. At dispatch, loads follow the same priorities using the realised shipments.
 
 ## Decisions
 
 1. **Supplier ranking.** The [leading 50](results/q1_top50.csv) account for 98.8% of expected gross product at four-week capacity. The highest-ranked supplier, S374, has only one order near that volume. Its capacity estimate falls from 3,618 to 30 m³ when a second disjoint four-week run is required.
-2. **Supplier count and orders.** On three sets of 4,096 design paths, no 17 suppliers can meet the stock target on 95% of each set. Exactly 44 portfolios of 18 can. The integer schedule for the selected portfolio attains 95.70–96.06% service on fresh draws. The paper gives a lower bound on cost and explains the search over weekly order quantities.
-3. **Material choice.** Filling A orders first reduces shipped volume by 5.3–6.5% versus targeting purchase cost over the same pool. The purchase bill rises for the order-size distribution and falls for pooled and calendar draws. The paper prices the difference in closing inventories and calculates break-even freight rates.
+2. **Supplier count and orders.** On three sets of 4,096 design paths, no 17 suppliers can meet the stock target on 95% of each set. Exactly 44 portfolios of 18 can. The integer schedule for the selected portfolio attains 95.70–96.06% service on fresh draws. The report gives a lower bound on cost and explains the search over weekly order quantities.
+3. **Material choice.** Filling A orders first reduces shipped volume by 5.3–6.5% versus targeting purchase cost over the same pool. The purchase bill rises for the order-size distribution and falls for pooled and calendar draws. The report prices the difference in closing inventories and calculates break-even freight rates.
 4. **Production.** The 38,000 m³ schedule maintains the reserve on at least 97.05% of fresh paths. Requiring two observed runs at each supplier's limit leads to a [29,000 m³ schedule](results/repeat_orders.csv) with at least 96.79% service. The two decisions require different opening stocks and commitments.
 
 ## Evidence
@@ -38,6 +38,7 @@ python code/support.py
 python code/feedback.py
 python code/service.py
 python -m unittest discover -s code
+latexmk -cd -pdf report/main.tex
 ```
 
 The workbook sheets correspond to questions 2, 3 and 4. Each supplier row in A contains 24 orders. Each week in B occupies eight columns in carrier order T1 to T8. Empty cells denote zero. The tests compare the forms, row and column totals, order limits and transport assignments against the integer schedules. In the carrier form, column GL sums all 192 allocations in each row.
