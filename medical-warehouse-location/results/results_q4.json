@@ -1,50 +1,285 @@
 {
-  "weighted_weber": {
-    "lon": 104.55536350909722,
-    "lat": 30.256508872985613,
-    "weighted_tkm": 1857.1201612234022
+  "local": {
+    "lon": 104.2304256081581,
+    "lat": 30.621662199497223,
+    "fixed_order_score": 0.1383998243311295,
+    "score": 0.1383998243311295,
+    "min_route_km": 2609.4698785577552,
+    "min_loss_kg": 8.638046071712486,
+    "distance_km": 2836.249187053041,
+    "loss_kg": 51.674050325435665,
+    "helicopters": 3,
+    "route_km": [
+      826.8859853388351,
+      1243.1255742355959,
+      766.2376274786103
+    ],
+    "route_load_kg": [
+      4300.0,
+      3800.0,
+      3900.0
+    ],
+    "max_arrival_min": 208.42135842878704,
+    "routes": [
+      [
+        "Deyang",
+        "Mianyang",
+        "Guangyuan",
+        "Bazhong",
+        "Dazhou",
+        "Guang'an",
+        "Nanchong",
+        "Suining"
+      ],
+      [
+        "Ziyang",
+        "Neijiang",
+        "Zigong",
+        "Luzhou",
+        "Yibin",
+        "Panzhihua",
+        "Liangshan"
+      ],
+      [
+        "Chengdu",
+        "Meishan",
+        "Leshan",
+        "Ya'an",
+        "Garze",
+        "Aba"
+      ]
+    ]
   },
-  "best_by_route_distance": {
-    "site": "grid 104.50E 30.25N",
-    "lon": 104.5,
-    "lat": 30.25,
-    "sum_distance_km": 3865.074167287312,
-    "weighted_distance_tkm": 1858.2587925313203,
-    "min_route_km": 2591.254674503089,
-    "min_route_status": 0,
-    "min_route_gap": 0.0,
-    "min_loss_kg": 7.726916894436801,
-    "min_loss_status": 0,
-    "min_loss_route_km": 5169.950564580036
+  "weight_intervals": [
+    {
+      "site": "Chengdu",
+      "lo": 0.45,
+      "hi": 0.5119935250101334,
+      "distance_km": 2831.2470399301133,
+      "loss_kg": 53.53314992888628
+    },
+    {
+      "site": "grid 104.25E 30.75N",
+      "lo": 0.5119935250101334,
+      "hi": 0.55,
+      "distance_km": 2848.1092308144484,
+      "loss_kg": 50.96141917859169
+    }
+  ],
+  "distance_site": "grid 104.50E 30.25N",
+  "loss_site": "grid 104.50E 30.25N",
+  "common_endpoints": [
+    {
+      "distance_km": 2591.2546745030895,
+      "loss_kg": 444.39652181930717,
+      "helicopters": 2,
+      "route_km": [
+        1720.5589128327128,
+        870.6957616703762
+      ],
+      "route_load_kg": [
+        5700.0,
+        6300.0
+      ],
+      "max_arrival_min": 389.5038843964842,
+      "routes": [
+        [
+          "Ziyang",
+          "Neijiang",
+          "Zigong",
+          "Luzhou",
+          "Yibin",
+          "Panzhihua",
+          "Liangshan",
+          "Garze",
+          "Aba",
+          "Ya'an",
+          "Leshan",
+          "Meishan"
+        ],
+        [
+          "Chengdu",
+          "Deyang",
+          "Mianyang",
+          "Guangyuan",
+          "Bazhong",
+          "Dazhou",
+          "Guang'an",
+          "Nanchong",
+          "Suining"
+        ]
+      ]
+    },
+    {
+      "distance_km": 5169.950564580036,
+      "loss_kg": 7.72831334892995,
+      "helicopters": 10,
+      "route_km": [
+        993.5867954888682,
+        550.0630741748386,
+        560.5806994823611,
+        287.6168248820883,
+        610.8150347683061,
+        355.4863340478111,
+        567.2464448552788,
+        418.16154281243473,
+        335.1482773294251,
+        491.2455367386246
+      ],
+      "route_load_kg": [
+        1200.0,
+        500.0,
+        500.0,
+        1300.0,
+        1000.0,
+        1800.0,
+        2200.0,
+        1000.0,
+        1300.0,
+        1200.0
+      ],
+      "max_arrival_min": 117.60152468260713,
+      "routes": [
+        [
+          "Leshan",
+          "Liangshan",
+          "Panzhihua"
+        ],
+        [
+          "Guangyuan"
+        ],
+        [
+          "Bazhong"
+        ],
+        [
+          "Deyang",
+          "Mianyang"
+        ],
+        [
+          "Nanchong",
+          "Dazhou"
+        ],
+        [
+          "Ziyang",
+          "Neijiang",
+          "Luzhou"
+        ],
+        [
+          "Chengdu",
+          "Aba"
+        ],
+        [
+          "Suining",
+          "Guang'an"
+        ],
+        [
+          "Zigong",
+          "Yibin"
+        ],
+        [
+          "Meishan",
+          "Ya'an",
+          "Garze"
+        ]
+      ]
+    }
+  ],
+  "reference_score": 0.16034364938254203,
+  "search_box": [
+    3004.7321841657895,
+    77.74528746440689
+  ],
+  "winner": {
+    "site": "Chengdu",
+    "score": 0.1402310337721524,
+    "distance_km": 2831.2470399301133,
+    "loss_kg": 53.53314992888628,
+    "helicopters": 3,
+    "route_km": [
+      852.0315965868122,
+      1240.74329050725,
+      738.4721528360509
+    ],
+    "route_load_kg": [
+      4300.0,
+      3800.0,
+      1900.0
+    ],
+    "max_arrival_min": 210.45674729270897,
+    "routes": [
+      [
+        "Deyang",
+        "Mianyang",
+        "Guangyuan",
+        "Bazhong",
+        "Dazhou",
+        "Guang'an",
+        "Nanchong",
+        "Suining"
+      ],
+      [
+        "Ziyang",
+        "Neijiang",
+        "Zigong",
+        "Luzhou",
+        "Yibin",
+        "Panzhihua",
+        "Liangshan"
+      ],
+      [
+        "Meishan",
+        "Leshan",
+        "Ya'an",
+        "Garze",
+        "Aba"
+      ]
+    ]
   },
-  "best_by_min_loss": {
-    "site": "grid 104.50E 30.25N",
-    "lon": 104.5,
-    "lat": 30.25,
-    "sum_distance_km": 3865.074167287312,
-    "weighted_distance_tkm": 1858.2587925313203,
-    "min_route_km": 2591.254674503089,
-    "min_route_status": 0,
-    "min_route_gap": 0.0,
-    "min_loss_kg": 7.726916894436801,
-    "min_loss_status": 0,
-    "min_loss_route_km": 5169.950564580036
-  },
-  "weber_row": {
-    "site": "Weber point (Ziyang)",
-    "lon": 104.628686,
-    "lat": 30.127682,
-    "sum_distance_km": 3847.9480500408818,
-    "weighted_distance_tkm": 1862.0790902216472,
-    "min_route_km": 2593.7387083562235,
-    "min_route_status": 0,
-    "min_route_gap": 0.0,
-    "min_loss_kg": 7.740774308579224,
-    "min_loss_status": 0,
-    "min_loss_route_km": 5163.899671070931
-  },
-  "n_candidates": 47,
-  "n_route_optimal": 33,
-  "n_loss_optimal": 47,
-  "runtime_s": 1992.7847409248352
+  "runner_up": {
+    "site": "grid 104.25E 30.75N",
+    "score": 0.14044133850930085,
+    "distance_km": 2848.1092308144484,
+    "loss_kg": 50.96141917859169,
+    "helicopters": 3,
+    "route_km": [
+      812.9167102915967,
+      1267.4425750031178,
+      767.749945519734
+    ],
+    "route_load_kg": [
+      4300.0,
+      3800.0,
+      3900.0
+    ],
+    "max_arrival_min": 211.06486783809345,
+    "routes": [
+      [
+        "Deyang",
+        "Mianyang",
+        "Guangyuan",
+        "Bazhong",
+        "Dazhou",
+        "Guang'an",
+        "Nanchong",
+        "Suining"
+      ],
+      [
+        "Ziyang",
+        "Neijiang",
+        "Zigong",
+        "Luzhou",
+        "Yibin",
+        "Panzhihua",
+        "Liangshan"
+      ],
+      [
+        "Chengdu",
+        "Meishan",
+        "Leshan",
+        "Ya'an",
+        "Garze",
+        "Aba"
+      ]
+    ]
+  }
 }

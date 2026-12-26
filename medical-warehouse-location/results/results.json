@@ -14,7 +14,7 @@
     },
     "weber_coincides_with": "Ziyang",
     "weber_to_city_km": 0.0,
-    "vertex_condition_norm": 0.7348302673879964,
+    "vertex_condition_norm": 0.7348307518418383,
     "vertex_condition_weight": 1.0,
     "centroid_excess_km": 7.084759829267568,
     "centroid_to_weber_km": 10.461490998076624,
@@ -26,30 +26,26 @@
     "ga_offset_max_km": 0.8304380411612059
   },
   "loss_fit": {
-    "c": 0.12000548226752004,
-    "p": 3.000172045382615,
-    "max_abs_dev": 4.543868330580958e-05
+    "c": 0.12000548227890802,
+    "p": 3.0001720459131542,
+    "max_abs_dev": 4.543868317850863e-05,
+    "cubic_max_abs_dev": 4.444444444445805e-05
   },
   "q2": {
-    "tsp_km": 2505.491393299679,
-    "tsp_lower_bound_km": 2505.49139329968,
-    "tsp_status": 0,
-    "k1_infeasible_because_tsp_exceeds_range": true,
-    "min_distance_km": 2593.738708356224,
-    "k_at_min": 2,
-    "helicopters_flying": 2,
+    "tsp_km": 2505.49139329968,
+    "distance_km": 2593.738708356224,
+    "loss_kg": 432.7956956473196,
+    "helicopters": 2,
+    "route_km": [
+      1711.6432732896787,
+      882.0954350665452
+    ],
+    "route_load_kg": [
+      5200.0,
+      6300.0
+    ],
+    "max_arrival_min": 385.17824080022007,
     "routes": [
-      [
-        "Chengdu",
-        "Deyang",
-        "Mianyang",
-        "Guangyuan",
-        "Bazhong",
-        "Dazhou",
-        "Guang'an",
-        "Nanchong",
-        "Suining"
-      ],
       [
         "Neijiang",
         "Zigong",
@@ -62,347 +58,191 @@
         "Ya'an",
         "Leshan",
         "Meishan"
+      ],
+      [
+        "Chengdu",
+        "Deyang",
+        "Mianyang",
+        "Guangyuan",
+        "Bazhong",
+        "Dazhou",
+        "Guang'an",
+        "Nanchong",
+        "Suining"
       ]
     ],
-    "route_km": [
-      882.0954350665452,
-      1711.6432732896787
-    ],
-    "route_hours": [
-      3.459197784574687,
-      6.7123265619203085
-    ],
-    "route_load_kg": [
-      6300.0,
-      5200.0
-    ],
-    "loss_kg": 432.8208146670677,
-    "mip_gap": 0.0
+    "plan": 1,
+    "excess_distance": 0.0,
+    "ideal_distance": 1.0
   },
   "q3": {
-    "front": [
-      {
-        "eps": 0.0,
-        "distance_km": 2593.738708356224,
-        "loss_kg": 432.8208146745534,
-        "helicopters": 2,
-        "status": 0,
-        "mip_gap": 0.0,
-        "max_arrival_min": 385.17824080022007,
-        "routes": [
-          [
-            "Chengdu",
-            "Deyang",
-            "Mianyang",
-            "Guangyuan",
-            "Bazhong",
-            "Dazhou",
-            "Guang'an",
-            "Nanchong",
-            "Suining"
-          ],
-          [
-            "Neijiang",
-            "Zigong",
-            "Luzhou",
-            "Yibin",
-            "Panzhihua",
-            "Liangshan",
-            "Garze",
-            "Aba",
-            "Ya'an",
-            "Leshan",
-            "Meishan"
-          ]
+    "tsp_km": 2505.49139329968,
+    "shortest": {
+      "distance_km": 2593.738708356224,
+      "loss_kg": 432.7956956473196,
+      "helicopters": 2,
+      "route_km": [
+        1711.6432732896787,
+        882.0954350665452
+      ],
+      "route_load_kg": [
+        5200.0,
+        6300.0
+      ],
+      "max_arrival_min": 385.17824080022007,
+      "routes": [
+        [
+          "Neijiang",
+          "Zigong",
+          "Luzhou",
+          "Yibin",
+          "Panzhihua",
+          "Liangshan",
+          "Garze",
+          "Aba",
+          "Ya'an",
+          "Leshan",
+          "Meishan"
+        ],
+        [
+          "Chengdu",
+          "Deyang",
+          "Mianyang",
+          "Guangyuan",
+          "Bazhong",
+          "Dazhou",
+          "Guang'an",
+          "Nanchong",
+          "Suining"
         ]
-      },
-      {
-        "eps": 0.05,
-        "distance_km": 2717.5697134371003,
-        "loss_kg": 225.64849296311468,
-        "helicopters": 2,
-        "status": 1,
-        "mip_gap": 0.9214451407643791,
-        "max_arrival_min": 295.79072333494514,
-        "routes": [
-          [
-            "Suining",
-            "Nanchong",
-            "Guang'an",
-            "Dazhou",
-            "Bazhong",
-            "Guangyuan",
-            "Mianyang",
-            "Deyang",
-            "Chengdu",
-            "Meishan",
-            "Ya'an",
-            "Garze",
-            "Aba"
-          ],
-          [
-            "Neijiang",
-            "Zigong",
-            "Luzhou",
-            "Yibin",
-            "Panzhihua",
-            "Liangshan",
-            "Leshan"
-          ]
+      ],
+      "plan": 1,
+      "excess_distance": 0.0,
+      "ideal_distance": 1.0
+    },
+    "compromise": {
+      "distance_km": 2898.1214877416555,
+      "loss_kg": 54.655217646471755,
+      "helicopters": 3,
+      "route_km": [
+        852.285503293025,
+        1156.3245064738894,
+        889.5114779747413
+      ],
+      "route_load_kg": [
+        4300.0,
+        3300.0,
+        3900.0
+      ],
+      "max_arrival_min": 192.67814620863882,
+      "routes": [
+        [
+          "Suining",
+          "Nanchong",
+          "Guang'an",
+          "Dazhou",
+          "Bazhong",
+          "Guangyuan",
+          "Mianyang",
+          "Deyang"
+        ],
+        [
+          "Neijiang",
+          "Zigong",
+          "Luzhou",
+          "Yibin",
+          "Panzhihua",
+          "Liangshan"
+        ],
+        [
+          "Chengdu",
+          "Meishan",
+          "Leshan",
+          "Ya'an",
+          "Garze",
+          "Aba"
         ]
-      },
-      {
-        "eps": 0.1,
-        "distance_km": 2800.4852589279935,
-        "loss_kg": 86.0206459428195,
-        "helicopters": 3,
-        "status": 1,
-        "mip_gap": 0.7687981235047188,
-        "max_arrival_min": 287.09755326359516,
-        "routes": [
-          [
-            "Chengdu",
-            "Deyang",
-            "Mianyang",
-            "Guangyuan",
-            "Bazhong",
-            "Dazhou",
-            "Guang'an",
-            "Nanchong",
-            "Suining"
-          ],
-          [
-            "Zigong",
-            "Yibin",
-            "Luzhou",
-            "Neijiang"
-          ],
-          [
-            "Meishan",
-            "Leshan",
-            "Ya'an",
-            "Liangshan",
-            "Panzhihua",
-            "Garze",
-            "Aba"
-          ]
+      ],
+      "plan": 18,
+      "excess_distance": 0.11735290775620699,
+      "ideal_distance": 0.16188581362580529
+    },
+    "lowest_loss": {
+      "distance_km": 5163.89967107093,
+      "loss_kg": 7.742171166200851,
+      "helicopters": 10,
+      "route_km": [
+        989.7647418004278,
+        560.488027764536,
+        563.6732812618725,
+        319.0595692351382,
+        314.7681597951752,
+        599.2127707480728,
+        395.45265877217605,
+        603.8369849684983,
+        305.2051439759624,
+        512.4383327490709
+      ],
+      "route_load_kg": [
+        1200.0,
+        500.0,
+        500.0,
+        1300.0,
+        1300.0,
+        1500.0,
+        500.0,
+        2200.0,
+        1300.0,
+        1200.0
+      ],
+      "max_arrival_min": 117.63637291463591,
+      "routes": [
+        [
+          "Leshan",
+          "Liangshan",
+          "Panzhihua"
+        ],
+        [
+          "Bazhong"
+        ],
+        [
+          "Guangyuan"
+        ],
+        [
+          "Neijiang",
+          "Luzhou"
+        ],
+        [
+          "Deyang",
+          "Mianyang"
+        ],
+        [
+          "Suining",
+          "Nanchong",
+          "Dazhou"
+        ],
+        [
+          "Guang'an"
+        ],
+        [
+          "Chengdu",
+          "Aba"
+        ],
+        [
+          "Zigong",
+          "Yibin"
+        ],
+        [
+          "Meishan",
+          "Ya'an",
+          "Garze"
         ]
-      },
-      {
-        "eps": 0.25,
-        "distance_km": 3215.440222302706,
-        "loss_kg": 22.720526299472425,
-        "helicopters": 4,
-        "status": 1,
-        "mip_gap": 0.32232676163968793,
-        "max_arrival_min": 155.07243104819318,
-        "routes": [
-          [
-            "Chengdu",
-            "Deyang",
-            "Mianyang",
-            "Aba"
-          ],
-          [
-            "Suining",
-            "Nanchong",
-            "Guang'an",
-            "Dazhou",
-            "Bazhong",
-            "Guangyuan"
-          ],
-          [
-            "Neijiang",
-            "Zigong",
-            "Luzhou",
-            "Yibin",
-            "Leshan"
-          ],
-          [
-            "Meishan",
-            "Ya'an",
-            "Garze",
-            "Liangshan",
-            "Panzhihua"
-          ]
-        ]
-      },
-      {
-        "eps": 0.5,
-        "distance_km": 3864.060223416264,
-        "loss_kg": 10.400229531675613,
-        "helicopters": 6,
-        "status": 0,
-        "mip_gap": 0.0,
-        "max_arrival_min": 117.63637291463591,
-        "routes": [
-          [
-            "Deyang",
-            "Mianyang",
-            "Guangyuan",
-            "Bazhong"
-          ],
-          [
-            "Suining",
-            "Nanchong",
-            "Guang'an",
-            "Dazhou"
-          ],
-          [
-            "Neijiang",
-            "Zigong",
-            "Yibin",
-            "Luzhou"
-          ],
-          [
-            "Leshan",
-            "Liangshan",
-            "Panzhihua"
-          ],
-          [
-            "Meishan",
-            "Ya'an",
-            "Garze"
-          ],
-          [
-            "Ziyang",
-            "Chengdu",
-            "Aba"
-          ]
-        ]
-      },
-      {
-        "eps": 1.0,
-        "distance_km": 5163.899671070931,
-        "loss_kg": 7.740774308579224,
-        "helicopters": 10,
-        "status": 0,
-        "mip_gap": 0.0,
-        "max_arrival_min": 117.63637291463591,
-        "routes": [
-          [
-            "Chengdu",
-            "Aba"
-          ],
-          [
-            "Zigong",
-            "Yibin"
-          ],
-          [
-            "Deyang",
-            "Mianyang"
-          ],
-          [
-            "Guangyuan"
-          ],
-          [
-            "Suining",
-            "Nanchong",
-            "Dazhou"
-          ],
-          [
-            "Leshan",
-            "Liangshan",
-            "Panzhihua"
-          ],
-          [
-            "Meishan",
-            "Ya'an",
-            "Garze"
-          ],
-          [
-            "Guang'an"
-          ],
-          [
-            "Bazhong"
-          ],
-          [
-            "Ziyang",
-            "Neijiang",
-            "Luzhou"
-          ]
-        ]
-      },
-      {
-        "eps": null,
-        "distance_km": 5163.899671070931,
-        "loss_kg": 7.740774308579224,
-        "helicopters": 10,
-        "status": 0,
-        "mip_gap": 4.586183040682086e-07,
-        "max_arrival_min": 117.63637291463591,
-        "routes": [
-          [
-            "Chengdu",
-            "Aba"
-          ],
-          [
-            "Zigong",
-            "Yibin"
-          ],
-          [
-            "Deyang",
-            "Mianyang"
-          ],
-          [
-            "Guangyuan"
-          ],
-          [
-            "Suining",
-            "Nanchong",
-            "Dazhou"
-          ],
-          [
-            "Neijiang",
-            "Luzhou"
-          ],
-          [
-            "Leshan",
-            "Liangshan",
-            "Panzhihua"
-          ],
-          [
-            "Guang'an"
-          ],
-          [
-            "Bazhong"
-          ],
-          [
-            "Ziyang",
-            "Meishan",
-            "Ya'an",
-            "Garze"
-          ]
-        ]
-      }
-    ],
-    "direct_flight_lower_bound_kg": 7.454847313533095,
-    "speed_sensitivity": [
-      {
-        "speed_kmh": 200.0,
-        "q2_loss_kg": 897.1330268304647,
-        "minloss_kg": 16.044755821084905,
-        "minloss_distance_km": 5163.899671070931
-      },
-      {
-        "speed_kmh": 255.0,
-        "q2_loss_kg": 432.8208146670677,
-        "minloss_kg": 7.740774308579224,
-        "minloss_distance_km": 5163.899671070931
-      },
-      {
-        "speed_kmh": 300.0,
-        "q2_loss_kg": 265.79865080922195,
-        "minloss_kg": 4.753670104780364,
-        "minloss_distance_km": 5163.899671070931
-      },
-      {
-        "speed_kmh": 400.0,
-        "q2_loss_kg": 112.12825595800913,
-        "minloss_kg": 2.005355319195309,
-        "minloss_distance_km": 5163.899671070931
-      }
-    ]
-  },
-  "runtime_s": 1245.0144309997559
+      ],
+      "plan": 68,
+      "excess_distance": 0.9909097452393498,
+      "ideal_distance": 1.0
+    },
+    "direct_flight_lower_bound_kg": 7.456214886021894,
+    "efficient_pairs": 68
+  }
 }

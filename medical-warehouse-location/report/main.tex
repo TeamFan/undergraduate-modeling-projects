@@ -7,7 +7,14 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage{float}
+\usepackage{float,longtable}
+\renewcommand{\floatpagefraction}{.85}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\setlength{\textfloatsep}{13pt plus 2pt minus 3pt}
+\setlength{\parskip}{2pt plus .5pt}
+\raggedbottom
 \usepackage{graphicx}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{enumitem}
@@ -42,231 +49,89 @@
 \vspace{6pt}
 {\normalsize Xiangyu Luo\par}
 {\small Southwest Petroleum University Mathematical Modelling Contest 2023, Problem A\\ (team entry, third prize)\par}
-\vspace{10pt}
+\vspace{5pt}
 {\Large\bfseries Summary\par}
 \end{center}
 
-Sichuan province plans a single depot from which transport helicopters supply the hospitals of its 21 prefecture-level units after a disaster.
-Supplies deteriorate while they are on board, so the depot site, the number of helicopters and the order of their stops all affect the outcome.
-We build four linked models, certify the answers to Problems 1 and 2 with exact optimality arguments, state which results of Problems 3 and 4 rest on feasible rather than proven-optimal plans, and test the conclusions against the parameter ranges stated in the problem.
+For 21 hospitals in Sichuan we compare three decisions that place different demands on a medical depot. Direct flights favour a central location. Closed delivery tours share flights among hospitals. Perishable supplies give an additional advantage to routes that deliver large loads early. We use the same coordinates, monthly quantities and flight limits to measure the effect of each objective.
 
-For Problem 1 we treat the depot as the minimiser of the sum of great-circle distances to the hospitals, a spherical Weber problem.
-The objective is convex but not differentiable at the hospital sites; a real-coded genetic algorithm locates the optimum, and applying Kuhn's vertex condition certifies that it is exactly the Ziyang hospital, with a total distance of 3{,}847.95\,km.
-The resultant of the unit vectors at Ziyang has length 0.735, so any move of the depot increases the total distance by at least 0.27\,km per kilometre, and the answer is unchanged even under a planar approximation.
+The sum of direct distances reaches its minimum of 3,847.95\,km at Ziyang hospital. A tangent-plane test at the hospital and a bound on the region containing every minimiser certify this location on the sphere. With Ziyang as the depot, the shortest single tour requires 2,505.49\,km, beyond the 2,000\,km range of a Mi-26. Two aircraft attain the minimum total distance of 2,593.74\,km.
 
-For Problem 2 we formulate a capacitated, range-constrained vehicle routing problem as a mixed-integer linear programme and solve it to proven optimality for one to ten helicopters.
-A single Mi-26 is infeasible because the shortest tour through all hospitals (2{,}505.5\,km) exceeds its 2{,}000\,km range, and two helicopters are optimal with 2{,}593.7\,km in total, 4.4\% shorter than the classical savings heuristic.
+The shortest plan delivers three 500\,kg consignments after six hours or close to it. These stops account for 78\% of its estimated loss of 432.80\,kg. We enumerate the 68 efficient distance--loss pairs by combining subset dynamic programming with dominance tests on partial routes. After scaling each objective by its span on this frontier, the plan nearest the ideal point uses three aircraft, covers 2,898.12\,km and loses 54.66\,kg. The last delivery takes 193 minutes. At this distance budget the plan still minimises loss for every nondecreasing continuation of the cubic law beyond the 300 minutes covered by the data.
 
-For Problem 3 we identify the loss law $L(t)=0.12\,(t/300)^3$, exact to the printed precision of the data, and prove that the loss-optimal plans do not depend on the cruise speed.
-The distance-optimal plan loses 433\,kg, four fifths of it on the last three stops of the long south-western tour.
-An $\varepsilon$-constraint model traces the distance--loss trade-off from 433\,kg down to 7.7\,kg with ten helicopters.
-The compromise plan closest to the ideal point is a feasible three-helicopter plan, found within the time limit but not proven optimal for its budget, that flies 2{,}800\,km and loses 86\,kg, an 80\% reduction for 8\% more distance.
-
-For Problem 4 we re-solve both routing problems at 47 candidate sites.
-The minimum loss is certified at all sites and the shortest routes at the 33 central ones, and both objectives are flat around Ziyang: two certified sites 16--18\,km to the north-west shorten the routes by at most 0.1\%, while a move to Chengdu would lengthen them by 1.1\%.
-We therefore regard the Ziyang site as appropriate.
-
-Sensitivity analysis over the helicopter speeds, ranges and payloads given in the problem, the shape of the loss law and the parameters of the genetic algorithm shows which answers are robust and which parameters, mainly range and payload, would change the fleet size.
+For a depot chosen jointly with the routes, the best of 47 candidates is Chengdu hospital. Its three flights cover 2,831.25\,km and lose 53.53\,kg. A grid point to the east ranks almost as well. Starting there, a local search followed by exact routing identifies a second option at $(104.2304^\circ\mathrm{E},30.6217^\circ\mathrm{N})$ with 2,836.25\,km and 51.67\,kg of loss. The choice between these locations depends on the value of the last two kilograms saved and on the feasibility of building and operating a depot at each site.
 
 \medskip
-\noindent\textbf{Keywords:} spherical Weber problem; Kuhn's vertex condition; vehicle routing; mixed-integer linear programming; $\varepsilon$-constraint method; emergency logistics
+\noindent\textbf{Keywords}\quad spherical facility location, emergency logistics, vehicle routing, time-dependent loss, Pareto frontier
 
-\newpage
-\begingroup\small
-\tableofcontents
-\endgroup
-\newpage
+\section{Decisions and data}\label{sec:intro}
+Disruptions to road access motivate the contest's proposal for a single helicopter depot in Sichuan. Facility location and vehicle routing enter the problem at different scales \citep{caunhye2012,ozdamar2004,drezner2002,toth2014}. In a direct service network, moving the depot changes the length of every link. In a distribution tour, it changes only the first and last legs for a fixed order of visits. The length of the first leg affects the time on board for \emph{every} consignment on that tour. These distinctions explain why we reconsider the site after solving the scheduling problem.
 
-%% ================================================================== 1
-\section{Introduction}\label{sec:intro}
-
-\subsection{Problem Background}
-The major emergencies China has faced in recent decades, among them the 1998 Yangtze floods, the SARS epidemic of 2002--2003, the snowstorms and the Wenchuan earthquake of 2008 and the COVID-19 pandemic, showed that the speed of medical logistics decides how much harm a disaster finally causes.
-Sichuan, a large and mountainous province with a dense basin in the east and sparsely populated plateaus in the west, is particularly exposed, and roads are often the first infrastructure a disaster cuts.
-The province therefore plans a central depot for medical supplies that serves the hospitals of all its regions by transport helicopter.
-
-Emergency logistics of this kind combines two classical problems of operations research \citep{caunhye2012,ozdamar2004}.
-The first is facility location, where the depot is placed so that the hospitals are as close to it as possible; in its simplest continuous form it is the Weber problem \citep{drezner2002}.
-The second is vehicle routing, where each helicopter leaves the depot, delivers to several hospitals and returns, subject to its range and payload \citep{toth2014,laporte1992}.
-What makes the present problem unusual is that the supplies lose part of their value while they are on board, and the loss grows faster than linearly with time.
-The quality of a plan then depends not only on how far the helicopters fly but also on the order in which they reach the hospitals, so the location and routing decisions have to be judged by more than one criterion.
-
-\subsection{Restatement of the Problem}
-Attachment~1 gives the coordinates of one hospital in each of Sichuan's 18 prefecture-level cities and 3 autonomous prefectures, attachment~2 gives their demand for one month (12{,}000\,kg in total), and attachment~3 tabulates the loss rate of the supplies as a function of the time they have spent on board, from 10 to 300 minutes.
+\paragraph{Service requirements.}
+Attachment~1 gives the coordinates of one hospital in each of Sichuan's 18 prefecture-level cities and 3 autonomous prefectures, attachment~2 gives demand for one month (12{,}000\,kg in total), and attachment~3 tabulates the loss rate of the supplies as a function of the time they have spent on board, from 10 to 300 minutes.
 Transport helicopters in general fly 600--2{,}000\,km without refuelling, carry 2{,}000--12{,}000\,kg and cruise at 200--400\,km/h.
-The depot operates ten Mi-26, each with a range of 2{,}000\,km, a payload of 12{,}000\,kg and a speed of 255\,km/h.
+The depot operates ten Mi-26 helicopters, each with a range of 2{,}000\,km, a payload of 12{,}000\,kg and a speed of 255\,km/h.
 A helicopter may deliver to several hospitals on one sortie, the deliveries take no time and do not shorten the range, and after the last delivery the helicopter returns to the depot without refuelling.
-On this basis the problem asks us to
+We address the four decisions in order.
 \begin{enumerate}[label=(\arabic*),itemsep=2pt]
-\item choose a depot site in Sichuan that minimises the total flight distance from the depot to all hospitals;
-\item decide, given that depot and the demands, how many Mi-26 should be dispatched at the same time so that the total flight distance of all helicopters is minimal;
-\item give a transport plan that, in addition to the flight distance, keeps the loss of supplies as small as possible;
-\item judge, with all the data, whether the depot site is appropriate, and propose a new site if it is not.
+\item Which depot location minimises the sum of direct distances to all hospitals?
+\item How many aircraft minimise total distance on closed delivery routes from this site?
+\item Which plan balances kilometres flown against the loss of supplies?
+\item Which site best serves these combined objectives?
 \end{enumerate}
 
-\subsection{Overview of Our Work}
-The four problems form a chain in which each answer becomes an input of the next, and \cref{fig:overview} shows how our models follow it.
-We begin in \cref{sec:data} with the data, which already reveal two facts that shape the later models: the total demand equals exactly one Mi-26 payload, and the farthest hospital lies only 490\,km from the centre of the province.
-Model~I (\cref{sec:q1}) locates the depot by minimising the sum of great-circle distances.
-Since the objective is not differentiable where the optimum turns out to lie, we do not rely on the genetic algorithm alone but certify optimality by applying Kuhn's vertex condition and then map how quickly the objective rises around the optimum.
-Model~II (\cref{sec:q2}) takes this depot as the origin of the routes and solves the routing problem exactly for every admissible fleet size, which answers how many helicopters should fly.
-Model~III (\cref{sec:q3}) first identifies the loss law hidden in attachment~3, then shows that the loss of the distance-optimal plan is concentrated on a few late stops and computes the whole range of efficient compromises between distance and loss.
-Model~IV (\cref{sec:q4}) closes the loop by judging the depot with the transport objectives of Models~II and~III instead of the direct distances of Model~I.
-\Cref{sec:sensitivity} tests the conclusions against the parameter ranges given in the problem, and \cref{sec:evaluation} discusses the strengths and limits of the approach.
-
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[
-  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=11mm, text width=33mm, fill=blue!4},
-  data/.style={draw, align=center, font=\small, minimum height=9mm, text width=33mm, fill=gray!8},
-  arr/.style={-{Stealth[length=2mm]}, thick}, node distance=6mm and 9mm]
-\node[data] (a1) {Attachment 1\\hospital coordinates};
-\node[data, right=of a1] (a2) {Attachment 2\\monthly demand};
-\node[data, right=of a2] (a3) {Attachment 3\\loss rate};
-\node[box, below=of a1] (m1) {Model I\\spherical Weber point\\(GA + Kuhn's condition)};
-\node[box, below=of a2] (m2) {Model II\\routing MILP\\for $k=1,\dots,10$};
-\node[box, below=of a3] (m3) {Model III\\loss law + $\varepsilon$-constraint\\trade-off};
-\node[box, below=of m2, text width=60mm] (m4) {Model IV\\re-solving Models II and III at 47 candidate sites};
-\node[box, below=of m4, text width=60mm, fill=orange!8] (s) {Sensitivity analysis: speed, range, payload,\\loss law, GA parameters, depot position};
-\draw[arr] (a1) -- (m1);
-\draw[arr] (a2) -- (m2);
-\draw[arr] (a3) -- (m3);
-\draw[arr] (m1) -- node[above, font=\scriptsize]{depot} (m2);
-\draw[arr] (m2) -- node[above, font=\scriptsize]{$D^*$} (m3);
-\draw[arr] (m1.south) |- (m4.west);
-\draw[arr] (m3.south) |- (m4.east);
-\draw[arr] (m2) -- (m4);
-\draw[arr] (m4) -- (s);
-\end{tikzpicture}
-\caption{Structure of the work: the data enter the four models, each model passes its result to the next, and Model IV returns to the location question with the transport objectives.}\label{fig:overview}
-\end{figure}
-
-%% ================================================================== 2
-\section{Assumptions and Justifications}\label{sec:assumptions}
-
-The models rest on the following assumptions; each is followed by its justification and by the place where we test it.
-\begin{enumerate}[label=A\arabic*.,leftmargin=*,itemsep=4pt]
-\item \emph{The Earth is a sphere of radius 6{,}371\,km, and helicopters fly along great circles between sites.}
-The data contain only coordinates, so terrain and air corridors cannot be modelled, and over distances of a few hundred kilometres the spherical model differs from the ellipsoid by less than 0.5\%.
-In \cref{sec:q1-results} we also show that the location result survives even a crude planar approximation.
-\item \emph{Each hospital receives its whole monthly demand from one helicopter, and each helicopter flies one sortie.}
-Problem 2 asks how many helicopters are dispatched at the same time, and because the total demand equals one payload, splitting a hospital's delivery between helicopters can never be necessary for capacity reasons.
-\item \emph{Helicopters cruise at a constant speed, delivery stops take no time and do not change the range, and there is no refuelling.}
-These conditions are stated in the problem; the effect of other speeds, ranges and payloads within the admissible intervals is examined in \cref{sec:sensitivity}.
-\item \emph{The loss of the supplies for a hospital depends only on the time from take-off until the helicopter reaches that hospital.}
-Attachment~3 gives the loss rate as a function of time only, and all supplies are loaded at take-off.
-Beyond the last tabulated time of 300 minutes we extrapolate the fitted law, and \cref{sec:sens-law} checks how much the conclusions depend on its exact shape.
-\item \emph{The depot may be built anywhere in Sichuan, including at a hospital, and the hospital at the depot is supplied on the ground.}
-The problem places no other restriction on the site.
-If the depot coincides with a hospital, that hospital needs no flight, so its supplies suffer no in-flight loss.
-\item \emph{The data in the attachments are accurate and the demand of the month is known in advance.}
-The problem gives no information on uncertainty; the effect of the demand on the plans is discussed in \cref{sec:sens-range}.
-\end{enumerate}
-
-%% ================================================================== 3
-\section{Notations}\label{sec:notation}
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{ll}
-\toprule
-Symbol & Meaning \\
-\midrule
-$j=1,\dots,21$ & hospitals; node 0 is the depot \\
-$a_j=(\lambda_j,\varphi_j)$ & longitude and latitude of hospital $j$ \\
-$q_j$ & monthly demand of hospital $j$ (kg) \\
-$z$ & depot location \\
-$d(a,b)$, $d_{ij}$ & great-circle distance between points $a,b$ or nodes $i,j$ (km) \\
-$F(z)$, $F^*$ & total distance from $z$ to all hospitals, and its minimum (km) \\
-$S_k$ & resultant of the unit vectors at hospital $k$ pointing away from the other hospitals \\
-$R_{\max}$, $Q$, $v$ & range (2{,}000\,km), payload (12{,}000\,kg), speed (255\,km/h) \\
-$k$ & number of routes (helicopters) \\
-$x_{ij}$ & 1 if a helicopter flies directly from node $i$ to node $j$, else 0 \\
-$u_j$, $g_j$ & distance flown and load delivered when hospital $j$ is reached \\
-$L(t)$ & loss rate after $t$ minutes on board \\
-$\ell_j$ & loss of the supplies for hospital $j$ (kg) \\
-$D^*$, $\varepsilon$ & minimum total distance of Problem 2, relative distance budget of Problem 3 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-%% ================================================================== 4
-\section{Data Description and Preprocessing}\label{sec:data}
-
-The 21 hospitals (\cref{tab:data} in \cref{app:data}) fall into three groups that recur throughout the paper.
-Thirteen of them lie in the Sichuan basin within 160\,km of Ziyang, near its centre: Chengdu, the provincial capital, the cities of the Chengdu plain (Deyang, Mianyang, Meishan, Ya'an), of the central basin (Suining, Nanchong) and of the south (Zigong, Neijiang, Luzhou, Yibin, Leshan), and Ziyang itself.
-A second group in the north-east (Guangyuan, Bazhong, Dazhou, Guang'an) lies 200--300\,km away, and a third group consists of the remote south-west and west: Panzhihua, the prefecture of Liangshan and the plateau prefectures of Garze and Aba, 250--490\,km from the centre.
-The demand is uneven: Chengdu needs 2{,}000\,kg, one sixth of the total, Zigong, Mianyang and Neijiang 800\,kg each, the three autonomous prefectures 200\,kg each and every other city 500\,kg.
-The total of 12{,}000\,kg equals exactly one Mi-26 payload.
+\paragraph{Demand and distance.}\label{sec:data}
+The three attachments give a unique match for each prefecture-level unit (\cref{tab:data}). Chengdu takes 2,000\,kg, one sixth of the total. Zigong, Mianyang and Neijiang take 800\,kg each. Aba, Garze and Liangshan take 200\,kg each, and the other fourteen take 500\,kg each. The total equals one Mi-26 payload. The farthest hospital from Ziyang, Panzhihua, lies 489.81\,km away. Even a direct flight takes 115.25 minutes each way at the specified speed.
 
 Distances between two points $a=(\lambda_a,\varphi_a)$ and $b=(\lambda_b,\varphi_b)$ are computed with the haversine formula
 \begin{equation}\label{eq:haversine}
 d(a,b) = 2R\arcsin\sqrt{\sin^2\frac{\varphi_b-\varphi_a}{2}+\cos\varphi_a\cos\varphi_b\sin^2\frac{\lambda_b-\lambda_a}{2}}, \qquad R=6371\km ,
 \end{equation}
-which is numerically stable for short distances.
-Two quantities follow directly from the data and bound what any plan can achieve.
-Measured from the depot found in \cref{sec:q1}, the farthest hospital is Panzhihua at 489.8\,km, so a range of at least 980\,km is needed to reach every hospital with a direct return flight.
-At 255\,km/h this flight takes 115 minutes, and since the loss rate grows with time, supplies for remote hospitals will always lose more than those for nearby ones.
+where coordinates are converted to radians. In the routing model, node 0 denotes the depot $z$, $d_{ij}$ denotes the distance between nodes $i,j$, and $q_j$ denotes the demand at hospital $j$. We retain all coordinate digits during optimisation.
 
-Attachment 3 lists the loss rate every 10 minutes from 10 to 300 minutes.
-The rate is zero to four decimals for the first 20 minutes, reaches 1\% after about 130 minutes and 12\% after 300 minutes, and its increments grow steadily, which already suggests a convex power law.
-We identify this law in \cref{sec:q3-law}, where it is needed.
+\paragraph{Service and loss accounting.}
+The task specifies simultaneous departures, instantaneous unloading, constant cruise speed $v$, no refuelling and a return to base. The range $R_{\max}$ includes the return leg. A co-located hospital takes delivery on the ground at time zero. We assign each other hospital to one aircraft and load the tabulated quantity at departure. The loss measure counts the mass that deteriorates before each drop. The problem gives no replenishment rule for that mass. At the nominal payload $Q$, assigning a split consignment entirely to its earliest carrier always fits, since all demand together is at most $Q$. Shortcutting the other visits can only advance later arrivals. In the lower-payload scenarios we retain indivisible consignments as an operating restriction.
 
-%% ================================================================== 5
-\section{Model I: Depot Location (Problem 1)}\label{sec:q1}
+Great-circle legs give a common distance metric for all four questions. A flight corridor, an intermediate landing delay or a site-specific restriction would affect the attainable routes. The geographical comparisons therefore refer to the contest network. The analysis covers the single month in the demand table.
 
-\subsection{Model Establishment}
+\section{The spherical depot problem}\label{sec:q1}
+\subsection{A certificate at a hospital site}
 Problem 1 depends only on the hospital coordinates and asks for the point that minimises the total flight distance to all hospitals.
 Since a flight to each hospital is counted once, the objective is
 \begin{equation}\label{eq:weber}
 \min_{z}\ F(z)=\sum_{j=1}^{21} d(z,a_j),
 \end{equation}
 the Weber (Fermat--Torricelli) problem on the sphere \citep{drezner2002,drezner1978}.
-Each term $d(\cdot,a_j)$ is a geodesic distance and therefore convex along great circles as long as the points stay well inside a hemisphere; all hospitals lie within 4.5° of the province's centre, far inside the region where the spherical Weber problem is convex \citep{drezner1978}.
-Hence every local minimum of $F$ is global, and we only need a reliable way to recognise one.
-
-The difficulty lies elsewhere.
-The term $d(z,a_j)$ has a cone-shaped kink at $z=a_j$, so $F$ is not differentiable at the hospital sites, and gradient-based methods such as Weiszfeld's iteration \citep{weiszfeld1937} slow down or stall when the optimum lies on a hospital.
-The appropriate optimality condition at such a point is due to Kuhn \citep{kuhn1973}.
-Away from $a_j$, the gradient of $d(\cdot,a_j)$ is the unit tangent vector $e_j(z)$ that points away from $a_j$, while at $z=a_k$ the term $d(\cdot,a_k)$ grows at unit rate in every direction.
-For a unit tangent direction $e$ at $a_k$, the one-sided directional derivative of $F$ is therefore
+At $a_k$ the term for hospital $k$ grows at unit speed along every outgoing geodesic. For $j\ne k$ the gradient $e_j(a_k)$ is the unit tangent vector pointing away from $a_j$. In local east and north coordinates its negative is proportional to
+\[
+  \big(\cos\varphi_j\sin\Delta\lambda,\,
+  \cos\varphi_k\sin\varphi_j-\sin\varphi_k\cos\varphi_j\cos\Delta\lambda\big),
+  \qquad \Delta\lambda=\lambda_j-\lambda_k.
+\]
+Normalising these vectors before summation gives the one-sided derivative along a unit direction $e$,
 \begin{equation}\label{eq:dirder}
-F'(a_k;e) = 1 + \langle S_k, e\rangle, \qquad S_k = \sum_{j\neq k} e_j(a_k),
+ F'(a_k;e)=1+\langle S_k,e\rangle,\qquad S_k=\sum_{j\ne k} e_j(a_k).
 \end{equation}
-and its smallest value over all directions is $1-\|S_k\|$, attained for $e=-S_k/\|S_k\|$.
-Together with convexity this gives the following certificate.
+The following form of the vertex condition \citep{kuhn1973} accounts for the curvature of the sphere.
 
-\begin{proposition}[Kuhn's vertex condition]\label{prop:kuhn}
-The hospital site $a_k$ minimises $F$ if and only if $\|S_k\|\le 1$.
-More generally, with weights $w_j$ the condition reads $\|\sum_{j\ne k} w_j e_j(a_k)\|\le w_k$.
+\begin{proposition}\label{prop:kuhn}
+For these hospitals, $a_k$ minimises $F$ globally if and only if $\|S_k\|\le1$. Strict inequality implies uniqueness.
 \end{proposition}
+\begin{proof}
+For any candidate hospital $a_k$ and $r=d(z,a_k)$, the triangle inequality gives $F(z)\ge21r-F(a_k)$. Only points with $r\le2F(a_k)/21$ can match or improve on $a_k$. All hospitals lie within 490\,km of Ziyang, so pairwise distances are below 980\,km. Throughout the geodesic from $a_k$ to any such competitor, the distance $h$ to any hospital is below $3\times980\,\mathrm{km}<\pi R/2$. Along a unit-speed great circle, $\cos(h/R)$ has second derivative $-\cos(h/R)/R^2$. Thus
+\[
+ h''=R^{-1}\cot(h/R)\big(1-(h')^2\big)\ge0
+\]
+where $h>0$, since $|h'|\le1$. At a hospital the one-sided slopes jump from $-1$ to $1$. Each term is consequently convex along this whole segment. The least directional derivative of their sum at $a_k$ is $1-\|S_k\|$. A negative value gives an immediate descent, while a nonnegative value precludes improvement throughout the search region. A positive value gives strict growth.
+\end{proof}
 
-The vector $-S_k$ is the net ``pull'' that the other hospitals exert on a depot placed at $a_k$; the hospital itself holds the depot with a force of one, and the depot stays at $a_k$ as long as the pull does not exceed that force.
-Equation \eqref{eq:dirder} also tells us more than optimality: if $\|S_k\|<1$, the total distance rises at a rate of at least $1-\|S_k\|$ in every direction, which quantifies how sharply the optimum is defined.
+The same proof applies for positive weights $w_j$, with $21$ replaced by $\sum_jw_j$ and the derivative condition by $\|\sum_{j\ne k}w_je_j(a_k)\|\le w_k$. We use demand weights in the site comparison. If no vertex satisfies this test, we take steps along the negative gradient of the weighted sum, dividing by $\sum_j w_j/d(z,a_j)$ and moving along a great circle. This is a spherical form of Weiszfeld's iteration \citep{weiszfeld1937}.
 
-\subsection{Model Solution}
-We solve \eqref{eq:weber} with a heuristic, a local method and the exact test, so that the three can check one another.
-The heuristic is a real-coded genetic algorithm (GA) \citep{michalewicz1996}.
-Each individual is a point $(\lambda,\varphi)$ in the bounding box of Sichuan ($97.35$--$108.55^\circ$E, $26.05$--$34.32^\circ$N), and its fitness is $1/F$.
-The population of 100 individuals is initialised uniformly in the box and evolves for 200 generations.
-In every generation parents are drawn by roulette-wheel selection on the fitness, pairs are recombined by arithmetic crossover $x'=\alpha x_a+(1-\alpha)x_b$ with probability 0.5, and each coordinate is mutated with probability 0.1 by Michalewicz's non-uniform mutation, which moves it towards a random bound by the fraction $1-r^{(1-g/G)^b}$ of the remaining distance, where $r$ is uniform on $[0,1]$, $g$ the generation, $G=200$ and $b=2$.
-The mutation steps therefore shrink as the search proceeds, which turns the global exploration of the early generations into a local refinement.
-The best individual is carried over unchanged (elitism).
-We run the GA with 20 random seeds.
-
-The local method is a Nelder--Mead search on $F$ started from each of the 21 hospital sites, and the exact test evaluates $\|S_k\|$ at every hospital using finite-difference gradients in local east/north coordinates (in km).
-
-\subsection{Results}\label{sec:q1-results}
-All 21 local searches converge to the Ziyang hospital site $(104.6287^\circ\text{E}, 30.1277^\circ\text{N})$ with $F^*=3{,}847.95$\,km.
-The vertex test confirms this point and excludes every other hospital: at Ziyang the resultant has length $\|S_k\|=0.735<1$, whereas at the next candidates, Meishan and Chengdu, it has length 6.5 and 7.0 (\cref{tab:kuhn}).
-By \cref{prop:kuhn}, Ziyang is the exact minimiser.
-The 20 GA runs end on average 0.36\,km and at most 0.83\,km from it, with $F=3{,}848.06\pm0.07$\,km (mean $\pm$ s.d.), and the convergence curves in \cref{fig:q1} show the remaining excess shrinking steadily as the mutation steps contract.
-The GA thus reproduces the exact solution, but it cannot by itself land precisely on a kink, which is why the certificate is needed.
-
+\subsection{Location and sensitivity to displacement}\label{sec:q1-results}
+The vertex test singles out Ziyang at $(104.628686^\circ\mathrm{E},30.127682^\circ\mathrm{N})$ with $F^*=3,847.948\,\mathrm{km}$. Its resultant has length $0.734831$, compared with $6.549$ at Meishan and $6.992$ at Chengdu. Any competitor lies within 366.48\,km of Ziyang by the first bound in the proof. On this region every kilometre of displacement increases $F$ by at least 0.26516\,km.
 \begin{table}[ht]
 \centering
-\caption{Kuhn's vertex test at the five hospital sites with the smallest total distance; a site is optimal if and only if $\|S_k\|\le 1$.}\label{tab:kuhn}
+\caption{Kuhn's vertex test at the five hospital sites with the smallest total distance.}\label{tab:kuhn}
 \small
 \begin{tabular}{lrrrrr}
 \toprule
@@ -278,600 +143,545 @@ $F(a_k)$ (km) & 3{,}847.95 & 4{,}073.43 & 4{,}080.32 & 4{,}164.02 & 4{,}246.80 \
 \end{tabular}
 \end{table}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.49\textwidth]{q1_location}\hfill
-\includegraphics[width=0.46\textwidth]{q1_ga_convergence}
-\caption{Left: hospitals, the optimal depot (star, Ziyang) and the arithmetic mean of the coordinates (cross). Right: convergence of the genetic algorithm over 20 seeds, measured as the excess of the best total distance over the optimum.}\label{fig:q1}
+
+As a numerical comparison we search the rectangle $[97.35,108.55]\times[26.05,34.32]$ in degrees with a real-coded genetic algorithm \citep{michalewicz1996}. We start with 100 uniform locations. Each of 200 generations retains the best individual and samples parents in proportion to $1/F$. With probability 0.5 a pair produces two complementary convex combinations using a uniform mixing coefficient. Each coordinate mutates with probability 0.1 towards a random bound by a fraction $1-U^{(1-g/200)^2}$ of its remaining distance, where $g=0,\ldots,199$ and $U$ is uniform on $[0,1]$. Across 20 seeds the final $F$ is $3,848.06\pm0.07$\,km (mean and sample standard deviation). The mean offset from Ziyang is 0.36\,km and the maximum 0.83\,km. In nine further comparisons crossing populations of 50, 100 and 200 with mutation probabilities of 0.05, 0.1 and 0.2, the mean offsets over ten seeds range from 0.24 to 0.59\,km.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.472\linewidth]{q1_location}\hfill
+\includegraphics[width=.50\linewidth]{q1_ga_convergence}
+\caption{Hospitals in attachment order (\cref{tab:data}) and the progress of the genetic search. The star marks Ziyang, the cross marks the coordinate mean. The right panel shows the excess of the best distance in each generation over the certified minimum.}\label{fig:q1}
 \end{figure}
 
-The resultant at Ziyang, $S_k=(0.586,\,-0.443)$ in east/north components, also describes the shape of the objective around the optimum.
-The other hospitals pull the depot towards the north-west (bearing 307°), in the direction of Chengdu and the western prefectures, but with a total force of only 0.735.
-By \eqref{eq:dirder}, moving the depot by a small distance $r$ increases the total distance by between $0.265\,r$ (towards the north-west) and $1.735\,r$ (towards the south-east).
-The contour map in \cref{fig:contours} and the exact values in \cref{tab:flat} confirm this first-order picture and show that, by convexity, it remains a lower bound at larger distances.
-Moving the depot by 10\,km costs between 6.2 and 20.9\,km of total distance (0.2--0.5\%), and moving it by 50\,km costs between 104 and 180\,km (2.7--4.7\%).
-The optimum is therefore well defined, but the objective is so flat towards the north-west that other criteria may justify a small shift in that direction; we return to this observation in \cref{sec:q4}.
+The components $S_k=(0.5861,-0.4432)$ place the direction of slowest increase at bearing $307.1^\circ$. A short move of $r$ kilometres adds between $0.2652r$ and $1.7348r$ to first order. We sample 720 bearings at half-degree intervals on each geodesic circle (\cref{tab:flat}). At 10\,km the smallest observed increase is 6.16\,km. By 50\,km it is 104.28\,km. This growth beyond the local approximation reflects the curvature of the terms from nearby hospitals.
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.62\textwidth]{q1_contours}
-\caption{Excess total distance $F(z)-F^*$ around the optimum. The arrow marks the direction of the pull $-S_k$ of the other hospitals, along which $F$ rises most slowly. The planar Weber point computed in degrees (triangle) coincides with Ziyang.}\label{fig:contours}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.60\linewidth]{q1_contours}
+\caption{Contours of excess direct distance in kilometres. The arrow points 40\,km along the direction of least initial growth from Ziyang.}\label{fig:contours}
 \end{figure}
-
 \begin{table}[ht]
 \centering
-\caption{Excess total distance on circles of radius $r$ around Ziyang, compared with the first-order bounds $0.265\,r$ and $1.735\,r$ from \eqref{eq:dirder}.}\label{tab:flat}
+\caption{Excess total distance on circles of radius $r$ around Ziyang, compared with the first-order slopes times $r$ $0.265\,r$ and $1.735\,r$ from \eqref{eq:dirder}.}\label{tab:flat}
 \small
 \begin{tabular}{lrrrrrrr}
 \toprule
 $r$ (km) & 1 & 2 & 5 & 10 & 20 & 50 & 100 \\
 \midrule
-smallest excess (km) & 0.30 & 0.67 & 2.20 & 6.16 & 19.4 & 104 & 416 \\
-largest excess (km) & 1.77 & 3.61 & 9.55 & 20.9 & 48.8 & 180 & 591 \\
-$0.265\,r$ (km) & 0.27 & 0.53 & 1.33 & 2.65 & 5.30 & 13.3 & 26.5 \\
+sample minimum (km) & 0.30 & 0.67 & 2.20 & 6.16 & 19.4 & 104 & 416 \\
+sample maximum (km) & 1.77 & 3.61 & 9.55 & 20.9 & 48.8 & 180 & 591 \\
+$0.265\,r$ (km) & 0.265 & 0.53 & 1.325 & 2.65 & 5.30 & 13.25 & 26.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Two simpler answers are common and worth comparing.
-The arithmetic mean of the coordinates, $(104.524^\circ\text{E}, 30.153^\circ\text{N})$, lies 10.5\,km west of the optimum and has $F=3{,}855.03$\,km, 7.1\,km (0.18\%) more.
-A planar Weber problem solved directly in degrees, or in an equirectangular projection, returns Ziyang as well.
-This is no coincidence: the vertex condition holds with a large margin, $\|S_k\|=0.735$ against a threshold of one, so the distortions of a planar approximation are too small to move the optimum away from the vertex.
-The location answer is therefore robust to the distance model, which supports assumption A1.
+The arithmetic mean $(104.524^\circ\mathrm{E},30.153^\circ\mathrm{N})$ lies 10.46\,km from the optimum and adds 7.08\,km to $F$. In a plane with raw angular coordinates the resultant at Ziyang has norm 0.545. Multiplying longitudes by the cosine of the mean latitude gives 0.635. Both planar problems therefore select the same vertex as the spherical model.
 
-%% ================================================================== 6
-\section{Model II: Fleet Size and Routing (Problem 2)}\label{sec:q2}
+\section{How many aircraft minimise distance?}\label{sec:q2}
+Set $V$ equal to the 20 destinations away from Ziyang. The ground delivery takes 500\,kg, leaving 11,500\,kg to fly. A plan partitions $V$ into at most ten nonempty routes. Each starts and ends at node 0, carries at most $Q$ kilograms, and travels at most $R_{\max}$ kilometres. The objective $D$ sums kilometres across the fleet. Each additional flight requires a new departure and return, while shorter routes may be necessary for range or payload \citep{laporte1992}.
 
-\subsection{Problem Analysis}
-With the depot fixed at Ziyang, the Ziyang hospital is supplied on the ground (assumption A5) and the remaining 20 hospitals, with 11{,}500\,kg of demand, must be reached by air.
-Every helicopter that flies follows a closed tour from the depot through some hospitals and back, and minimising the sum of the tour lengths is a capacitated, distance-constrained vehicle routing problem \citep{toth2014,laporte1992}.
-The number of helicopters is not given but is itself the decision asked for.
-
-Two simple bounds frame this decision.
-The payload alone would allow a single helicopter, since 11{,}500\,kg is less than 12{,}000\,kg, and one tour is always the shortest way to visit all hospitals because splitting a tour forgoes the saving $d_{0i}+d_{0j}-d_{ij}\ge0$ of the triangle inequality \citep{clarke1964}.
-The range, however, limits each tour to 2{,}000\,km, and whether a single tour fits depends on the length of the shortest tour through all 20 hospitals, the travelling-salesman tour.
-If it does not fit, the fleet must grow, and more helicopters can only lengthen the total distance again.
-The answer to Problem 2 is therefore the smallest feasible fleet, provided we can compute the optimal tours exactly; a heuristic would not tell us whether a longer total distance is due to the fleet size or to the heuristic.
-
-\subsection{Model Establishment}
-We use the two-index formulation with binary arc variables $x_{ij}$, the distance $u_j$ flown when hospital $j$ is reached and the load $g_j$ delivered up to and including $j$.
-With exactly $k$ routes, the model is
+\subsection{Exact route costs and fleet bounds}
+For a subset $S\subseteq V$ let $H(S,j)$ denote the shortest path from 0 visiting exactly $S$ and ending at $j\in S$. Removing the final leg gives the subset recursion \citep{held1962}
 \begin{align}
-\min\quad & \sum_{i\neq j} d_{ij}x_{ij} \label{eq:vrp}\\
-\text{s.t.}\quad & \sum_{i\neq j} x_{ij} = \sum_{i\neq j} x_{ji} = 1, && j=1,\dots,21, \label{eq:deg}\\
-& \sum_{j} x_{0j} = \sum_{j} x_{j0} = k, \label{eq:k}\\
-& u_j \ge u_i + d_{ij} - M(1-x_{ij}), && i,j\ge1,\ i\ne j, \label{eq:mtzu}\\
-& g_j \ge g_i + q_j - Q(1-x_{ij}), && i,j\ge1,\ i\ne j, \label{eq:mtzg}\\
-& d_{0j} \le u_j,\qquad u_j + d_{j0} \le R_{\max} + M(1-x_{j0}), && j\ge1, \label{eq:range}\\
-& q_j \le g_j \le Q,\qquad x_{ij}\in\{0,1\}. \label{eq:load}
+ H(\{j\},j)&=d_{0j}, &
+ H(S,j)&=\min_{i\in S\setminus\{j\}}\{H(S\setminus\{j\},i)+d_{ij}\},\quad |S|>1.\label{eq:hk}
 \end{align}
-Constraints \eqref{eq:deg} require every hospital to be entered and left exactly once, and \eqref{eq:k} lets $k$ helicopters leave and return.
-Constraints \eqref{eq:mtzu} propagate the flown distance along each route: if a helicopter flies from $i$ to $j$, the distance at $j$ is at least the distance at $i$ plus the leg $d_{ij}$, and with $M=R_{\max}+\max d_{ij}$ the constraint is inactive otherwise.
-These distance labels also eliminate subtours, in the spirit of Miller, Tucker and Zemlin \citep{miller1960,kara2004}: a cycle $i_1\to i_2\to\dots\to i_1$ that avoids the depot would require, after summing \eqref{eq:mtzu} around the cycle, $0\ge\sum d_{i_ti_{t+1}}>0$, which is impossible because distinct hospitals are at positive distance.
-Constraints \eqref{eq:range} start each route with at least the direct distance from the depot and require the distance at the last hospital plus the return leg to stay within the range, while \eqref{eq:mtzg} and \eqref{eq:load} accumulate the delivered load in the same way and cap it at the payload.
-Because $u_j$ is bounded below by the true distance along the route, a feasible solution can never hide a tour that is longer than the range.
+Closing the path gives $C(S)=\min_{j\in S}(H(S,j)+d_{j0})$, with $C(\varnothing)=0$. Computing these costs once takes $O(|V|^2 2^{|V|})$ time and $O(|V|2^{|V|})$ space. A subset can be flown in one sortie precisely when $C(S)\le R_{\max}$ and $\sum_{j\in S}q_j\le Q$. Write $\mathcal A$ for the family of such nonempty sets.
 
-The hospital at the depot is node $j=18$ with $d_{0,18}=0$; it can be inserted next to the depot in any route at no cost, so the model needs no special treatment, and we remove it from the routes when we report them.
-The model has 462 binary and 63 continuous variables and about 900 constraints.
+Let $B(S,k)$ be the minimum distance with exactly $k$ flights. Start from $B(\varnothing,0)=0$ and assign infinity to impossible states. For any anchor $i\in S$,
+\begin{equation}\label{eq:partition}
+ B(S,k)=\min_{T\subseteq S,\,i\in T,\,T\in\mathcal A}\left[C(T)+B(S\setminus T,k-1)\right].
+\end{equation}
+Each feasible partition has one part containing $i$, so anchoring avoids duplicate orders of flights. The minimum over $1\le k\le10$ gives $D^*$. We prune a branch when the remaining load exceeds the total available payload, or when its best possible completion would exceed the incumbent.
 
-\subsection{Model Solution}
-We solve \eqref{eq:vrp} with the branch-and-cut solver HiGHS \citep{huangfu2018} for $k=1,\dots,10$ and compare the optimal distances.
-For $k=1$ we first solve the travelling-salesman problem through all hospitals with the range removed: if its optimal length exceeds 2{,}000\,km, no single helicopter can be feasible, and the proven lower bound of the solver turns this into a certificate.
-Every solve with $k\ge2$ terminates with a zero optimality gap.
-As an independent benchmark we also run the Clarke--Wright savings algorithm \citep{clarke1964}, improved by 2-opt moves within routes \citep{lin1965} and by moves that relocate a hospital between routes.
+Two lower bounds make this enumeration tractable. Joining all remaining routes and shortcutting repeated depot visits gives $C(S)\le B(S,k)$. Also, the internal edges of $k$ routes form an acyclic graph with $|S|-k$ edges. An edge $(i,j)$ saves $s_{ij}=d_{0i}+d_{0j}-d_{ij}$ against separate visits. Dropping degree, range and load restrictions gives
+\[
+ B(S,k)\ge 2\sum_{j\in S}d_{0j}-
+ \max_{\substack{E\text{ a forest on } S\\ |E|=|S|-k}}\sum_{(i,j)\in E}s_{ij}.
+\]
+We compute the maximum by adding edges in descending order of savings and skipping cycles. To see why this is exact for the relaxation, consider the first selected edge missing from a maximum forest that contains all prior choices. Inserting it either closes a cycle or joins two components. In either case one can remove an edge outside the prior choices, on that cycle if present. Such an edge was eligible at this step, so its saving cannot exceed the saving just inserted.
 
-\subsection{Results}
-The optimal tour through all 20 hospitals has a length of 2{,}505.5\,km, with the lower bound of the solver equal to this value, so a single Mi-26 would exceed its range by 25\%; one helicopter is infeasible even though the payload would suffice.
-With two helicopters the optimal total distance is $D^*=2{,}593.7$\,km, only 3.5\% more than the range-free tour.
-The northern helicopter flies 882\,km through Chengdu, Deyang, Mianyang, Guangyuan, Bazhong, Dazhou, Guang'an, Nanchong and Suining with 6{,}300\,kg, and the southern--western helicopter flies 1{,}712\,km through Neijiang, Zigong, Luzhou, Yibin, Panzhihua, Liangshan, Garze, Aba, Ya'an, Leshan and Meishan with 5{,}200\,kg (\cref{fig:q2}, \cref{tab:route-detail} in \cref{app:routes}).
-The split is natural: the eastern basin and the north-east form one compact loop, while the remote south-west and west, which cannot be added to it without exceeding the range, are combined with the southern cities that lie on the way.
+\subsection{Flight plans at Ziyang}
+A single aircraft has enough payload but needs $C(V)=2,505.49$\,km. With two aircraft, the southern and western circuit covers 1,711.64\,km and carries 5,200\,kg. The northern and eastern circuit covers 882.10\,km and carries 6,300\,kg. Together they attain $D^*=2,593.74$\,km. Their respective first deliveries are Neijiang and Chengdu. The stop order in \cref{app:routes} minimises loss among shortest plans.
 
-\Cref{tab:q2} shows how the distance grows with the fleet.
-A third route adds nothing because it is the zero-length ``route'' of the Ziyang hospital, and from then on every additional flying helicopter adds 121--214\,km, because each extra tour forgoes one of the savings that combining hospitals in a tour provides.
-The payload is not binding (the loads are 6{,}300 and 5{,}200\,kg), whereas the range is the binding resource: the longer tour uses 86\% of it, and the infeasibility of $k=1$ comes from the range alone.
-The depot should therefore dispatch two helicopters.
+A short argument independently excludes any improvement with more flights. For a putative shorter plan using $m\ge3$ flights, the two shortest have combined length at most $2D^*/m\le1,729.16$\,km. Their combined load fits because all airborne demand fits. Joining these two flights and shortcutting the depot preserves feasibility and cannot increase length. Repeating this step produces a two-flight plan shorter than $B(V,2)$, a contradiction. For tighter payloads or ranges the merge argument may fail, so we evaluate \eqref{eq:partition} for all admissible fleet sizes.
 
-The savings heuristic finds two routes with 2{,}708.9\,km, 4.4\% more than the optimum.
-It builds a western tour from Chengdu through Aba, Garze, Panzhihua and Liangshan back via Ya'an, Leshan and Meishan, and a long eastern tour through all remaining cities.
-The greedy merges fix this partition early, because the savings of joining the remote prefectures are large, and the 2-opt and relocation moves cannot escape from it, whereas the optimal plan attaches the south-west to the southern cities instead.
-The gap illustrates why we rely on the exact model: a heuristic answer of this quality would not reveal whether a second or third helicopter is really necessary.
-
-\begin{table}[ht]
-\centering
-\caption{Minimum total flight distance with exactly $k$ routes; the route of length 0 serves the Ziyang hospital at the depot, so $k$ routes correspond to $k-1$ flying helicopters for $k\ge3$.}\label{tab:q2}
-\small\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{lrrrrrrrrrr}
+\begin{table}[htbp]\centering\small
+\caption{Minimum distance with exactly the indicated number of airborne sorties. The last column uses two flights as the reference.}\label{tab:fleet}
+\begin{tabular}{rrrr}
 \toprule
-$k$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+Flights & Total (km) & Longest (km) & Extra distance (\%) \\
 \midrule
-helicopters flying & -- & 2 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
-distance (km) & infeasible & 2{,}594 & 2{,}594 & 2{,}715 & 2{,}837 & 2{,}959 & 3{,}120 & 3{,}295 & 3{,}498 & 3{,}712 \\
-longest route (km) & -- & 1{,}712 & 1{,}712 & 1{,}712 & 1{,}685 & 1{,}658 & 1{,}646 & 1{,}612 & 1{,}612 & 1{,}612 \\
+2 & 2,593.74 & 1,711.64 & 0.00 \\
+3 & 2,715.05 & 1,711.64 & 4.68 \\
+4 & 2,836.97 & 1,685.28 & 9.38 \\
+5 & 2,959.31 & 1,658.36 & 14.09 \\
+6 & 3,120.33 & 1,646.32 & 20.30 \\
+7 & 3,294.89 & 1,611.75 & 27.03 \\
+8 & 3,498.04 & 1,611.75 & 34.86 \\
+9 & 3,712.32 & 1,611.75 & 43.13 \\
+10 & 3,940.24 & 1,521.16 & 51.91 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.62\textwidth]{q2_routes}
-\caption{Distance-optimal routes of the two helicopters from the Ziyang depot.}\label{fig:q2}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.57\linewidth]{q2_routes}
+\caption{Shortest pair of closed routes from Ziyang. H1 serves the south and west. H2 serves Chengdu and the north-east. The numbers follow \cref{tab:data}.}\label{fig:short}
 \end{figure}
 
-%% ================================================================== 7
-\section{Model III: Distance--Loss Trade-off (Problem 3)}\label{sec:q3}
+For a constructive benchmark we merge compatible route endpoints in descending order of savings \citep{clarke1964}, apply within-route 2-opt \citep{lin1965} and move individual stops between routes where feasible and profitable. This procedure gives two routes totalling 2,708.94\,km, 115.20\,km or 4.44\% above the minimum. The extra flights in \cref{tab:fleet} have a separate purpose when deliveries deteriorate. In particular, three flights require at least 121.31 more kilometres, but can deliver the most exposed consignments earlier.
 
-\subsection{Identification of the Loss Law}\label{sec:q3-law}
-Before the loss can enter a model, the tabulated rates of attachment~3 must be turned into a function of time.
-A power law $c\,(t/300)^p$ is the natural candidate, since the rate starts at zero and its increments grow, and a least-squares fit gives $c=0.12001$ and $p=3.0002$ with a maximum deviation of $4.5\times10^{-5}$, below the rounding of the data to four decimals.
-The tabulated rates are therefore
+\section{Balancing kilometres and in-flight losses}\label{sec:q3}
+\subsection{Loss at the time of delivery}\label{sec:q3-law}
+Attachment~3 gives a fractional loss every ten minutes up to 300 minutes. With $x=t/300$, we fit $c x^p$ by choosing $c(p)=\sum_i x_i^p L_i/\sum_i x_i^{2p}$ for every trial exponent and searching $1\le p\le5$ by least squares. The fitted values are $c=0.1200055$, $p=3.000172$. All 30 observations also agree with
 \begin{equation}\label{eq:loss}
-L(t)=0.12\left(\frac{t}{300}\right)^3 ,
+  L(t)=0.12(t/300)^3,\qquad M=\sum_{j\in V} q_j L(60u_j/v)
+      =0.12\sum_{j\in V}q_j \left(\frac{u_j}{5v}\right)^3,
 \end{equation}
-exactly to the printed precision (\cref{fig:loss}).
-The cubic law means that deterioration accelerates: supplies that spend 100 minutes on board lose 0.44\%, those that spend 200 minutes lose 3.6\%, eight times as much.
-For times beyond 300 minutes we keep the cubic law (assumption A4).
+to the printed four decimal places. The largest absolute discrepancy is $4.45\times10^{-5}$ or less. Here $u_j$ counts kilometres since departure when the aircraft reaches $j$. The final leg to base contributes to $D$ and the range test only. Since the shipment total is fixed, minimising $M$ in kilograms also minimises the fraction $M/12,000$ lost across all supplies.
 
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.5\textwidth]{q3_loss_curve}
-\caption{Loss rate of attachment 3 and the fitted cubic law; the vertical line marks the end of the data.}\label{fig:loss}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.58\linewidth]{q3_loss_curve}
+\caption{Loss as a fraction of the quantity loaded for a destination, shown in percent. The cubic curve to the right of the vertical line extrapolates the final observation.}\label{fig:law}
 \end{figure}
 
-\subsection{Loss of a Transport Plan}
-The supplies for hospital $j$ are on board from take-off until the helicopter reaches $j$, that is for $t_j=60\,u_j/v$ minutes, so their loss is
-\begin{equation}\label{eq:lossj}
-\ell_j = q_j\,L\!\left(\frac{60\,u_j}{v}\right) = 0.12\,q_j\left(\frac{u_j}{5v}\right)^3 ,
+On the shortest plan the first route loses 390.43\,kg and the second 42.36\,kg. Reversing either circuit leaves distance unchanged but raises the corresponding losses to 624.63 and 95.85\,kg. The mechanism is apparent at the final stops on the first route. Ya'an, Leshan and Meishan receive 500\,kg each after 351, 372 and 385 minutes, respectively. Their joint loss of 337.46\,kg accounts for 78.0\% of the total. All three times exceed the observed range, so we also analyse a family of alternative continuations in \cref{sec:sensitivity}.
+
+\subsection{Enumerating the efficient pairs}
+Call a plan efficient if no feasible plan weakly improves both $(D,M)$ and strictly improves at least one. Minimising $M$ subject to $D\le(1+\varepsilon)D^*$ gives a budget interpretation \citep{haimes1971,miettinen1999}. We retain all undominated pairs between budget levels, since a decision maker may prefer an intermediate point.
+
+\paragraph{Elementary routes.}
+For a direct flight, consignment $j$ loses $b_j=0.12q_j(d_{0j}/(5v))^3$. The triangle inequality makes $b_j$ a lower bound in every plan. Their sum is 7.4562\,kg. We store a label $(u,e)$ at a visited set $S$ and last destination $j$. Here $u$ is distance flown and $e$ is the accumulated loss in excess of the direct bounds on $S$. Extending to $i\notin S$ gives
+\[
+ u'=u+d_{ji},\qquad e'=e+0.12q_i(u'/(5v))^3-b_i .
+\]
+Both increments are nonnegative. At the same $(S,j)$ any label with smaller or equal $u$ and $e$ can follow every continuation available to the other label. The loads agree, and the loss law is nondecreasing. Thus keeping one representative of equal labels and discarding dominated labels preserves the efficient objective set.
+
+We reject a prefix if its load exceeds $Q$, if $u+d_{j0}>R_{\max}$, or if $e$ exceeds the loss budget less $\sum_i b_i$. For a distance cap $A$, the additional necessary condition is
+\[
+ u+H((V\setminus S)\cup\{j\},j)\le A.
+\]
+Indeed, joining any other flights after completing this one and shortcutting the depot gives a path from $j$ through all remaining hospitals to 0. Its reverse is feasible for the path problem in \eqref{eq:hk}. On closing a route we retain its shortest or least damaging alternatives for the same set, keeping every nondominated pair when both criteria matter.
+
+\paragraph{Disjoint covers.}
+At each step we pick an uncovered hospital with few candidate routes. We branch over each retained route containing it and disjoint from prior choices. For the same uncovered set and remaining flight allowance, smaller accumulated distance and excess loss again dominate. Completed distance plus the shortest cycle through the remaining hospitals bounds the final distance from below. Together with the direct loss bounds, this rules out any branch already dominated by a complete cover. These tests preserve at least one representative of each efficient pair. They allow exponential growth in the worst case.
+
+\paragraph{Completeness across budgets.}
+We first minimise loss at $D^*$ and then find the least-loss plan, breaking loss ties by distance. Write $A_0=D^*$ and increase $A_i$ until it reaches the distance of the latter plan. If the smallest loss at $A_{i-1}$ is $m_{i-1}$, every efficient point in $(A_{i-1},A_i]$ satisfies $M<m_{i-1}$. A search in the rectangle $D\le A_i$, $M\le m_{i-1}$ therefore suffices. We take the union of the rectangle results and delete dominated pairs. For distance ties from reversed circuits we compare lengths rounded to $10^{-7}$\,km and use a $10^{-9}$\,kg tolerance on loss. Every output plan is evaluated again from its stop order. On 36 smaller instances with four to six destinations we also enumerate all permutations and splits, comparing fixed-fleet optima and the attainable frontier inside a distance cap.
+
+\subsection{A three-aircraft compromise}
+At Ziyang we obtain 68 efficient objective pairs. The lowest loss is 7.7422\,kg, within 0.2860\,kg of the direct-flight bound, but requires ten aircraft and 5,163.90\,km. Let $(D_0,M_1)$ be the shortest endpoint, choosing the lower loss at a tie, and $(D_1,M_0)$ the least-loss endpoint with the shorter distance. We compare plans using
+\begin{equation}\label{eq:score}
+ x=\frac{D-D_0}{D_1-D_0},\qquad y=\frac{M-M_0}{M_1-M_0},\qquad
+ s=\sqrt{x^2+y^2}.
 \end{equation}
-with $u_j$ in km and $v$ in km/h.
-Two consequences of \eqref{eq:lossj} shape the rest of the model.
-First, the loss depends on the order of the stops through the arrival distances $u_j$, not only on the total distance: the same tour flown in the opposite direction can have a very different loss, and hospitals with large demand should be reached early.
-Second, the speed enters only as a common factor.
+Each objective spans the same normalised interval. This choice makes the distance to the ideal point explicit in the absence of monetary costs for aircraft time or lost supplies.
 
-\begin{proposition}[speed invariance]\label{prop:speed}
-For any transport plan, the total loss at speed $v$ equals $(v_0/v)^3$ times the loss at speed $v_0$.
-Consequently, a plan that minimises the loss subject to the range, payload and any bound on the total distance at one speed minimises it at every speed.
-\end{proposition}
-
-The proof is immediate from \eqref{eq:lossj}, because the distances $u_j$ and all constraints of \eqref{eq:vrp} are independent of the speed, and the objective $\sum_j\ell_j$ is multiplied by the constant $(v_0/v)^3$.
-The speed therefore changes how much is lost but not which plan is best, a fact we use in \cref{sec:sens-speed}.
-
-\subsection{Model Establishment}
-Problem 3 asks for a plan that keeps both the flight distance and the loss small.
-These objectives conflict: direct flights deliver early but multiply the distance, while long multi-stop tours keep the distance short but deliver late.
-There is therefore no single best plan but a set of efficient (Pareto-optimal) plans, in which neither objective can be improved without worsening the other \citep{miettinen1999}.
-We compute this set with the $\varepsilon$-constraint method \citep{haimes1971}, which minimises the loss subject to a budget on the distance,
-\begin{equation}\label{eq:eps}
-\min\ \sum_{j}\ell_j \quad\text{s.t. \eqref{eq:deg}--\eqref{eq:load} with } 1\le k\le 10,\qquad \sum_{i\neq j} d_{ij}x_{ij}\le(1+\varepsilon)D^*,
-\end{equation}
-and varies the relative budget $\varepsilon$.
-Unlike a weighted sum of the objectives, this method also finds efficient plans in non-convex parts of the trade-off, which are typical of integer problems.
-
-The cubic loss \eqref{eq:lossj} is convex in $u_j$, so it can be represented exactly by its epigraph and approximated from below by tangent planes (outer approximation \citep{duran1986}).
-We add, for each hospital, the 81 cuts
-\begin{equation}\label{eq:tangent}
-\ell_j \ge q_j\Big(L(t_m)+L'(t_m)\big(\tfrac{60u_j}{v} - t_m\big)\Big), \qquad t_m=\frac{60}{v}\cdot\frac{m R_{\max}}{80},\quad m=0,\dots,80,
-\end{equation}
-which keeps the model linear.
-Between two tangent points the cuts under-estimate the loss, by at most 0.11\,kg for the largest demand at the end of the range and by less than 0.03\,kg for a 500\,kg delivery within 400 minutes, and we always report the exact loss \eqref{eq:lossj} of the returned routes.
-A tiny multiple ($10^{-6}$) of the distance is added to the objective to choose the shortest plan among plans with equal loss.
-
-\subsection{Model Solution}
-We solve \eqref{eq:eps} for $\varepsilon\in\{0,0.05,0.10,0.15,0.20,0.25,0.30,0.35,0.40,0.50,0.75,1.00\}$ and once without a budget.
-The loss objective makes the MILP much harder than the distance problem, because the linear relaxation of the distance labels $u_j$ is weak and the cubic loss magnifies the weakness.
-We therefore limit each solve to 300\,s and record the optimality gap.
-Plans with a positive gap are feasible but not proven optimal, so the computed trade-off is an upper estimate of the true one; a plan returned for one budget may even be dominated by a plan found for a larger budget, and we discard such plans.
-The plan without a budget is compared with a simple lower bound, the loss when every hospital is served by its own direct flight, which no plan can beat because every arrival distance is at least the direct distance.
-
-\subsection{Results}\label{sec:q3-results}
-We begin with the distance-optimal plan of Problem 2, whose loss is 433\,kg or 3.8\% of the 11{,}500\,kg of airborne supplies.
-\Cref{tab:route-detail} shows where this loss arises.
-The northern helicopter reaches its last hospital after 184 minutes and loses only 42\,kg, but the southern--western helicopter first flies the long loop through Panzhihua, Liangshan, Garze and Aba and reaches Ya'an, Leshan and Meishan only after 351--385 minutes.
-These three cities, each with 500\,kg, lose 337\,kg together, four fifths of the total.
-The direction of the tours matters as well: the plan of Problem 2 already flies both tours in the better direction, and reversing them would raise their losses from 42 to 96\,kg and from 390 to 625\,kg.
-To reduce the loss substantially, the long tour has to be split.
-
-\Cref{tab:q3} and \cref{fig:pareto} show how the computed plans achieve this.
-A distance budget of 5\% halves the loss to 226\,kg with two helicopters by reorganising the tours so that the western prefectures are visited at the end of the northern loop.
-With 8\% more distance a third helicopter takes over the four southern cities, and the loss falls to 86\,kg; with 19\% more distance the three helicopters are rearranged into a western, a north-eastern and a southern tour, and the loss falls to 37\,kg.
-A fourth helicopter at 24\% more distance brings it to 23\,kg and a fifth at 29\% to 15\,kg, and from there on each further reduction becomes expensive.
-The loss-minimal plan uses all ten helicopters, flies 5{,}164\,km, twice the minimum, and loses 7.7\,kg (0.07\%), close to the direct-flight lower bound of 7.5\,kg (\cref{fig:minloss}).
-The last column of \cref{tab:q3} expresses this pattern as the extra distance needed per kilogram saved, which is 0.6\,km/kg on the first part of the curve, rises to 6--17\,km/kg in its middle and exceeds 200\,km/kg at its end.
-In other words, the first 350\,kg of loss reduction cost about 200\,km of extra flight, whereas the last 4\,kg cost more than 1{,}600\,km.
-
-The plans for $\varepsilon=0.05$--$0.25$ stopped at the time limit with gaps of 32--92\%, while all plans from $\varepsilon=0.30$ on are proven optimal.
-For a minimisation problem the plan found is an upper bound $UB$ on the optimal loss and the solver also reports a lower bound $LB$; the relative gap $(UB-LB)/UB$ measures the distance between the two, not the distance between the plan and the optimum, which may be much smaller.
-The large gaps mainly reflect the weak lower bounds of the formulation, but they also mean that these plans are feasible plans, not certified points of the efficient set, and that the true trade-off may lie below them.
-The plan found for $\varepsilon=0.15$ illustrates this: with 2{,}916\,km and 102\,kg it is dominated by the plan found for $\varepsilon=0.10$, and we exclude it from the trade-off.
-
-\begin{table}[ht]
-\centering
-\caption{Non-dominated plans computed under the distance budget $(1+\varepsilon)D^*$; plans with a positive gap are the best found within 300\,s. ``Latest'' is the latest arrival at a hospital, ``gap'' the relative MIP gap at termination (0: proven optimal), and the last column the extra distance per kilogram of loss saved relative to the previous plan. The budget $\varepsilon=1$ is not binding and gives the same plan as no budget.}\label{tab:q3}
-\small
+\begin{table}[htbp]\centering\small
+\caption{Minimum losses for selected percentage allowances above $D^*$. The star gives the compromise at its own exact distance cap, rounded here. Plans are numbered by increasing distance.}\label{tab:front}
 \begin{tabular}{rrrrrrr}
 \toprule
-$\varepsilon$ & distance (km) & loss (kg) & helicopters & latest (min) & gap & km per kg saved \\
+Cap (\%) & Plan & Flights & $D$ (km) & $M$ (kg) & Last drop (min) & $s$ \\
 \midrule
-0 & 2{,}594 & 432.8 & 2 & 385 & 0 & -- \\
-0.05 & 2{,}718 & 225.6 & 2 & 296 & 0.92 & 0.6 \\
-0.10 & 2{,}800 & 86.0 & 3 & 287 & 0.77 & 0.6 \\
-0.20 & 3{,}083 & 36.8 & 3 & 184 & 0.56 & 5.7 \\
-0.25 & 3{,}215 & 22.7 & 4 & 155 & 0.32 & 9.4 \\
-0.30 & 3{,}342 & 15.2 & 5 & 127 & 0 & 16.9 \\
-0.35 & 3{,}489 & 13.0 & 5 & 118 & 0 & 67.1 \\
-0.40 & 3{,}515 & 11.9 & 5 & 118 & 0 & 22.5 \\
-0.50 & 3{,}864 & 10.4 & 6 & 118 & 0 & 234 \\
-0.75 & 4{,}516 & 8.2 & 8 & 118 & 0 & 299 \\
-1.00 & 5{,}164 & 7.7 & 10 & 118 & 0 & 1{,}344 \\
+0 & 1 & 2 & 2,593.74 & 432.80 & 385.2 & 1.0000 \\
+5 & 6 & 2 & 2,699.17 & 179.28 & 321.7 & 0.4056 \\
+10 & 14 & 3 & 2,849.24 & 79.17 & 272.6 & 0.1952 \\
+11.74$^\ast$ & 18 & 3 & 2,898.12 & 54.66 & 192.7 & 0.1619 \\
+15 & 19 & 3 & 2,921.72 & 51.26 & 173.6 & 0.1636 \\
+20 & 23 & 3 & 3,083.21 & 36.79 & 183.8 & 0.2023 \\
+25 & 28 & 4 & 3,215.44 & 22.72 & 155.1 & 0.2444 \\
+30 & 33 & 5 & 3,341.94 & 15.24 & 126.7 & 0.2916 \\
+35 & 36 & 5 & 3,489.46 & 13.04 & 117.6 & 0.3487 \\
+40 & 37 & 5 & 3,515.27 & 11.89 & 117.6 & 0.3587 \\
+50 & 44 & 6 & 3,864.06 & 10.40 & 117.6 & 0.4943 \\
+75 & 56 & 8 & 4,516.16 & 8.22 & 117.6 & 0.7480 \\
+100 & 68 & 10 & 5,163.90 & 7.74 & 117.6 & 1.0000 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[ht]
-\centering
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\includegraphics[width=\textwidth]{q3_tradeoff}
-\caption{Distance--loss trade-off (labels: number of helicopters; square: compromise plan; cross: dominated plan; dotted line: direct-flight lower bound).}\label{fig:pareto}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.48\textwidth}
-\centering
-\includegraphics[width=\textwidth]{q3_routes_minloss}
-\caption{Loss-minimal routes without a distance budget (ten helicopters).}\label{fig:minloss}
-\end{minipage}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.89\linewidth]{q3_tradeoff}
+\caption{The 68 efficient plans at Ziyang. The logarithmic loss axis separates the low-loss alternatives. Lines guide the eye between discrete plans.}\label{fig:trade}
 \end{figure}
 
-\subsection{Choice of the Transport Plan}
-A single plan must finally be recommended, and the choice depends on how a kilogram of supplies is valued against a kilometre of flight, which the problem does not specify.
-We therefore use a criterion that does not need such a price, compromise programming \citep{miettinen1999}: both objectives are normalised to $[0,1]$ over the efficient set, and the plan closest to the ideal point $(0,0)$, at which both objectives would be at their best, is selected.
-This plan is the three-helicopter plan with 2{,}800\,km and 86\,kg (\cref{fig:compromise}, \cref{tab:compromise-detail}), at a normalised distance of 0.201 from the ideal point.
-It was found for $\varepsilon=0.10$ within the time limit with a relative gap of 76.9\%, so it is a feasible plan whose optimality for this budget is not certified; a plan with less loss within the same distance may exist, and the comparison with the distance-optimal plan, not its position on the true efficient set, is what the computation establishes.
-It removes 80\% of the loss of the distance-optimal plan for 8\% more distance, and it lies at the end of the steep part of the trade-off, where the extra distance per kilogram saved starts to rise.
-The northern helicopter keeps its loop, a second helicopter serves Zigong, Yibin, Luzhou and Neijiang in a short tour of 396\,km, and the third combines Meishan, Leshan and Ya'an with the remote south-west and west, reaching Liangshan after 109 minutes and Aba after 287 minutes; the two latest stops, Garze and Aba, receive only 200\,kg each, which keeps their loss small.
+Plan 18 is nearest the ideal point, with $s=0.16189$. The three aircraft fly 852.29, 1,156.32 and 889.51\,km carrying 4,300, 3,300 and 3,900\,kg. The first heads north-east from Suining, the second follows the shortest plan as far as Liangshan, and the third reaches Chengdu first and then serves Meishan, Leshan, Ya'an, Garze and Aba. Dividing the western and southern deliveries cuts the last arrival from 385.18 to 192.68 minutes. The net increase of 304.38\,km (11.74\%) saves 378.14\,kg (87.37\%). The loss fraction falls from 3.61\% to 0.46\%.
 
-The criterion does not separate this plan clearly from its neighbour.
-The three-helicopter plan for $\varepsilon=0.20$, with 3{,}083\,km and 37\,kg, lies at a normalised distance of 0.202, practically the same, and the four-helicopter plan follows at 0.244.
-To see how the choice depends on the relative importance of the two objectives, we also minimise weighted sums of the normalised objectives.
-For weights of the loss between 0.10 and 0.45 the 86\,kg plan is selected, between 0.50 and 0.60 the 37\,kg plan, between 0.65 and 0.70 the four-helicopter plan and above that the plans with five helicopters.
-The 86\,kg plan is thus the choice over the widest range of weights, and we recommend it.
-If the decision maker regards the loss as more important than the distance, or wants every hospital to be reached within about three hours, the three-helicopter plan with 3{,}083\,km and 37\,kg, whose latest delivery is after 184 minutes, is the better recommendation; both use three of the ten helicopters.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=0.62\textwidth]{q3_routes_compromise}
-\caption{Compromise plan (feasible, gap 76.9\%): three helicopters, 2{,}800\,km, 86\,kg of loss.}\label{fig:compromise}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.474\linewidth]{q3_routes_compromise}\hfill
+\includegraphics[width=.474\linewidth]{q3_routes_minloss}
+\caption{The compromise (left) and the minimum-loss plan (right). In the second, direct flights to Bazhong, Guangyuan and Guang'an isolate the long north-eastern legs.}\label{fig:best}
 \end{figure}
 
-%% ================================================================== 8
-\section{Model IV: Evaluation of the Depot Site (Problem 4)}\label{sec:q4}
+The trade-off near the minimum is close. Plan 16 saves 33.06\,km at the expense of 5.71\,kg and scores 0.16271. Plan 19 flies 23.60\,km farther, saves 3.39\,kg and scores 0.16361. For an alternative linear preference $(1-w)x+wy$, weights $w=0.45,0.50,0.55$ select plans 16, 18 and 19 respectively. These adjacent options quantify what changes when the relative value of cargo increases. Under a strict 10\% distance allowance, plan 14 is the best choice, with 79.17\,kg lost.
 
-\subsection{Problem Analysis}
-The depot of Problem 1 minimises the sum of direct distances, with every hospital counted equally.
-The transport that the depot actually performs is different in two respects: the helicopters fly multi-stop tours, whose length is not a sum of direct distances, and the hospitals differ in demand, which matters for the loss.
-A site is appropriate if no other site yields clearly better transport plans, so we judge the depot by the objectives of Models II and III themselves.
-The optimum of Problem 1 is a certified answer to the spherical distance objective, not to the location--routing problem in which the depot and the routes are optimised jointly; Model IV does not solve that joint problem either, but compares the transport objectives over a set of candidate sites.
-\Cref{sec:q1-results} already suggests what to expect: the total direct distance rises slowly towards the north-west, so the transport objectives may favour a small shift in that direction.
+\section{Choosing a depot together with its routes}\label{sec:q4}
+\subsection{A common scale for 47 sites}
+Ziyang minimises direct distance, while actual deliveries use circuits. To compare the two criteria we consider the 21 hospitals, the demand-weighted Weber point $(104.5554^\circ\mathrm{E},30.2565^\circ\mathrm{N})$ and a $5\times5$ grid with longitudes $104$ to $105^\circ\mathrm{E}$ and latitudes $29.75$ to $30.75^\circ\mathrm{N}$, spaced by a quarter degree. Every site receives the same aircraft resources. We solve the shortest-distance and minimum-loss problems separately at each site.
 
-\subsection{Model Establishment}
-We evaluate a set of 47 candidate sites, consisting of the 21 hospital sites, the demand-weighted Weber point, which minimises $\sum_j q_j\,d(z,a_j)$ and thus accounts for Chengdu's large demand, and a regular grid of $5\times5$ points with a spacing of $0.25^\circ$ (about 24\,km in longitude and 28\,km in latitude) around Ziyang.
-At every site we solve two problems: the shortest total route with any number of helicopters, that is \eqref{eq:vrp} with $1\le k\le10$, and the minimum-loss plan with up to ten helicopters, that is \eqref{eq:eps} without a budget.
-The first measures how well the site supports the distance objective of Problem 2, and the second how well it supports the loss objective of Problem 3.
-A site that is better in both would be a clear improvement.
+Both single-objective minima occur at $(104.50^\circ\mathrm{E},30.25^\circ\mathrm{N})$, on different plans. The shortest plan there has $(D_0,M_1)=(2,591.25,444.40)$ in kilometres and kilograms. The least-loss plan has $(D_1,M_0)=(5,169.95,7.7283)$. We use these joint endpoints in \eqref{eq:score} for every candidate. Rescaling separately at each site would grant the same normalised distance to the shortest plans at remote and central locations despite their different mileage.
 
-\subsection{Model Solution}
-Each solve is limited to 60\,s.
-All 47 loss problems and the route problems at the 33 central sites are solved to optimality.
-The route problems at the remaining 14 hospital sites, all on the periphery of the basin or beyond it, stop with gaps of 3--30\%.
-For these sites the best routes found (2{,}657--3{,}212\,km) are only upper bounds on the shortest route length, and the lower bounds of the solver (about 2{,}205--2{,}574\,km) all lie below the 2{,}593.7\,km of Ziyang.
-The computation therefore cannot exclude that one of these sites admits shorter routes than Ziyang, and the comparison of route lengths below is certified only for the 33 central sites.
-For the loss objective, which is solved to optimality everywhere, the comparison covers all 47 sites.
+\paragraph{Bounding the joint search.}
+Ziyang plan 18 attains $\gamma=0.160344$ on the common scale. A better site and plan must satisfy $x,y\le\gamma$, so we search the rectangle
+\[
+ D\le D_0+\gamma(D_1-D_0)=3,004.73\,\mathrm{km},\qquad
+ M\le M_0+\gamma(M_1-M_0)=77.75\,\mathrm{kg},
+\]
+using unrounded bounds. At each site the separate minima provide a lower bound on the joint score, since the score increases in both coordinates. Two sites already exceed $\gamma$ at that lower bound. At the remaining 45, the route search retains 270 within-site efficient alternatives from 35 sites in the rectangle. The best of these has the minimum score over the 47 candidates. The use of a feasible upper bound leaves no potentially better site outside this comparison.
 
-\subsection{Results}
-\Cref{fig:q4} shows that both objectives form a shallow basin around Ziyang.
-Among the 33 certified sites, Ziyang is not the best, but two sites are only slightly better.
-The shortest routes are found at the grid point $(104.50^\circ\text{E}, 30.25^\circ\text{N})$, 18\,km north-west of Ziyang, with 2{,}591.3\,km against 2{,}593.7\,km at Ziyang, a reduction of 0.1\%, and the demand-weighted Weber point $(104.555^\circ\text{E}, 30.257^\circ\text{N})$, which lies 16\,km north-north-west of Ziyang, gives 2{,}592.4\,km.
-Both lie in the direction of slowest increase found in \cref{sec:q1-results}, which confirms that Chengdu's demand and the western prefectures pull the depot gently north-west.
-The minimum achievable loss is 7.73\,kg at the same grid point, 7.74\,kg at the demand-weighted Weber point and 7.74\,kg at Ziyang, practically identical, and no other of the 47 sites does better.
-Moving the depot to Chengdu, the largest consumer, would lengthen the routes to 2{,}621.7\,km (+1.1\%) and raise the minimum loss to 8.88\,kg (+15\%), because the hospitals in the south and east would then be farther away.
-At the 14 peripheral sites the certified minimum loss is clearly worse, from 10.9\,kg at Suining to 118\,kg at Panzhihua, and their best routes found are 2.4--24\% longer than at Ziyang, although, as explained above, the route comparison is not certified for them.
-
-We therefore regard the Ziyang site as appropriate.
-No certified candidate improves the route length by more than 0.1\% or the minimum loss by more than 0.2\%, and the only change the data support is a move of 15--20\,km towards the north-west, which is smaller than the resolution at which a real site would be chosen.
-A stronger statement, that no site in the province is better by more than this margin, would require either solving the peripheral route problems to optimality or solving the joint location--routing problem, which we leave as an extension.
-Factors outside the data, such as available land, road access, airspace and terrain, should decide between such nearby sites.
-
-\begin{figure}[ht]
-\centering
-\includegraphics[width=\textwidth]{q4_candidates}
-\caption{Candidate depot sites (47) coloured by a) the shortest total route length and b) the minimum in-flight loss with up to ten helicopters; star: Ziyang.}\label{fig:q4}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.88\linewidth]{q4_candidates}
+\caption{Joint search on a common scale. Grey points are efficient within their own site and inside the search rectangle. The three symbols mark the best hospital, the best grid point and the subsequent local search.}\label{fig:sites}
 \end{figure}
 
-%% ================================================================== 9
-\section{Sensitivity Analysis}\label{sec:sensitivity}
+\subsection{Comparing Chengdu and the eastern candidates}
+Chengdu is the best of the 47 sites for equal normalised emphasis. A ground handover accounts for the largest order of 2,000\,kg. The three flights carry 4,300, 3,800 and 1,900\,kg. The northern route starts in Deyang, the southern route visits Ziyang first, and the western route starts in Meishan. Together they save 66.87\,km and 1.12\,kg over Ziyang plan 18. The last arrival is 210.46 minutes, 17.78 minutes later than at Ziyang. The criterion counts aggregate loss, so a separate deadline could change the choice.
 
-The problem gives ranges rather than single values for the helicopter parameters, and the loss law beyond 300 minutes is an extrapolation.
-We therefore vary each of these inputs and ask whether the answers to the four problems change.
-
-\subsection{Helicopter Speed}\label{sec:sens-speed}
-By \cref{prop:speed}, the speed does not change any optimal plan but scales every loss by $(255/v)^3$.
-We confirmed this numerically by re-solving the loss-minimal problem at 200, 300 and 400\,km/h, which returned a ten-helicopter plan of the same length, 5{,}163.9\,km, each time.
-\Cref{tab:speed} lists the resulting losses.
-At the slowest admissible speed the distance-optimal plan would lose 897\,kg, 7.8\% of the airborne supplies, and at 400\,km/h only 112\,kg.
-Since the factor is the same for every plan, the shape of the trade-off and the compromise plan are unchanged, and only the absolute losses differ.
-
-\begin{table}[ht]
-\centering
-\caption{In-flight loss (kg) at different helicopter speeds; every entry equals the value at 255\,km/h times $(255/v)^3$.}\label{tab:speed}
-\small
+\begin{table}[htbp]\centering\small
+\caption{Top four distinct candidate sites, Ziyang and a continuous local search using the common scales. Each plan uses three aircraft.}\label{tab:compare}
 \begin{tabular}{lrrrr}
 \toprule
-speed (km/h) & 200 & 255 & 300 & 400 \\
+Site & $D$ (km) & $M$ (kg) & Last drop (min) & $s$ \\
 \midrule
-distance-optimal plan (\cref{fig:q2}) & 897 & 433 & 266 & 112 \\
-compromise plan (\cref{fig:compromise}) & 178 & 86.0 & 52.8 & 22.3 \\
-loss-minimal plan (\cref{fig:minloss}) & 16.0 & 7.7 & 4.8 & 2.0 \\
+Chengdu & 2,831.25 & 53.53 & 210.46 & 0.140231 \\
+Grid 104.25E 30.75N & 2,848.11 & 50.96 & 211.06 & 0.140441 \\
+Grid 104.25E 30.50N & 2,838.89 & 52.53 & 205.64 & 0.140532 \\
+Grid 104.00E 30.50N & 2,825.34 & 54.95 & 209.90 & 0.141186 \\
+Ziyang & 2,898.12 & 54.66 & 192.68 & 0.160344 \\
+Local search & 2,836.25 & 51.67 & 208.42 & 0.138400 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Range, Payload and Demand}\label{sec:sens-range}
-The range and the payload of transport helicopters vary between 600 and 2{,}000\,km and between 2{,}000 and 12{,}000\,kg, so we re-solved Problem 2 for other values of each with the other fixed at its Mi-26 value (\cref{tab:range}).
-The results follow from two bounds that the data provide.
-Every hospital must be reachable by a return flight, which requires a range of at least 980\,km (\cref{sec:data}), so helicopters with a range below this value cannot serve Panzhihua from Ziyang at all, and the lower end of the admissible interval, 600\,km, is infeasible.
-The payload, in turn, requires at least $\lceil 11{,}500/Q\rceil$ helicopters.
+\paragraph{Sensitivity to relative preferences.}
+The difference between Chengdu and the second site is only 0.000210 in score. To quantify how easily the ranking changes, assign weight $w$ to squared normalised loss and minimise $(1-w)x^2+wy^2$. At $w=1/2$ this ranks plans exactly as $s$. For $0.45\le w\le0.55$ any omitted plan has value at least $0.45\gamma^2$, exceeding $0.55(0.140232)^2$, an upper bound from Chengdu. It therefore suffices to compare the retained plans. Each gives an affine function of $w$. Intersecting their pairwise optimality intervals shows that Chengdu wins up to $w=0.511994$ and the grid point at $(104.25^\circ\mathrm{E},30.75^\circ\mathrm{N})$ wins thereafter, with a tie at the crossing.
 
-Between these bounds the fleet size is determined by whichever resource binds.
-With the Mi-26 payload, a range of 1{,}000\,km needs four helicopters and 3{,}004\,km, a range of 1{,}200\,km three helicopters and 2{,}776\,km, and from 1{,}750\,km on the optimal plan of Problem 2 is feasible, since its longer tour has 1{,}712\,km.
-Even a range of 2{,}500\,km would not allow a single helicopter, because the shortest tour through all hospitals is 2{,}505.5\,km.
-With the Mi-26 range, a payload of 3{,}000\,kg needs four helicopters and 4{,}000\,kg three, exactly the payload bound, while from 8{,}000\,kg on the payload is no longer binding and the plan of Problem 2 is optimal.
-Because a smaller range or payload only removes plans, the plan of Problem 2 stays optimal as long as it remains feasible, that is for every range from 1{,}712\,km, the length of its longer tour, up to at least 2{,}500\,km and for every payload of at least 6{,}300\,kg, its larger load.
-The answer to Problem 2 is therefore stable over the upper part of both intervals, whereas helicopters with a range of 1{,}200\,km or less, or a payload of 4{,}000\,kg or less, would need three or four of them and 7--19\% more flight distance.
+\paragraph{Continuous location near the grid winner.}
+Holding the three grid routes fixed, we search the rectangle $[104,104.5]\times[30.5,30.75]$ in degrees. The initial step is $0.1^\circ$ in either coordinate or both. We accept the best improving neighbour or halve the step, stopping below $10^{-8}$ degrees. At the resulting site we compute the two endpoint optima and use the feasible score of these routes to repeat the bounded search over all stop orders. The best plan there has the same score as the fixed-order solution. The search certifies the routes at that coordinate, while other continuous locations remain possible.
 
-The same bound explains why the demand has little influence on the routes.
-The loads of the two tours, 6{,}300 and 5{,}200\,kg, leave a margin of 90\% to the payload, so the demand could grow by this factor without changing the plan of Problem 2.
-In Problem 3 the loss \eqref{eq:lossj} is proportional to the demand, so a uniform change of all demands scales every loss by the same factor and, as for the speed, leaves the efficient plans unchanged; only a change in the relative demands, for example a surge at a single hospital, would alter the order of the stops.
+This site, $(104.2304^\circ\mathrm{E},30.6217^\circ\mathrm{N})$, lies east of Chengdu hospital. Relative to the hospital it adds 5.00\,km and saves 1.86\,kg. Both locations improve mileage and loss together relative to the Ziyang compromise. If sites must coincide with an existing hospital, we would choose Chengdu. If construction on a separate site is possible, the eastern location merits a site survey. The coordinate precision serves to reproduce distances. Access, landing clearance and local infrastructure would determine the final plot.
 
-\begin{table}[ht]
-\centering
-\caption{Optimal fleet size and total flight distance of Problem 2 for other ranges and payloads; ``gap'' is the relative MIP gap after 180\,s (0: proven optimal).}\label{tab:range}
-\small
+\section{Sensitivity to aircraft and deterioration parameters}\label{sec:sensitivity}
+\subsection{Range, payload and traffic volume}
+The round trip to Panzhihua requires at least 979.62\,km. Any range below its unrounded value rules out service from Ziyang, even with a dedicated flight. At 980\,km this hospital receives a separate flight, and total mileage is 3,466.68\,km. At 1,000\,km the optimal plan can include Leshan and Liangshan on the same southern flight. This saves 463.07\,km with the same number of aircraft. At 1,500\,km, two flights suffice after reassigning hospitals. The nominal shortest pair first becomes feasible when the longer circuit fits within range.
+\begin{table}[htbp]\centering\small
+\caption{Minimum total distance at Ziyang with a fleet of at most ten. The 2,600 km range illustrates the threshold for a single flight beyond the contest range.}\label{tab:cap}
 \begin{tabular}{rrrrrr}
 \toprule
-range (km) & payload (kg) & helicopters & distance (km) & longest route (km) & gap \\
+Range (km) & Payload (kg) & Flights & Total (km) & Longest (km) & Peak load (kg) \\
 \midrule
-600 & 12{,}000 & \multicolumn{4}{l}{infeasible (Panzhihua needs a range of 980\,km)} \\
-1{,}000 & 12{,}000 & 4 & 3{,}004 & 990 & 0 \\
-1{,}200 & 12{,}000 & 3 & 2{,}776 & 1{,}159 & 0.03 \\
-1{,}500 & 12{,}000 & 2 & 2{,}642 & 1{,}379 & 0 \\
-1{,}750 & 12{,}000 & 2 & 2{,}594 & 1{,}712 & 0 \\
-2{,}000 & 12{,}000 & 2 & 2{,}594 & 1{,}712 & 0 \\
-2{,}500 & 12{,}000 & 2 & 2{,}594 & 1{,}712 & 0 \\
-\addlinespace
-2{,}000 & 3{,}000 & 4 & 3{,}078 & 1{,}506 & 0.12 \\
-2{,}000 & 4{,}000 & 3 & 2{,}827 & 1{,}159 & 0.06 \\
-2{,}000 & 6{,}000 & 2 & 2{,}672 & 1{,}424 & 0 \\
-2{,}000 & 8{,}000 & 2 & 2{,}594 & 1{,}712 & 0 \\
+980 & 12,000 & 4 & 3,466.68 & 979.62 & 4,300 \\
+1,000 & 12,000 & 4 & 3,003.62 & 989.76 & 4,300 \\
+1,200 & 12,000 & 3 & 2,776.09 & 1,158.58 & 4,300 \\
+1,500 & 12,000 & 2 & 2,641.79 & 1,379.18 & 6,500 \\
+1,750 & 12,000 & 2 & 2,593.74 & 1,711.64 & 6,300 \\
+2,000 & 12,000 & 2 & 2,593.74 & 1,711.64 & 6,300 \\
+2,600 & 12,000 & 1 & 2,505.49 & 2,505.49 & 11,500 \\
+2,000 & 2,000 & 6 & 3,618.27 & 1,020.08 & 2,000 \\
+2,000 & 3,000 & 4 & 3,077.81 & 1,505.92 & 3,000 \\
+2,000 & 4,000 & 3 & 2,826.58 & 1,158.58 & 3,900 \\
+2,000 & 6,000 & 2 & 2,671.93 & 1,423.92 & 5,800 \\
+2,000 & 8,000 & 2 & 2,593.74 & 1,711.64 & 6,300 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Shape of the Loss Law}\label{sec:sens-law}
-The fitted law is exact within 300 minutes, but the distance-optimal plan delivers its last supplies after 385 minutes, so its loss depends on the extrapolation.
-To test this dependence we evaluate the efficient plans under two alternative laws that agree with the data at 300 minutes, $0.12\,(t/300)^2$ and $0.12\,(t/300)^4$ (\cref{tab:law}).
-The absolute losses change considerably, in particular for the plans with many helicopters, which deliver early and therefore profit most from a steeper law.
-The order of the plans along the trade-off, however, is the same under all three laws for all eleven plans of \cref{tab:q3}, so the plans remain mutually non-dominated, and the qualitative recommendation, to split the long south-western tour, does not depend on the exponent.
-The flatter law $p=2$ penalises the early part of every flight more and therefore reduces the benefit of additional helicopters, whereas the steeper law $p=4$ concentrates the loss on the latest deliveries and makes the first split of the long tour even more valuable: under it, the compromise plan loses only 12\% of the loss of the distance-optimal plan, against 20\% under the fitted law.
+For payload $Q$ a lower bound on the number of flights is $\lceil11,500/Q\rceil$. At 2,000, 3,000 and 4,000\,kg the shortest plans attain this bound with six, four and three aircraft. At 6,000\,kg two routes can still divide the load, yet neither can carry the nominal 6,300\,kg manifest. Reassignment adds 78.19\,km. A common demand multiplier $a>0$ is equivalent to replacing $Q$ by $Q/a$ for route feasibility. For a fixed plan it scales loss by $a$. Consequently the two nominal routes remain distance-optimal for $0<a\le12,000/6,300$: their length attains the range-only lower bound, and both loads fit throughout that interval.
 
-\begin{table}[ht]
-\centering
-\caption{Loss (kg) of the efficient plans of \cref{tab:q3} under loss laws $0.12\,(t/300)^p$ with different exponents (plans not re-optimised).}\label{tab:law}
-\small
-\begin{tabular}{lrrrrrrrr}
+\subsection{Cruise speed and the loss curve}
+For a common speed $v$, \eqref{eq:loss} gives $M(v)=M(255)(255/v)^3$. Range and payload in the contest are independent of speed. Every plan's loss therefore scales by the same positive factor. The efficient set, the loss minimiser at every distance cap, and the endpoint-normalised scores are invariant to speed for this law. The absolute amount of lost cargo remains quite sensitive, as \cref{tab:speed} shows.
+\begin{table}[htbp]\centering\small
+\caption{Loss in kilograms on three Ziyang plans at four common speeds.}\label{tab:speed}
+\begin{tabular}{rrrr}
 \toprule
- & \multicolumn{8}{c}{plan ($\varepsilon$)} \\
-\cmidrule(l){2-9}
-exponent $p$ & 0 & 0.05 & 0.10 & 0.20 & 0.25 & 0.30 & 0.50 & 1.00 \\
+Speed (km/h) & Shortest & Compromise & Minimum loss \\
 \midrule
-2 & 429.9 & 342.1 & 151.6 & 97.3 & 64.7 & 50.1 & 39.9 & 32.1 \\
-3 (fitted) & 432.8 & 225.7 & 86.0 & 36.8 & 22.7 & 15.2 & 10.4 & 7.7 \\
-4 & 483.3 & 158.2 & 56.6 & 16.0 & 9.1 & 5.3 & 3.1 & 2.3 \\
+200 & 897.04 & 113.28 & 16.05 \\
+255 & 432.80 & 54.66 & 7.74 \\
+300 & 265.79 & 33.57 & 4.75 \\
+400 & 112.13 & 14.16 & 2.01 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Parameters of the Genetic Algorithm}
-The GA of \cref{sec:q1} is the only stochastic component of the models.
-Besides the 20 seeds of the main run, we varied the population size (50, 100, 200) and the mutation probability (0.05, 0.1, 0.2) with ten seeds each.
-In all nine settings the mean distance of the final point from the optimum lies between 0.24 and 0.59\,km and the worst run ends within 1.9\,km, with the largest deviations for the small population with frequent mutation.
-Since the exact answer is certified independently by \cref{prop:kuhn}, these deviations affect only the efficiency of the heuristic, not the result.
+\paragraph{Changing the exponent.}
+We replace the cubic by $0.12(t/300)^p$ and optimise again subject to the exact distance of plan 18. The same three routes minimise loss for $p=2,3,4$ at this cap, with 117.28, 54.66 and 27.92\,kg respectively. The direction of the change follows from the delivery times. Every arrival on these routes falls below 300 minutes, so raising the exponent decreases the loss fraction.
 
-\subsection{Depot Position}
-\Cref{sec:q4} doubles as a sensitivity analysis of the routing results with respect to the depot.
-At the four grid points about 18\,km from Ziyang, the shortest route length changes by at most 0.4\% and the minimum loss by at most 2\%, and over the whole grid, which extends about 90\,km from Ziyang, by at most 1.7\% and 25\%.
-A small error in the depot position therefore does not change the answers to Problems 2 and 3, while larger displacements mainly raise the loss, because they lengthen the flights to the far side of the province.
+\paragraph{What follows from the tabulated interval?}
+Suppose the cubic holds through 300 minutes and the subsequent loss rate can follow any nondecreasing continuation. The pointwise smallest law in this class is $L_{\rm flat}(t)=0.12\min\{(t/300)^3,1\}$. We solve the loss problem again with this function. At the shortest distance, the best possible loss falls to 275.34\,kg. In contrast, at the distance of plan 18 the optimum is 54.66\,kg, identical to its cubic value. At Chengdu and the local site, repeating the test at their respective selected distances yields 53.53 and 51.67\,kg. In each of these three cases, all arrivals on the selected plan precede 300 minutes.
 
-%% ================================================================== 10
-\section{Model Evaluation and Further Discussion}\label{sec:evaluation}
+For any continuation $L$ in this class and any alternative $P$ in the same distance budget at the same site, the selected plan $P^*$ satisfies
+\[
+ M_L(P)\ge M_{\rm flat}(P)\ge M_{\rm flat}(P^*)=M_L(P^*).
+\]
+This gives a loss guarantee at those budgets. The overall choice of a budget involves the shortest endpoint, which does depend on the extrapolation. Even with the flat continuation, moving from the shortest plan to plan 18 reduces loss by 80.15\%.
 
-\subsection{Strengths}
-The main strength of the models is that their central answers are certified rather than merely found.
-The depot of Problem 1 is certified optimal for the spherical distance objective by applying Kuhn's condition, which also yields the rate at which the objective rises around it, and the routing problems of Problem 2 are solved to a zero optimality gap, with the infeasibility of a single helicopter certified by the travelling-salesman bound.
-The genetic algorithm and the savings heuristic are thereby turned from answers into benchmarks, which shows how far good heuristics can be from the optimum in this setting.
-The loss law recovered from attachment 3 is exact to the printed precision, and its power form leads to the speed-invariance result, which separates the questions of which plan to fly and how much will be lost.
-Finally, the evaluation of the depot in Problem 4 judges the site by the same objectives as the transport plans, rather than by the direct distances of Problem 1, and the two views turn out to agree closely.
 
-\subsection{Weaknesses}
-The models also have limitations.
-The $\varepsilon$-constrained loss problems with intermediate budgets, including the one that yields the recommended plan, stop at the time limit with large gaps, so these plans are feasible but not certified efficient, and the true efficient plans may lose less.
-In Problem 4 the route problems at 14 peripheral sites are not solved to optimality, so the route comparison is certified only for the 33 central sites, and the candidate set is a discrete sample rather than a joint optimisation of depot and routes.
-Losses beyond 300 minutes rely on extrapolating the fitted law, although \cref{sec:sens-law} shows that the order of the plans does not depend on it.
-Distances are great-circle distances, and mountains, weather, airspace restrictions, refuelling and loading times are ignored, as the problem prescribes; in the western plateau prefectures these factors would lengthen real flights.
-The demand is treated as known, whereas after a disaster it would be uncertain and might change during the operation.
+\paragraph{Delays at the landing sites.}
+We keep each selected manifest fixed and introduce a delay $h$ immediately after every drop. On a flight with $n$ stops the arrival at stop $j$ is delayed by $(j-1)h$ and the return by $nh$. This scenario isolates cargo exposure during unloading. The flight mileage remains fixed and the loss curve continues to run while the aircraft is on the ground.
+\begin{table}[htbp]\centering\small
+\caption{Loss in kilograms for four unloading times per stop. The last two columns give the latest delivery and return in minutes when each stop takes ten minutes.}\label{tab:delay}
+\begin{tabular}{lrrrrrr}
+\toprule
+Plan & 0 min & 5 min & 10 min & 15 min & Last drop & Return \\
+\midrule
+Ziyang, two aircraft & 432.80 & 626.06 & 871.68 & 1,176.19 & 485.2 & 512.7 \\
+Ziyang, plan 18 & 54.66 & 89.17 & 136.18 & 197.63 & 243.6 & 332.1 \\
+Chengdu & 53.53 & 87.33 & 133.31 & 193.39 & 270.5 & 361.9 \\
+Local search & 51.67 & 85.34 & 131.51 & 192.23 & 268.4 & 362.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Improvements and Extensions}
-The remaining gaps could be closed by a stronger formulation of the arrival times, for example a three-index or time-indexed model, or by a branch-and-price algorithm in which each column is a route with its exact loss \citep{toth2014}.
-Since the loss depends on the arrival time at every hospital, the problem is closely related to the cumulative and the time-dependent vehicle routing problems, whose specialised methods could be adapted.
-Natural extensions are several sorties per helicopter, time windows for urgent hospitals, stochastic or scenario-based demand after a disaster, and a two-depot design, for example with a second depot in the west for Garze, Aba and Liangshan, whose value could be assessed with the same models.
+With ten minutes per stop, the shortest plan loses 871.68\,kg and its last delivery falls 185 minutes beyond the data. All three alternatives finish deliveries within 271 minutes. The eastern site still has the lowest loss, yet the difference between its manifest and Chengdu's is only 1.79\,kg. By comparison, changing the stop delay from five to ten minutes adds more than 45\,kg on either manifest. Direct timing data would therefore be especially valuable before distinguishing these sites in practice.
 
-%% ================================================================== 11
-\section{Conclusions}\label{sec:conclusions}
-The depot that minimises the total flight distance to the 21 hospitals is the Ziyang hospital site, with 3{,}847.95\,km in total; applying Kuhn's vertex condition certifies this, and any move of the depot increases the total distance by at least 0.27\,km per kilometre.
-From this depot two Mi-26 should be dispatched, since one cannot serve all hospitals within its range, and their optimal routes total 2{,}593.7\,km.
-The tabulated loss rates follow $L(t)=0.12\,(t/300)^3$, under which the best plans do not depend on the speed.
-The distance-optimal plan loses 433\,kg, mostly on the last stops of its long tour, and the compromise plan, a feasible three-helicopter plan with 2{,}800\,km and 86\,kg of loss found within the time limit, is recommended, with a rearranged three-helicopter plan (3{,}083\,km, 37\,kg) as the alternative if losses or delivery times weigh more heavily.
-Re-solving the transport problems at 47 candidate sites shows that no certified candidate improves the route length by more than 0.1\% or the minimum loss by more than 0.2\%, so the Ziyang site is appropriate.
+\section{Implications for the depot decision}
+Direct coverage, closed travel and early delivery give distinct answers to the contest questions. Ziyang has the strongest case when all destinations count equally and receive direct service. From there two flights achieve the shortest aggregate distance, but the long return circuit leaves three substantial consignments exposed for over 350 minutes. Assigning a third flight to the western destinations removes this concentration of loss for an extra 11.74\% in mileage. When the site can also vary, Chengdu and the nearby eastern candidate both deliver the same monthly quantity with lower mileage and loss than the three-flight compromise at Ziyang.
 
-%% ================================================================== References
-\begingroup
-\small
+A location decision also commits the operator to a pattern of aircraft use. A choice between them would benefit from measurements of turnaround times and the feasibility of co-locating the depot with the Chengdu hospital. At a fixed flight speed the return leg matters for fuel and aircraft availability, even after the last parcel leaves the aircraft. The prefix method can include this term because the number of prior stops is known from the visited set. A binding duty-time limit would then enter the route feasibility test alongside range.
+
+All candidate comparisons use the monthly quantities in the attachments. If the requirement were expressed as a net mass of usable supplies at each destination, a fixed order with loss fraction $L_j$ would require loading $q_j/(1-L_j)$ at departure. Payload would then depend on order, and the present distance-only test for a feasible subset would need to account for that dependence. This distinction matters most on the late western deliveries and clarifies the interpretation of the loss savings.
+
+\begingroup\small
 \begin{thebibliography}{99}
 \bibitem[Caunhye et~al.(2012)]{caunhye2012} A.~M. Caunhye, X.~Nie, and S.~Pokharel. Optimization models in emergency logistics: A literature review. \emph{Socio-Economic Planning Sciences}, 46(1):4--13, 2012.
 \bibitem[Clarke and Wright(1964)]{clarke1964} G.~Clarke and J.~W. Wright. Scheduling of vehicles from a central depot to a number of delivery points. \emph{Operations Research}, 12(4):568--581, 1964.
 \bibitem[Drezner and Wesolowsky(1978)]{drezner1978} Z.~Drezner and G.~O. Wesolowsky. Facility location on a sphere. \emph{Journal of the Operational Research Society}, 29(10):997--1004, 1978.
 \bibitem[Drezner et~al.(2002)]{drezner2002} Z.~Drezner, K.~Klamroth, A.~Sch{\"o}bel, and G.~O. Wesolowsky. The Weber problem. In Z.~Drezner and H.~W. Hamacher, editors, \emph{Facility Location: Applications and Theory}, pages 1--36. Springer, Berlin, 2002.
-\bibitem[Duran and Grossmann(1986)]{duran1986} M.~A. Duran and I.~E. Grossmann. An outer-approximation algorithm for a class of mixed-integer nonlinear programs. \emph{Mathematical Programming}, 36(3):307--339, 1986.
 \bibitem[Haimes et~al.(1971)]{haimes1971} Y.~Y. Haimes, L.~S. Lasdon, and D.~A. Wismer. On a bicriterion formulation of the problems of integrated system identification and system optimization. \emph{IEEE Transactions on Systems, Man, and Cybernetics}, SMC-1(3):296--297, 1971.
-\bibitem[Huangfu and Hall(2018)]{huangfu2018} Q.~Huangfu and J.~A.~J. Hall. Parallelizing the dual revised simplex method. \emph{Mathematical Programming Computation}, 10(1):119--142, 2018.
-\bibitem[Kara et~al.(2004)]{kara2004} I.~Kara, G.~Laporte, and T.~Bektas. A note on the lifted Miller--Tucker--Zemlin subtour elimination constraints for the capacitated vehicle routing problem. \emph{European Journal of Operational Research}, 158(3):793--795, 2004.
+\bibitem[Held and Karp(1962)]{held1962} M.~Held and R.~M. Karp. A dynamic programming approach to sequencing problems. \emph{Journal of the Society for Industrial and Applied Mathematics}, 10(1):196--210, 1962. \href{https://doi.org/10.1137/0110015}{doi:10.1137/0110015}.
 \bibitem[Kuhn(1973)]{kuhn1973} H.~W. Kuhn. A note on Fermat's problem. \emph{Mathematical Programming}, 4(1):98--107, 1973.
 \bibitem[Laporte(1992)]{laporte1992} G.~Laporte. The vehicle routing problem: An overview of exact and approximate algorithms. \emph{European Journal of Operational Research}, 59(3):345--358, 1992.
 \bibitem[Lin(1965)]{lin1965} S.~Lin. Computer solutions of the traveling salesman problem. \emph{Bell System Technical Journal}, 44(10):2245--2269, 1965.
 \bibitem[Michalewicz(1996)]{michalewicz1996} Z.~Michalewicz. \emph{Genetic Algorithms + Data Structures = Evolution Programs}. Springer, Berlin, 3rd edition, 1996.
 \bibitem[Miettinen(1999)]{miettinen1999} K.~Miettinen. \emph{Nonlinear Multiobjective Optimization}. Kluwer Academic Publishers, Boston, 1999.
-\bibitem[Miller et~al.(1960)]{miller1960} C.~E. Miller, A.~W. Tucker, and R.~A. Zemlin. Integer programming formulation of traveling salesman problems. \emph{Journal of the ACM}, 7(4):326--329, 1960.
 \bibitem[{\"O}zdamar et~al.(2004)]{ozdamar2004} L.~{\"O}zdamar, E.~Ekinci, and B.~K{\"u}{\c{c}}{\"u}kyaz{\i}c{\i}. Emergency logistics planning in natural disasters. \emph{Annals of Operations Research}, 129:217--245, 2004.
 \bibitem[Toth and Vigo(2014)]{toth2014} P.~Toth and D.~Vigo, editors. \emph{Vehicle Routing: Problems, Methods, and Applications}. SIAM, Philadelphia, 2nd edition, 2014.
 \bibitem[Weiszfeld(1937)]{weiszfeld1937} E.~Weiszfeld. Sur le point pour lequel la somme des distances de $n$ points donn{\'e}s est minimum. \emph{T{\^o}hoku Mathematical Journal}, 43:355--386, 1937.
 \end{thebibliography}
 \endgroup
-
-%% ================================================================== Appendices
 \appendix
-\section{Hospital Data}\label{app:data}
-
-\begin{table}[H]
-\centering
-\caption{Hospitals of the 21 prefecture-level units (attachments 1 and 2) and their great-circle distance from the Ziyang depot.}\label{tab:data}
-\small
-\begin{tabular}{lrrrr}
+\section{Hospital demands and coordinates}\label{app:data}
+The identifiers in \cref{tab:data} follow the location workbook. Longitude and latitude are in degrees east and north. Ziyang, number 18, is the starting point and final return in the first two route tables. At Chengdu, number 1, the 2,000\,kg demand becomes the ground delivery. The continuous location has no local delivery.
+\begin{table}[H]\centering\small
+\caption{Monthly orders and direct distances from the Ziyang hospital. The 21 orders total 12,000 kg.}\label{tab:data}
+\begin{tabular}{rlrrrr}
 \toprule
-Unit & longitude (°E) & latitude (°N) & demand (kg) & distance from depot (km) \\
+ID & Hospital & Longitude & Latitude & Demand (kg) & From Ziyang (km) \\
 \midrule
-Chengdu & 104.0582 & 30.5962 & 2{,}000 & 75.6 \\
-Zigong & 104.7715 & 29.3595 & 800 & 86.5 \\
-Panzhihua & 101.7135 & 26.5466 & 500 & 489.8 \\
-Luzhou & 105.4608 & 28.8920 & 500 & 159.3 \\
-Deyang & 104.4029 & 31.1372 & 500 & 114.3 \\
-Mianyang & 104.7552 & 31.4742 & 800 & 150.2 \\
-Guangyuan & 105.8631 & 32.4324 & 500 & 281.8 \\
-Suining & 105.5916 & 30.5083 & 500 & 101.7 \\
-Neijiang & 105.0761 & 29.5855 & 800 & 74.1 \\
-Leshan & 103.7624 & 29.5623 & 500 & 104.6 \\
-Nanchong & 106.0687 & 30.7440 & 500 & 154.1 \\
-Meishan & 103.8560 & 30.0671 & 500 & 74.6 \\
-Yibin & 104.6247 & 28.7671 & 500 & 151.3 \\
-Guang'an & 106.6522 & 30.4584 & 500 & 197.7 \\
-Dazhou & 107.4776 & 31.2465 & 500 & 299.5 \\
-Ya'an & 102.9991 & 29.9885 & 500 & 157.6 \\
-Bazhong & 106.7636 & 31.8607 & 500 & 280.2 \\
-Ziyang & 104.6287 & 30.1277 & 500 & 0.0 \\
-Aba & 102.2324 & 31.9036 & 200 & 301.9 \\
-Garze & 101.9723 & 30.0600 & 200 & 255.7 \\
-Liangshan & 102.2728 & 27.8993 & 200 & 337.4 \\
+1 & Chengdu & 104.058242 & 30.596170 & 2,000 & 75.56 \\
+2 & Zigong & 104.771489 & 29.359461 & 800 & 86.53 \\
+3 & Panzhihua & 101.713513 & 26.546550 & 500 & 489.81 \\
+4 & Luzhou & 105.460758 & 28.892014 & 500 & 159.25 \\
+5 & Deyang & 104.402857 & 31.137175 & 500 & 114.31 \\
+6 & Mianyang & 104.755175 & 31.474186 & 800 & 150.21 \\
+7 & Guangyuan & 105.863126 & 32.432370 & 500 & 281.84 \\
+8 & Suining & 105.591603 & 30.508343 & 500 & 101.66 \\
+9 & Neijiang & 105.076129 & 29.585483 & 800 & 74.14 \\
+10 & Leshan & 103.762365 & 29.562254 & 500 & 104.57 \\
+11 & Nanchong & 106.068716 & 30.744002 & 500 & 154.13 \\
+12 & Meishan & 103.856035 & 30.067106 & 500 & 74.64 \\
+13 & Yibin & 104.624672 & 28.767138 & 500 & 151.29 \\
+14 & Guang'an & 106.652170 & 30.458442 & 500 & 197.73 \\
+15 & Dazhou & 107.477587 & 31.246462 & 500 & 299.47 \\
+16 & Ya'an & 102.999111 & 29.988532 & 500 & 157.59 \\
+17 & Bazhong & 106.763615 & 31.860669 & 500 & 280.24 \\
+18 & Ziyang & 104.628686 & 30.127682 & 500 & 0.00 \\
+19 & Aba & 102.232411 & 31.903572 & 200 & 301.88 \\
+20 & Garze & 101.972276 & 30.059974 & 200 & 255.67 \\
+21 & Liangshan & 102.272776 & 27.899259 & 200 & 337.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Flight manifests}\label{app:routes}
+Each row gives the distance from the preceding stop, the accumulated flight distance, the elapsed minutes at 255\,km/h, the amount unloaded and its expected loss. On a return row the aircraft is empty. Elapsed times start from zero for every helicopter. Totals use unrounded legs and consignment losses. Ground deliveries are excluded from the aircraft loads.
+\begin{table}[H]\centering\small
+\renewcommand{\arraystretch}{.97}\caption{Sortie totals. Load and loss are in kilograms, distance in kilometres and times in minutes. Aircraft numbers refer to the manifests that follow.}\label{tab:sorties}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Plan & Flight & Stops & Load & Distance & Last drop & Return & Loss \\
 \midrule
-Total & & & 12{,}000 & \\
+Ziyang shortest & 1 & 11 & 5,200 & 1,711.64 & 385.18 & 402.74 & 390.43 \\
+ & 2 & 9 & 6,300 & 882.10 & 183.63 & 207.55 & 42.36 \\
+Ziyang plan 18 & 1 & 8 & 4,300 & 852.29 & 173.64 & 200.54 & 35.10 \\
+ & 2 & 6 & 3,300 & 1,156.32 & 192.68 & 272.08 & 15.58 \\
+ & 3 & 6 & 3,900 & 889.51 & 138.27 & 209.30 & 3.98 \\
+Chengdu & 1 & 8 & 4,300 & 852.03 & 165.85 & 200.48 & 29.22 \\
+ & 2 & 7 & 3,800 & 1,240.74 & 210.46 & 291.94 & 22.11 \\
+ & 3 & 5 & 1,900 & 738.47 & 120.49 & 173.76 & 2.20 \\
+Local search & 1 & 8 & 4,300 & 826.89 & 163.75 & 194.56 & 27.91 \\
+ & 2 & 7 & 3,800 & 1,243.13 & 208.42 & 292.50 & 21.26 \\
+ & 3 & 6 & 3,900 & 766.24 & 124.42 & 180.29 & 2.51 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Route Details}\label{app:routes}
-
-\begin{table}[H]
-\centering
-\caption{Distance-optimal plan of Problem 2: cumulative distance, arrival time, load on board before each delivery and loss of each delivery; the row of the return flight gives the total loss of the tour. The Ziyang hospital is supplied at the depot.}\label{tab:route-detail}
-\small\setlength{\tabcolsep}{5pt}
-\begin{tabular}{clrrrrr}
+\newpage
+\begingroup\small\renewcommand{\arraystretch}{.945}\setlength{\LTpre}{5pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{rlrrrrr}
+\caption{Minimum distance from Ziyang.}\\
 \toprule
-helicopter & stop & leg (km) & cumulative (km) & arrival (min) & on board (kg) & loss (kg) \\
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
 \midrule
-1 & Chengdu & 75.6 & 75.6 & 18 & 6{,}300 & 0.05 \\
- & Deyang & 68.6 & 144.1 & 34 & 4{,}300 & 0.09 \\
- & Mianyang & 50.2 & 194.4 & 46 & 3{,}800 & 0.34 \\
- & Guangyuan & 149.3 & 343.6 & 81 & 3{,}000 & 1.17 \\
- & Bazhong & 106.0 & 449.6 & 106 & 2{,}500 & 2.63 \\
- & Dazhou & 96.1 & 545.7 & 128 & 2{,}000 & 4.70 \\
- & Guang'an & 117.8 & 663.6 & 156 & 1{,}500 & 8.46 \\
- & Nanchong & 64.2 & 727.8 & 171 & 1{,}000 & 11.16 \\
- & Suining & 52.6 & 780.4 & 184 & 500 & 13.76 \\
- & return to depot & 101.7 & 882.1 & 208 & & 42.4 \\
-\addlinespace
-2 & Neijiang & 74.1 & 74.1 & 17 & 5{,}200 & 0.02 \\
- & Zigong & 38.7 & 112.9 & 27 & 4{,}400 & 0.07 \\
- & Luzhou & 84.8 & 197.6 & 47 & 3{,}600 & 0.22 \\
- & Yibin & 82.6 & 280.3 & 66 & 3{,}100 & 0.64 \\
- & Panzhihua & 378.4 & 658.6 & 155 & 2{,}600 & 8.27 \\
- & Liangshan & 160.3 & 818.9 & 193 & 2{,}100 & 6.36 \\
- & Garze & 242.0 & 1{,}060.9 & 250 & 1{,}900 & 13.83 \\
- & Aba & 206.5 & 1{,}267.4 & 298 & 1{,}700 & 23.57 \\
- & Ya'an & 225.1 & 1{,}492.6 & 351 & 1{,}500 & 96.26 \\
- & Leshan & 87.6 & 1{,}580.1 & 372 & 1{,}000 & 114.22 \\
- & Meishan & 56.9 & 1{,}637.0 & 385 & 500 & 127.00 \\
- & return to depot & 74.6 & 1{,}711.6 & 403 & & 390.5 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[H]
-\centering
-\caption{Compromise plan of Problem 3, in the same format as \cref{tab:route-detail}.}\label{tab:compromise-detail}
-\small\setlength{\tabcolsep}{5pt}
-\begin{tabular}{clrrrrr}
+\endfirsthead
+\multicolumn{7}{l}{\textit{Minimum distance from Ziyang (continued)}} \\
 \toprule
-helicopter & stop & leg (km) & cumulative (km) & arrival (min) & on board (kg) & loss (kg) \\
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
 \midrule
-1 & Chengdu & 75.6 & 75.6 & 18 & 6{,}300 & 0.05 \\
- & Deyang & 68.6 & 144.1 & 34 & 4{,}300 & 0.09 \\
- & Mianyang & 50.2 & 194.4 & 46 & 3{,}800 & 0.34 \\
- & Guangyuan & 149.3 & 343.6 & 81 & 3{,}000 & 1.17 \\
- & Bazhong & 106.0 & 449.6 & 106 & 2{,}500 & 2.63 \\
- & Dazhou & 96.1 & 545.7 & 128 & 2{,}000 & 4.70 \\
- & Guang'an & 117.8 & 663.6 & 156 & 1{,}500 & 8.46 \\
- & Nanchong & 64.2 & 727.8 & 171 & 1{,}000 & 11.16 \\
- & Suining & 52.6 & 780.4 & 184 & 500 & 13.76 \\
- & return to depot & 101.7 & 882.1 & 208 & & 42.4 \\
-\addlinespace
-2 & Zigong & 86.5 & 86.5 & 20 & 2{,}600 & 0.03 \\
- & Yibin & 67.4 & 153.9 & 36 & 1{,}800 & 0.11 \\
- & Luzhou & 82.6 & 236.5 & 56 & 1{,}300 & 0.38 \\
- & Neijiang & 85.7 & 322.2 & 76 & 800 & 1.55 \\
- & return to depot & 74.1 & 396.3 & 93 & & 2.1 \\
-\addlinespace
-3 & Meishan & 74.6 & 74.6 & 18 & 2{,}600 & 0.01 \\
- & Leshan & 56.9 & 131.5 & 31 & 2{,}100 & 0.07 \\
- & Ya'an & 87.6 & 219.1 & 52 & 1{,}600 & 0.30 \\
- & Liangshan & 242.8 & 461.9 & 109 & 1{,}100 & 1.14 \\
- & Panzhihua & 160.3 & 622.2 & 146 & 900 & 6.97 \\
- & Garze & 391.5 & 1{,}013.7 & 239 & 400 & 12.06 \\
- & Aba & 206.5 & 1{,}220.2 & 287 & 200 & 21.04 \\
- & return to depot & 301.9 & 1{,}522.0 & 358 & & 41.6 \\
+\endhead
 \bottomrule
-\end{tabular}
-\end{table}
-
-\section{Programs and Data}\label{app:programs}
-
-\begin{center}
-\small
-\begin{tabular}{lp{0.62\textwidth}}
+\endfoot
+1 & Neijiang & 74.14 & 74.14 & 17.44 & 800 & 0.019 \\
+1 & Zigong & 38.75 & 112.89 & 26.56 & 800 & 0.067 \\
+1 & Luzhou & 84.76 & 197.65 & 46.51 & 500 & 0.224 \\
+1 & Yibin & 82.62 & 280.27 & 65.95 & 500 & 0.637 \\
+1 & Panzhihua & 378.36 & 658.63 & 154.97 & 500 & 8.271 \\
+1 & Liangshan & 160.26 & 818.88 & 192.68 & 200 & 6.358 \\
+1 & Garze & 242.03 & 1,060.91 & 249.63 & 200 & 13.827 \\
+1 & Aba & 206.49 & 1,267.41 & 298.21 & 200 & 23.574 \\
+1 & Ya'an & 225.14 & 1,492.55 & 351.19 & 500 & 96.252 \\
+1 & Leshan & 87.60 & 1,580.15 & 371.80 & 500 & 114.213 \\
+1 & Meishan & 56.86 & 1,637.01 & 385.18 & 500 & 126.991 \\
+1 & Depot & 74.64 & 1,711.64 & 402.74 & 0 & 0.000 \\
+\addlinespace[3pt]
+2 & Chengdu & 75.56 & 75.56 & 17.78 & 2,000 & 0.050 \\
+2 & Deyang & 68.56 & 144.12 & 33.91 & 500 & 0.087 \\
+2 & Mianyang & 50.25 & 194.37 & 45.73 & 800 & 0.340 \\
+2 & Guangyuan & 149.26 & 343.63 & 80.85 & 500 & 1.175 \\
+2 & Bazhong & 105.96 & 449.59 & 105.79 & 500 & 2.631 \\
+2 & Dazhou & 96.13 & 545.72 & 128.40 & 500 & 4.705 \\
+2 & Guang'an & 117.84 & 663.56 & 156.13 & 500 & 8.458 \\
+2 & Nanchong & 64.24 & 727.80 & 171.25 & 500 & 11.160 \\
+2 & Suining & 52.64 & 780.44 & 183.63 & 500 & 13.760 \\
+2 & Depot & 101.66 & 882.10 & 207.55 & 0 & 0.000 \\
+\midrule \multicolumn{2}{l}{Fleet total} & 2,593.74 & & & 11,500 & 432.796 \\
+\end{longtable}
+\endgroup
+\begingroup\small\renewcommand{\arraystretch}{.945}\setlength{\LTpre}{5pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{rlrrrrr}
+\caption{Plan 18 from Ziyang.}\\
 \toprule
-File & Content \\
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
 \midrule
-\texttt{data/} & attachments 1--3 and the problem statement \\
-\texttt{code/model.py} & distances, genetic algorithm, Weber point, loss fit, routing MILP (HiGHS via SciPy) \\
-\texttt{code/run\_all.py} & Models I--IV with the budgets $\varepsilon\in\{0,0.05,0.10,0.25,0.50,1\}$: \cref{fig:q1,fig:q2,fig:loss,fig:minloss,fig:q4}, \cref{tab:q2} \\
-\texttt{code/further\_analysis.py} & vertex test and landscape (\cref{tab:kuhn,tab:flat}, \cref{fig:contours}), route details (\cref{tab:route-detail,tab:compromise-detail}), savings heuristic, the remaining budgets and the trade-off analysis (\cref{tab:q3}, \cref{fig:pareto,fig:compromise}), sensitivity to speed, range, payload, loss law and GA parameters (\cref{tab:speed,tab:range,tab:law}) \\
-\texttt{results/} & all numerical results as CSV and JSON files \\
+\endfirsthead
+\multicolumn{7}{l}{\textit{Plan 18 from Ziyang (continued)}} \\
+\toprule
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
+\midrule
+\endhead
 \bottomrule
-\end{tabular}
-\end{center}
-
+\endfoot
+1 & Suining & 101.66 & 101.66 & 23.92 & 500 & 0.030 \\
+1 & Nanchong & 52.64 & 154.30 & 36.31 & 500 & 0.106 \\
+1 & Guang'an & 64.24 & 218.53 & 51.42 & 500 & 0.302 \\
+1 & Dazhou & 117.84 & 336.37 & 79.15 & 500 & 1.102 \\
+1 & Bazhong & 96.13 & 432.51 & 101.77 & 500 & 2.342 \\
+1 & Guangyuan & 105.96 & 538.47 & 126.70 & 500 & 4.520 \\
+1 & Mianyang & 149.26 & 687.73 & 161.82 & 800 & 15.066 \\
+1 & Deyang & 50.25 & 737.97 & 173.64 & 500 & 11.634 \\
+1 & Depot & 114.31 & 852.29 & 200.54 & 0 & 0.000 \\
+\addlinespace[3pt]
+2 & Neijiang & 74.14 & 74.14 & 17.44 & 800 & 0.019 \\
+2 & Zigong & 38.75 & 112.89 & 26.56 & 800 & 0.067 \\
+2 & Luzhou & 84.76 & 197.65 & 46.51 & 500 & 0.224 \\
+2 & Yibin & 82.62 & 280.27 & 65.95 & 500 & 0.637 \\
+2 & Panzhihua & 378.36 & 658.63 & 154.97 & 500 & 8.271 \\
+2 & Liangshan & 160.26 & 818.88 & 192.68 & 200 & 6.358 \\
+2 & Depot & 337.44 & 1,156.32 & 272.08 & 0 & 0.000 \\
+\addlinespace[3pt]
+3 & Chengdu & 75.56 & 75.56 & 17.78 & 2,000 & 0.050 \\
+3 & Meishan & 61.95 & 137.51 & 32.35 & 500 & 0.075 \\
+3 & Leshan & 56.86 & 194.37 & 45.73 & 500 & 0.213 \\
+3 & Ya'an & 87.60 & 281.96 & 66.34 & 500 & 0.649 \\
+3 & Garze & 99.18 & 381.14 & 89.68 & 200 & 0.641 \\
+3 & Aba & 206.49 & 587.63 & 138.27 & 200 & 2.350 \\
+3 & Depot & 301.88 & 889.51 & 209.30 & 0 & 0.000 \\
+\midrule \multicolumn{2}{l}{Fleet total} & 2,898.12 & & & 11,500 & 54.655 \\
+\end{longtable}
+\endgroup
+\newpage
+\begingroup\small\renewcommand{\arraystretch}{.945}\setlength{\LTpre}{5pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{rlrrrrr}
+\caption{Minimum common score among 47 sites, from Chengdu.}\\
+\toprule
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\textit{Minimum common score among 47 sites, from Chengdu (continued)}} \\
+\toprule
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Deyang & 68.56 & 68.56 & 16.13 & 500 & 0.009 \\
+1 & Mianyang & 50.25 & 118.81 & 27.95 & 800 & 0.078 \\
+1 & Guangyuan & 149.26 & 268.07 & 63.07 & 500 & 0.558 \\
+1 & Bazhong & 105.96 & 374.03 & 88.01 & 500 & 1.515 \\
+1 & Dazhou & 96.13 & 470.16 & 110.63 & 500 & 3.009 \\
+1 & Guang'an & 117.84 & 588.00 & 138.35 & 500 & 5.885 \\
+1 & Nanchong & 64.24 & 652.24 & 153.47 & 500 & 8.032 \\
+1 & Suining & 52.64 & 704.88 & 165.85 & 500 & 10.138 \\
+1 & Depot & 147.15 & 852.03 & 200.48 & 0 & 0.000 \\
+\addlinespace[3pt]
+2 & Ziyang & 75.56 & 75.56 & 17.78 & 500 & 0.012 \\
+2 & Neijiang & 74.14 & 149.70 & 35.22 & 800 & 0.155 \\
+2 & Zigong & 38.75 & 188.45 & 44.34 & 800 & 0.310 \\
+2 & Luzhou & 84.76 & 273.21 & 64.28 & 500 & 0.590 \\
+2 & Yibin & 82.62 & 355.83 & 83.72 & 500 & 1.304 \\
+2 & Panzhihua & 378.36 & 734.18 & 172.75 & 500 & 11.456 \\
+2 & Liangshan & 160.26 & 894.44 & 210.46 & 200 & 8.286 \\
+2 & Depot & 346.30 & 1,240.74 & 291.94 & 0 & 0.000 \\
+\addlinespace[3pt]
+3 & Meishan & 61.95 & 61.95 & 14.58 & 500 & 0.007 \\
+3 & Leshan & 56.86 & 118.81 & 27.95 & 500 & 0.049 \\
+3 & Ya'an & 87.60 & 206.40 & 48.57 & 500 & 0.255 \\
+3 & Garze & 99.18 & 305.58 & 71.90 & 200 & 0.330 \\
+3 & Aba & 206.49 & 512.07 & 120.49 & 200 & 1.555 \\
+3 & Depot & 226.40 & 738.47 & 173.76 & 0 & 0.000 \\
+\midrule \multicolumn{2}{l}{Fleet total} & 2,831.25 & & & 10,000 & 53.533 \\
+\end{longtable}
+\endgroup
+\begingroup\small\renewcommand{\arraystretch}{.945}\setlength{\LTpre}{5pt}\setlength{\LTpost}{4pt}
+\begin{longtable}{rlrrrrr}
+\caption{Local search east of Chengdu.}\\
+\toprule
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
+\midrule
+\endfirsthead
+\multicolumn{7}{l}{\textit{Local search east of Chengdu (continued)}} \\
+\toprule
+Flight & Stop & Leg (km) & Total (km) & Time (min) & Drop (kg) & Loss (kg) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Deyang & 59.64 & 59.64 & 14.03 & 500 & 0.006 \\
+1 & Mianyang & 50.25 & 109.88 & 25.86 & 800 & 0.061 \\
+1 & Guangyuan & 149.26 & 259.14 & 60.97 & 500 & 0.504 \\
+1 & Bazhong & 105.96 & 365.11 & 85.91 & 500 & 1.409 \\
+1 & Dazhou & 96.13 & 461.24 & 108.53 & 500 & 2.841 \\
+1 & Guang'an & 117.84 & 579.08 & 136.25 & 500 & 5.621 \\
+1 & Nanchong & 64.24 & 643.32 & 151.37 & 500 & 7.707 \\
+1 & Suining & 52.64 & 695.95 & 163.75 & 500 & 9.758 \\
+1 & Depot & 130.93 & 826.89 & 194.56 & 0 & 0.000 \\
+\addlinespace[3pt]
+2 & Ziyang & 66.91 & 66.91 & 15.74 & 500 & 0.009 \\
+2 & Neijiang & 74.14 & 141.05 & 33.19 & 800 & 0.130 \\
+2 & Zigong & 38.75 & 179.80 & 42.30 & 800 & 0.269 \\
+2 & Luzhou & 84.76 & 264.56 & 62.25 & 500 & 0.536 \\
+2 & Yibin & 82.62 & 347.18 & 81.69 & 500 & 1.211 \\
+2 & Panzhihua & 378.36 & 725.53 & 170.71 & 500 & 11.056 \\
+2 & Liangshan & 160.26 & 885.79 & 208.42 & 200 & 8.048 \\
+2 & Depot & 357.33 & 1,243.13 & 292.50 & 0 & 0.000 \\
+\addlinespace[3pt]
+3 & Chengdu & 16.72 & 16.72 & 3.93 & 2,000 & 0.001 \\
+3 & Meishan & 61.95 & 78.67 & 18.51 & 500 & 0.014 \\
+3 & Leshan & 56.86 & 135.53 & 31.89 & 500 & 0.072 \\
+3 & Ya'an & 87.60 & 223.12 & 52.50 & 500 & 0.322 \\
+3 & Garze & 99.18 & 322.30 & 75.84 & 200 & 0.388 \\
+3 & Aba & 206.49 & 528.79 & 124.42 & 200 & 1.712 \\
+3 & Depot & 237.44 & 766.24 & 180.29 & 0 & 0.000 \\
+\midrule \multicolumn{2}{l}{Fleet total} & 2,836.25 & & & 12,000 & 51.674 \\
+\end{longtable}
+\endgroup
 \end{document}

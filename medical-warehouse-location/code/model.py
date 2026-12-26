@@ -8,7 +8,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import Bounds, LinearConstraint, milp, minimize
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -43,6 +42,10 @@ def haversine(lon1, lat1, lon2, lat2):
 
 
 def total_distance(point, cities, weights=None):
+    if np.ndim(point) == 2:
+        point = np.asarray(point)
+        d = haversine(point[:,0,None],point[:,1,None],cities.lon.to_numpy(),cities.lat.to_numpy())
+        return d.sum(1) if weights is None else d @ weights
     d = haversine(point[0], point[1], cities["lon"].to_numpy(), cities["lat"].to_numpy())
     return float(d.sum() if weights is None else d @ weights)
 
@@ -61,7 +64,7 @@ def genetic_algorithm(f, seed, pop=100, gens=200, pc=0.5, pm=0.1, b=2.0):
     lo = np.array([LON_BOUNDS[0], LAT_BOUNDS[0]])
     hi = np.array([LON_BOUNDS[1], LAT_BOUNDS[1]])
     X = lo + rng.random((pop, 2)) * (hi - lo)
-    fx = np.array([f(x) for x in X])
+    fx = f(X)
     history = [fx.min()]
     for g in range(gens):
         elite = X[fx.argmin()].copy()
@@ -80,170 +83,76 @@ def genetic_algorithm(f, seed, pop=100, gens=200, pc=0.5, pm=0.1, b=2.0):
         X = np.where(mutate & up, X + (hi - X) * step, X)
         X = np.where(mutate & ~up, X - (X - lo) * step, X)
         X[0] = elite
-        fx = np.array([f(x) for x in X])
+        fx = f(X)
         history.append(fx.min())
     return X[fx.argmin()], float(fx.min()), np.array(history)
 
 
-def weber_point(cities, weights=None, starts=None):
-    """Local refinement of the spherical Weber point from several starts."""
-    f = lambda p: total_distance(p, cities, weights)
-    if starts is None:
-        starts = cities[["lon", "lat"]].to_numpy()
-    best = None
-    for s in starts:
-        res = minimize(f, s, method="Nelder-Mead", options={"xatol": 1e-9, "fatol": 1e-9, "maxiter": 4000})
-        if best is None or res.fun < best.fun:
-            best = res
-    return best.x, float(best.fun)
+def tangent_gradient(point, cities, weights=None):
+    """Sum of unit gradients, in east/north tangent coordinates."""
+    lam, phi = np.radians(point)
+    delta = np.radians(cities.lon.to_numpy()) - lam
+    lat = np.radians(cities.lat.to_numpy())
+    v = np.column_stack([np.cos(lat)*np.sin(delta),
+                         np.cos(phi)*np.sin(lat)-np.sin(phi)*np.cos(lat)*np.cos(delta)])
+    v /= np.linalg.norm(v, axis=1)[:,None]
+    return -v.sum(0) if weights is None else -np.asarray(weights) @ v
 
 
-# --------------------------------------------------------------------- loss rate
+def vertex_condition(k, cities, weights=None):
+    pts = cities[["lon","lat"]].to_numpy()
+    w = None if weights is None else np.delete(weights,k)
+    grad = tangent_gradient(pts[k],cities.drop(index=cities.index[k]),w)
+    return float(np.linalg.norm(grad)), 1. if w is None else float(weights[k])
+
+
+def weber_point(cities, weights=None):
+    """Check the nonsmooth sites first, then iterate in tangent coordinates."""
+    pts = cities[["lon","lat"]].to_numpy()
+    for k, site in enumerate(pts):
+        norm, w = vertex_condition(k,cities,weights)
+        if norm <= w:
+            return site, total_distance(site,cities,weights)
+    w = np.ones(len(pts)) if weights is None else np.asarray(weights)
+    z = np.average(pts, axis=0, weights=w)
+    for _ in range(3000):
+        grad = tangent_gradient(z,cities,w)
+        step = -grad/(w/haversine(*z,*pts.T)).sum()
+        if np.linalg.norm(step) < 1.e-9:
+            return z, total_distance(z,cities,w)
+        bearing = np.arctan2(*step)
+        ll,lat = np.radians(z)
+        delta = np.linalg.norm(step)/EARTH_RADIUS
+        lat2 = np.arcsin(np.sin(lat)*np.cos(delta)+np.cos(lat)*np.sin(delta)*np.cos(bearing))
+        ll2 = ll + np.arctan2(np.sin(bearing)*np.sin(delta)*np.cos(lat),
+                               np.cos(delta)-np.sin(lat)*np.sin(lat2))
+        z = np.degrees([ll2,lat2])
+    raise RuntimeError("weighted location iteration failed to converge")
+
+
 def fit_loss_curve(loss):
-    """Fit rate = c * (t/300)^p by least squares on the tabulated points."""
-    t, y = loss["minutes"].to_numpy(float), loss["rate"].to_numpy(float)
-    sse = lambda q: np.sum((q[0] * (t / 300.0) ** q[1] - y) ** 2)
-    res = minimize(sse, [0.1, 3.0], method="Nelder-Mead", options={"xatol": 1e-12, "fatol": 1e-16})
-    c, p = res.x
-    return float(c), float(p), float(np.max(np.abs(c * (t / 300.0) ** p - y)))
+    """Profile out the linear coefficient before a scalar exponent search."""
+    t, y = loss.minutes.to_numpy(float)/300, loss.rate.to_numpy(float)
+
+    def fit(p):
+        x = t**p
+        c = (x@y)/(x@x)
+        return np.linalg.norm(c*x-y), c
+
+    lo, hi = 1., 5.
+    for _ in range(75):
+        a, b = (2*lo+hi)/3, (lo+2*hi)/3
+        if fit(a)[0] < fit(b)[0]:
+            hi = b
+        else:
+            lo = a
+    p = (lo+hi)/2
+    c = fit(p)[1]
+    return float(c), float(p), float(np.max(np.abs(c*t**p-y)))
 
 
 def loss_rate(minutes, c, p):
     return c * (np.asarray(minutes) / 300.0) ** p
-
-
-# --------------------------------------------------------------------- routing MILP
-def solve_routing(D, q, k=None, max_k=FLEET, distance_cap=None, loss=None, time_limit=300):
-    """Capacitated, range-limited vehicle routing MILP (two-index flow, MTZ).
-
-    D        : (n+1)x(n+1) distance matrix, node 0 is the base.
-    q        : demands of the n hospitals (kg).
-    k        : fixed number of helicopters, or None for 1..max_k.
-    distance_cap : if given, total flight distance <= distance_cap.
-    loss     : (c, p) to minimise the total in-flight loss of supplies instead of
-               distance.  The loss of hospital j is q_j * rate(arrival time at j);
-               the convex rate is represented by tangent cuts (outer approximation)
-               and the exact loss of the returned routes is recomputed afterwards.
-    Returns a dict with routes, total distance, solver status and MIP gap.
-    """
-    n = len(q)
-    N = n + 1
-    arcs = [(i, j) for i in range(N) for j in range(N) if i != j]
-    na = len(arcs)
-    aidx = {a: t for t, a in enumerate(arcs)}
-    # variable layout: x (na) | u (n, arrival distance) | g (n, cumulative load) | l (n, loss)
-    ux = na
-    gx = na + n
-    lx = na + 2 * n
-    nv = na + 3 * n
-
-    rows, lo, hi = [], [], []
-
-    def row():
-        return np.zeros(nv)
-
-    for j in range(1, N):  # in-degree 1
-        r = row()
-        for i in range(N):
-            if i != j:
-                r[aidx[(i, j)]] = 1
-        rows.append(r); lo.append(1); hi.append(1)
-    for i in range(1, N):  # out-degree 1
-        r = row()
-        for j in range(N):
-            if j != i:
-                r[aidx[(i, j)]] = 1
-        rows.append(r); lo.append(1); hi.append(1)
-    kmin, kmax = (k, k) if k is not None else (1, max_k)
-    r = row()
-    for j in range(1, N):
-        r[aidx[(0, j)]] = 1
-    rows.append(r); lo.append(kmin); hi.append(kmax)
-    r = row()
-    for i in range(1, N):
-        r[aidx[(i, 0)]] = 1
-    rows.append(r); lo.append(kmin); hi.append(kmax)
-
-    Mu = RANGE + D.max()
-    for i in range(1, N):
-        for j in range(1, N):
-            if i == j:
-                continue
-            # u_j >= u_i + d_ij - M(1 - x_ij)
-            r = row(); r[ux + j - 1] = 1; r[ux + i - 1] = -1; r[aidx[(i, j)]] = -Mu
-            rows.append(r); lo.append(D[i, j] - Mu); hi.append(np.inf)
-            # g_j >= g_i + q_j - Q(1 - x_ij)
-            r = row(); r[gx + j - 1] = 1; r[gx + i - 1] = -1; r[aidx[(i, j)]] = -PAYLOAD
-            rows.append(r); lo.append(q[j - 1] - PAYLOAD); hi.append(np.inf)
-    # range: u_i + d_i0 <= RANGE when (i, 0) is used
-    for i in range(1, N):
-        r = row(); r[ux + i - 1] = 1; r[aidx[(i, 0)]] = Mu
-        rows.append(r); lo.append(-np.inf); hi.append(RANGE - D[i, 0] + Mu)
-    if distance_cap is not None:
-        r = row()
-        for t, (i, j) in enumerate(arcs):
-            r[t] = D[i, j]
-        rows.append(r); lo.append(-np.inf); hi.append(distance_cap)
-
-    c = np.zeros(nv)
-    if loss is None:
-        for t, (i, j) in enumerate(arcs):
-            c[t] = D[i, j]
-    else:
-        cl, p = loss
-        km_per_min = SPEED / 60.0
-        for j in range(1, N):
-            c[lx + j - 1] = 1.0
-            for uk in np.linspace(0, RANGE, 81):
-                tk = uk / km_per_min
-                f = q[j - 1] * loss_rate(tk, cl, p)
-                df = q[j - 1] * cl * p * (tk / 300.0) ** (p - 1) / 300.0 / km_per_min
-                # l_j >= f + df * (u_j - uk)
-                r = row(); r[lx + j - 1] = 1; r[ux + j - 1] = -df
-                rows.append(r); lo.append(f - df * uk); hi.append(np.inf)
-        # tiny distance term breaks ties between plans with equal loss
-        for t, (i, j) in enumerate(arcs):
-            c[t] = 1e-6 * D[i, j]
-
-    lb = np.zeros(nv); ub = np.ones(nv)
-    lb[ux:ux + n] = D[0, 1:]; ub[ux:ux + n] = RANGE - D[1:, 0]
-    lb[gx:gx + n] = q; ub[gx:gx + n] = PAYLOAD
-    lb[lx:] = 0; ub[lx:] = np.inf
-    integrality = np.zeros(nv); integrality[:na] = 1
-
-    res = milp(c, constraints=LinearConstraint(np.array(rows), lo, hi), integrality=integrality,
-               bounds=Bounds(lb, ub), options={"time_limit": time_limit, "mip_rel_gap": 1e-6, "disp": False})
-    if res.x is None:
-        return {"status": res.status, "message": res.message, "routes": None}
-    x = np.round(res.x[:na]).astype(int)
-    succ = {}
-    for t, (i, j) in enumerate(arcs):
-        if x[t]:
-            succ.setdefault(i, []).append(j)
-    routes = []
-    for start in succ[0]:
-        route, cur = [], start
-        while cur != 0:
-            route.append(cur)
-            cur = succ[cur][0]
-        routes.append(route)
-    return {
-        "status": res.status,
-        "message": res.message,
-        "routes": routes,
-        "distance": route_distance(D, routes),
-        "mip_gap": getattr(res, "mip_gap", None),
-        "objective": float(res.fun),
-        "bound": getattr(res, "mip_dual_bound", None),
-    }
-
-
-def served_at_base(D, routes, tol=1e-9):
-    """Remove stops that coincide with the base (zero distance): their supplies
-    are handed over at take-off, so they need no flight and suffer no loss.
-    Routes that become empty are dropped."""
-    out = [[j for j in r if D[0, j] > tol] for r in routes]
-    return [r for r in out if r]
 
 
 def route_distance(D, routes):

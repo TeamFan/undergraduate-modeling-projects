@@ -2,47 +2,40 @@
 
 Southwest Petroleum University Mathematical Modelling Contest 2023, Problem A (team entry, third prize).
 
-**Report:** [report/main.pdf](report/main.pdf)
+[Report and flight manifests](report/main.pdf) · [Problem statement](data/problem_A.pdf) · [Report source](report/main.tex)
 
-## Main results
+## Where should the depot be?
 
-- **Q1.** The depot that minimises the total great-circle distance to the 21 hospitals is exactly the Ziyang hospital site (3,847.95 km in total), certified for this spherical distance objective by applying Kuhn's vertex condition (resultant 0.735 ≤ 1). Any move of the depot increases the total distance by at least 0.27 km per km; a genetic algorithm with 20 seeds always ends within 0.83 km of the optimum.
-- **Q2.** A capacitated, range-constrained routing MILP solved to optimality shows that one Mi-26 cannot serve all hospitals: the shortest tour is 2,505.5 km against a 2,000 km range. **Two helicopters** are optimal (2,593.7 km in total), 4.4% shorter than the Clarke–Wright savings heuristic.
-- **Q3.** The loss data follow 0.12·(t/300)³ to the printed precision, and the loss-optimal plans are independent of the cruise speed. The distance-optimal plan loses 433 kg; the efficient plans range down to 7.7 kg with ten helicopters at twice the distance. The compromise plan (closest to the ideal point) is a **feasible three-helicopter plan, 2,800 km, 86 kg**, found within the 300 s limit with a remaining MIP gap of 76.9%, so it is not certified as a point of the efficient set.
-- **Q4.** Both routing problems are re-solved at 47 candidate sites. The minimum loss is certified at all of them and the shortest routes at the 33 central sites; the 14 peripheral route problems keep gaps of 3–30% and their lower bounds lie below Ziyang's 2,593.7 km, so they are not ranked. Two certified sites 16–18 km north-west are slightly shorter (2,592.4 and 2,591.3 km, at most 0.1%), and moving to Chengdu would add 1.1%. **The Ziyang depot is appropriate** within these margins.
+Ziyang hospital minimises the sum of direct distances to Sichuan's 21 designated hospitals. The total is 3,847.95 km. A spherical vertex test gives a resultant of 0.73483 against a threshold of one. From Ziyang, a single closed tour requires 2,505.49 km, exceeding the 2,000 km range of a Mi-26. The shortest feasible plan uses two aircraft.
 
-## Contents
+The ranking changes when cargo deteriorates in transit. We minimise kilometres flown and kilograms lost using the same demand, range and capacity limits throughout. Loss follows the 30 tabulated rates to four decimal places.
 
-| Path | Content |
-|---|---|
-| `data/` | Contest attachments 1–3 and the problem statement (Chinese) |
-| `code/model.py` | Distances, GA, Weber point, loss fit, routing MILP (HiGHS via SciPy) |
-| `code/run_all.py` | Models I–IV: `python code/run_all.py q123` (Q1–Q3, ~35 min), `... q4` (~50 min), no argument for both |
-| `code/further_analysis.py` | Model checks and sensitivity: `python code/further_analysis.py slow` (additional budgets, range/payload grid, ~1 h), then `... fast` (~1 min; needs `results/results.json`) |
-| `results/` | CSV/JSON outputs; `results/figures/` PDF + PNG figures |
-| `report/main.tex`, `report/main.pdf` | Report |
+| Depot and criterion | Flights | Distance (km) | Loss (kg) | Last delivery (min) |
+|---|---:|---:|---:|---:|
+| Ziyang, minimum distance | 2 | 2,593.74 | 432.80 | 385.18 |
+| Ziyang, nearest normalised ideal | 3 | 2,898.12 | 54.66 | 192.68 |
+| Ziyang, minimum loss | 10 | 5,163.90 | 7.74 | 117.64 |
+| Chengdu, best joint score of 47 sites | 3 | 2,831.25 | 53.53 | 210.46 |
+| East of Chengdu, local search | 3 | 2,836.25 | 51.67 | 208.42 |
 
-## Reproduce
+At Ziyang, the [68 efficient pairs](results/q3_tradeoff.csv) include a three-aircraft plan that saves 87.37% of estimated loss for 11.74% more flight distance. The shortest plan relies on extrapolation after 300 minutes. Even if the loss fraction remains at 12% beyond that point, the three-aircraft plan saves 80.15% at the same mileage premium.
 
-```bash
-pip install -r ../requirements.txt
-python code/run_all.py
-python code/further_analysis.py
+We compare all [47 sites](results/q4_candidates.csv) using common distance and loss scales. [Chengdu](results/q4_route_detail.csv) saves both kilometres and cargo over the Ziyang compromise. A continuous search from the best grid point leads to [104.2304°E, 30.6217°N](results/q4_local_route_detail.csv). The routes are optimal at that coordinate for the common score. The location search is local.
+
+## Calculation
+
+- [Geometry and loss model](code/model.py) compute great-circle distances, tangent gradients and the fitted exponent.
+- [Route search](code/routes.cpp) computes minimum tours by subset dynamic programming and combines nondominated elementary routes into disjoint covers. [Experiment code](code/exact.py) evaluates the manifests independently from their stop sequences.
+- [Sensitivity calculations](code/further_analysis.py) compare the vertex result with genetic search and the route optimum with savings, 2-opt and relocation moves.
+- The [fleet schedule](results/q2_fleet_size.csv), [range and load scenarios](results/q2_range_payload.csv), [alternative loss laws](results/q3_loss_law.csv), [loss continuations](results/q3_continuation.csv), [joint site search](results/q4_joint.csv) and [unloading delays](results/q4_service_delays.csv) give the inputs to the report tables.
+
+## Reproduction
+
+Run from this directory with Python, NumPy, pandas, xlrd and a C++17 compiler. The compiler defaults to `c++` and can be set using `CXX`. The calculation reads the three original workbooks in [data](data/). The route tests compare the algorithm with exhaustive permutations and flight splits on 36 small instances.
+
+```sh
+python3 code/test_routes.py
+python3 code/run_all.py --tables-only
 ```
 
-MILPs use HiGHS 1.x as bundled with SciPy 1.13.1. The ε-constrained loss problems stop after 300 s and record their MIP gap; the candidate-site problems of Q4 stop after 60 s. Because of these time limits, plans that are not proven optimal can differ slightly between runs and machines.
-
-| Report item | Output file |
-|---|---|
-| Fig. 2, Q1 numbers | `results/q1_ga_runs.csv`, `results/results.json` (`q1`) |
-| Tables 1–2, Fig. 3 (vertex test, landscape) | `results/q1_vertex_test.csv`, `results/q1_flatness.csv`, `results/further_analysis.json` (`q1`) |
-| Table 3, Fig. 4 | `results/q2_fleet_size.csv`, `results/results.json` (`q2`) |
-| Table 9, savings heuristic | `results/q2_route_detail.csv`, `results/further_analysis.json` (`q2`) |
-| Fig. 5 (loss fit) | `results/results.json` (`loss_fit`) |
-| Table 4, Figs. 6–8 | `results/q3_pareto.csv`, `results/q3_front_extra.json`, `results/q3_tradeoff.csv`, `results/q3_weight_choice.csv` |
-| Table 10 | `results/q3_knee_route_detail.csv` |
-| Table 5 (speed) | `results/q3_speed_sensitivity.csv`, `results/further_analysis.json` (`q2.speed_scaling`) |
-| Table 6 (range, payload) | `results/q2_range_payload.csv` |
-| Table 7 (loss law) | `results/q3_loss_law.csv` |
-| GA parameters | `results/q1_ga_parameters.csv` |
-| Fig. 9 (Model IV) | `results/q4_candidates.csv`, `results/results_q4.json` |
+To render the figures, run `python3 code/run_all.py` with pdfLaTeX, PGFPlots, standalone and pdftoppm available. Compile the report with `latexmk -cd -pdf report/main.tex`.

@@ -1,10 +1,13 @@
-range_km,payload_kg,status,mip_gap,distance_km,helicopters,longest_route_km,max_load_kg
-1000.0,12000.0,0,4.760880672558299e-07,3003.6167058240444,4,989.7647418004278,4300.0
-1200.0,12000.0,1,0.03226584484437875,2776.0858807960303,3,1158.580038817287,4300.0
-1500.0,12000.0,0,0.0,2641.7937384274924,2,1379.1824150917819,6500.0
-1750.0,12000.0,0,0.0,2593.7387083562235,2,1711.6432732896787,6300.0
-2500.0,12000.0,0,0.0,2593.7387083562235,2,1711.6432732896787,6300.0
-2000.0,3000.0,1,0.12340583976057322,3077.8131317019943,4,1505.9185744106624,3000.0
-2000.0,4000.0,1,0.05885137123346107,2826.5816911700636,3,1158.5800388172868,3900.0
-2000.0,6000.0,0,0.0,2671.92675200134,2,1423.9158929770247,5800.0
-2000.0,8000.0,0,0.0,2593.7387083562235,2,1711.6432732896787,6300.0
+range_km,payload_kg,distance_km,helicopters,longest_route_km,max_load_kg,routes
+980,12000,3466.684634210552,4,979.6203138264503,4300.0,"[[""Chengdu"", ""Aba"", ""Garze"", ""Ya'an"", ""Meishan""], [""Neijiang"", ""Zigong"", ""Luzhou"", ""Yibin"", ""Liangshan"", ""Leshan""], [""Panzhihua""], [""Deyang"", ""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""]]"
+1000,12000,3003.616705824044,4,989.7647418004278,4300.0,"[[""Chengdu"", ""Aba"", ""Garze"", ""Ya'an"", ""Meishan""], [""Neijiang"", ""Luzhou"", ""Yibin"", ""Zigong""], [""Panzhihua"", ""Liangshan"", ""Leshan""], [""Deyang"", ""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""]]"
+1200,12000,2776.08588079603,3,1158.580038817287,4300.0,"[[""Chengdu"", ""Aba"", ""Garze"", ""Ya'an"", ""Meishan""], [""Leshan"", ""Liangshan"", ""Panzhihua"", ""Yibin"", ""Luzhou"", ""Zigong"", ""Neijiang""], [""Deyang"", ""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""]]"
+1500,12000,2641.793738427493,2,1379.182415091782,6500.0,"[[""Suining"", ""Nanchong"", ""Guang'an"", ""Dazhou"", ""Bazhong"", ""Guangyuan"", ""Mianyang"", ""Deyang"", ""Aba"", ""Chengdu""], [""Meishan"", ""Leshan"", ""Ya'an"", ""Garze"", ""Liangshan"", ""Panzhihua"", ""Yibin"", ""Luzhou"", ""Zigong"", ""Neijiang""]]"
+1750,12000,2593.738708356224,2,1711.6432732896787,6300.0,"[[""Chengdu"", ""Deyang"", ""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""], [""Neijiang"", ""Zigong"", ""Luzhou"", ""Yibin"", ""Panzhihua"", ""Liangshan"", ""Garze"", ""Aba"", ""Ya'an"", ""Leshan"", ""Meishan""]]"
+2000,12000,2593.738708356224,2,1711.6432732896787,6300.0,"[[""Chengdu"", ""Deyang"", ""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""], [""Neijiang"", ""Zigong"", ""Luzhou"", ""Yibin"", ""Panzhihua"", ""Liangshan"", ""Garze"", ""Aba"", ""Ya'an"", ""Leshan"", ""Meishan""]]"
+2600,12000,2505.49139329968,1,2505.49139329968,11500.0,"[[""Neijiang"", ""Zigong"", ""Luzhou"", ""Yibin"", ""Panzhihua"", ""Liangshan"", ""Garze"", ""Aba"", ""Ya'an"", ""Leshan"", ""Meishan"", ""Chengdu"", ""Deyang"", ""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""]]"
+2000,2000,3618.271231429871,6,1020.0842409499845,2000.0,"[[""Chengdu""], [""Zigong"", ""Panzhihua"", ""Liangshan"", ""Leshan""], [""Neijiang"", ""Luzhou"", ""Yibin""], [""Deyang"", ""Aba"", ""Garze"", ""Ya'an"", ""Meishan""], [""Mianyang"", ""Nanchong"", ""Suining""], [""Guang'an"", ""Dazhou"", ""Bazhong"", ""Guangyuan""]]"
+2000,3000,3077.8131317019943,4,1505.9185744106624,3000.0,"[[""Chengdu"", ""Ya'an"", ""Meishan""], [""Neijiang"", ""Luzhou"", ""Yibin"", ""Zigong""], [""Deyang"", ""Mianyang"", ""Aba"", ""Garze"", ""Panzhihua"", ""Liangshan"", ""Leshan""], [""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""]]"
+2000,4000,2826.5816911700636,3,1158.580038817287,3900.0,"[[""Chengdu"", ""Deyang"", ""Aba"", ""Garze"", ""Ya'an"", ""Meishan""], [""Leshan"", ""Liangshan"", ""Panzhihua"", ""Yibin"", ""Luzhou"", ""Zigong"", ""Neijiang""], [""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""]]"
+2000,6000,2671.92675200134,2,1423.915892977025,5800.0,"[[""Chengdu"", ""Leshan"", ""Liangshan"", ""Panzhihua"", ""Yibin"", ""Luzhou"", ""Zigong"", ""Neijiang""], [""Suining"", ""Nanchong"", ""Guang'an"", ""Dazhou"", ""Bazhong"", ""Guangyuan"", ""Mianyang"", ""Deyang"", ""Aba"", ""Garze"", ""Ya'an"", ""Meishan""]]"
+2000,8000,2593.738708356224,2,1711.6432732896787,6300.0,"[[""Chengdu"", ""Deyang"", ""Mianyang"", ""Guangyuan"", ""Bazhong"", ""Dazhou"", ""Guang'an"", ""Nanchong"", ""Suining""], [""Neijiang"", ""Zigong"", ""Luzhou"", ""Yibin"", ""Panzhihua"", ""Liangshan"", ""Garze"", ""Aba"", ""Ya'an"", ""Leshan"", ""Meishan""]]"
