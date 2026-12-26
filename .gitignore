@@ -13,3 +13,20 @@ venv/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+
+# Local raster copies of the vector plots
+/*/results/figures/*.png
+!/radon-reconstruction/results/figures/selected_*.png
+
+# Supplementary supply benchmarks
+/supplier-selection-planning/results/figures/data_ratio_pareto.pdf
+/supplier-selection-planning/results/figures/q2_selection.pdf
+/supplier-selection-planning/results/figures/q2_stock.pdf
+/supplier-selection-planning/results/figures/q2_tradeoff.pdf
+/supplier-selection-planning/results/figures/q3_mix.pdf
+/supplier-selection-planning/results/figures/q4_curve.pdf
+
+# Progress logs
+/mpi-black-scholes/results/benchmark_log.txt
+/mpi-black-scholes/results/experiments_log.txt
+/supplier-selection-planning/results/run_log.txt
