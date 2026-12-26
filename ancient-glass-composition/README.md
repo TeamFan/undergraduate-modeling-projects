@@ -1,8 +1,12 @@
-# Ancient glass composition analysis (CUMCM 2022, Problem C)
+# Composition and classification of ancient glass
 
-Mathematical-modelling training project at Southwest Petroleum University (2023).
-The [report](report/main.pdf) compares surface chemistry within glass types, estimates
-unweathered compositions and assigns types to eight unknown objects.
+[Report](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/ancient-glass-composition/report/main.pdf) · [LaTeX](report/main.tex) · [Problem statement](data/problem_C_2022.pdf) · [Workbook](data/attachment.xlsx)
+
+Can the surface chemistry of a weathered artefact reveal its glass type?
+This 2023 training project uses [CUMCM 2022, Problem C](https://www.mcm.edu.cn/html_cn/node/388239ded4b057d37b7b8e51e33fe903.html).
+The workbook contains 58 classified artefacts, 69 sampling sites and eight
+unknown objects. Of the 69 sites, 67 meet the oxide-total criterion.
+Samples from the same object stay together during validation.
 
 ## Results
 
@@ -26,45 +30,26 @@ unweathered compositions and assigns types to eight unknown objects.
   0.797 and −0.447. The difference has a pointwise 95% bootstrap interval of
   [0.514, 1.552].
 
-## Contents
+## Results by question
 
-| Path | Content |
-|---|---|
-| `data/attachment.xlsx` | Contest data (sheet 1: 58 artefacts; sheet 2: 69 sampling points; sheet 3: 8 unknowns) |
-| `data/problem_C_2022.pdf` | Problem statement (Chinese) |
-| `code/run_all.py` | Complete analysis; writes every table and figure |
-| `code/composition.py` | Shared sampling labels, closure and log-ratio transforms |
-| `code/artefacts.py` | Ordinary-site inference, grouped margins, benchmarks and whole-object resampling |
-| `results/` | CSV/JSON outputs; `results/figures/` PDF + PNG figures |
-| `report/main.tex`, `report/main.pdf` | Report |
+| Question | Numerical results |
+| --- | --- |
+| Which objects show weathering? | [Associations](results/q1_association.csv), [ordinary sites](results/q1_ordinary_sites.csv) |
+| How well can the original composition be estimated? | [Held-out errors](results/q1_prediction_validation.csv), [location benchmarks](results/q1_location_benchmarks.csv), [resampling intervals](results/q1_median_reconstructions.csv) |
+| How stable is the type boundary? | [Held-out margins](results/q2_heldout_margin.csv), [cluster diagnostics](results/q2_gap_statistic.csv) |
+| Which type fits each unknown? | [Assignments](results/q3_unknown_classification.csv), [threshold sensitivity](results/q3_threshold_sensitivity.csv) |
+| Which oxide correlations differ? | [Whole-object analysis](results/q4_ordinary_sites.csv), [site-level intervals](results/q4_bootstrap_intervals.csv) |
 
-## Reproduce
+## Reproduction
+
+Run both analyses from the project directory with the
+[shared dependencies](../requirements.txt). The [site analysis](code/run_all.py)
+uses seeds 2022 and 2023. The [artefact analysis](code/artefacts.py)
+uses seeds 10261–10263 for ordinary-site inference, threshold perturbations
+and reconstruction intervals. Both use the [composition transforms](code/composition.py).
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r ../requirements.txt
-python code/run_all.py      # about 1 minute
-cd report && latexmk -pdf main.tex
+python code/run_all.py
+python code/artefacts.py
+latexmk -cd -pdf report/main.tex
 ```
-
-The grouped analyses run independently with `python code/artefacts.py`.
-The point analyses use seeds 2022 and 2023. Seeds 10261–10263 separate
-ordinary-site inference, threshold perturbations and reconstruction intervals.
-
-| Report item | Output file (in `results/`) |
-|---|---|
-| Table 1 (associations, pooled and by type) | `q1_association.csv`, `q1_association_by_type.csv`, `q1_table_*.csv` |
-| Tables 2 and 9, Fig. 2 (composition by type and weathering) | `q1_composition_stats.csv`, `q1_centre_test.csv`, `figures/q1_boxplots.pdf` |
-| Fig. 3, weathering shift and calibration gains | `q1_clr_shift.csv`, `q1_calibration.csv`, `figures/q1_clr_correction.pdf` |
-| Table 3, Fig. 4 (test of the corrections) | `q1_correction_models.csv`, `q1_correction_plausibility.csv`, `q1_prediction_validation.csv`, `q1_weathering_direction.csv`, `figures/q1_prediction_validation.pdf` |
-| Table 10 (pre-weathering predictions with 90% intervals) | `q1_pre_weathering_predictions.csv` (calibrated), `q1_pre_weathering_predictions_shift.csv` (plain shift) |
-| Table 4, type rule and classifiers | `q2_separability.csv`, `q2_random_forest_importance.csv`, `q2_logistic_coefficients.csv`, `results.json` |
-| Table 5, Figs. 5–6 (sub-classes) | `q2_subclasses.csv`, `q2_subclass_profiles_*.csv`, `figures/q2_dendrograms.pdf`, `figures/q2_subclasses.pdf` |
-| Table 6, gap statistic, stability | `q2_rationality.csv`, `q2_gap_statistic.csv`, `q2_sensitivity.csv`, `results.json` |
-| Table 7 (unknown artefacts) | `q3_unknown_classification.csv`, `q3_unknown_subclass.csv` |
-| Fig. 7, Problem 4 | `q4_within_type_pairs.csv`, `q4_clr_correlation_*.csv`, `q4_correlation_differences.csv`, `q4_bootstrap_intervals.csv`, `figures/q4_correlations.pdf` |
-| Table 8 (sensitivity to δ, correction estimator and C) | `q5_sensitivity_delta_C.csv` |
-| Ordinary-site centre tests and partial correlations | `q1_ordinary_sites.csv`, `q4_ordinary_sites.csv` |
-| Mean and geometric-centre comparisons | `q1_location_benchmarks.csv` |
-| Median reconstructions with 90% resampling intervals | `q1_median_reconstructions.csv` |
-| Held-out threshold and noise comparisons | `q2_heldout_margin.csv`, `q3_threshold_sensitivity.csv` |
