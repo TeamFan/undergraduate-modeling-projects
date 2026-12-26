@@ -2,7 +2,7 @@
 
 Scientific Computing Applications and Practice, June–July 2024.
 
-[Report](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/radon-reconstruction/report/main.pdf) · [LaTeX](report/main.tex) · [Reconstruction errors](results/selection.csv)
+[Read PDF](https://teamfan.github.io/undergraduate-modeling-projects/radon-reconstruction.pdf) · [GitHub](report/main.pdf) · [LaTeX](report/main.tex) · [Reconstruction errors](results/selection.csv)
 
 How much can a finer reconstruction grid recover when the scanner records the same rays? I simulate parallel-beam scans of the digits “0038” and the Shepp–Logan phantom on a 400 × 400 grid. The detector has 143 bins per view. All methods return a 100 × 100 image for scoring against block averages of the original.
 

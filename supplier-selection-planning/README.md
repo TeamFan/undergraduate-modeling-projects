@@ -2,7 +2,7 @@
 
 A 24-week procurement study for Problem C of the 2021 China Undergraduate Mathematical Contest in Modeling. Undergraduate training project, 2023.
 
-[Report](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/supplier-selection-planning/report/main.pdf) · [LaTeX](report/main.tex) · [Order workbook](results/附件A%20订购方案数据结果.xlsx) · [Carrier workbook](results/附件B%20转运方案数据结果.xlsx) · [Weekly reservations](results/reservations.csv)
+[Read PDF](https://teamfan.github.io/undergraduate-modeling-projects/supplier-planning.pdf) · [GitHub](report/main.pdf) · [LaTeX](report/main.tex) · [Order workbook](results/附件A%20订购方案数据结果.xlsx) · [Carrier workbook](results/附件B%20转运方案数据结果.xlsx) · [Weekly reservations](results/reservations.csv)
 
 The plant produces 28,200 m³ each week. It starts with two weeks of stock and aims to keep at least that amount at every weekly close. A supplier can ship more or less than the order. The plant buys what is shipped and adds only what arrives after transit to its stock. The carrier workbook assigns the booked quantities. At dispatch, loads follow the same priorities using the realised shipments.
 

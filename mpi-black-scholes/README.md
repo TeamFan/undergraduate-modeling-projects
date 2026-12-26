@@ -2,7 +2,7 @@
 
 Course project in Large-Scale Scientific Computing Infrastructure, 2024.
 
-[Report](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/mpi-black-scholes/report/main.pdf) · [LaTeX](report/main.tex) · [Numerical results](results/)
+[Read PDF](https://teamfan.github.io/undergraduate-modeling-projects/mpi-option-pricing.pdf) · [GitHub](report/main.pdf) · [LaTeX](report/main.tex) · [Numerical results](results/)
 
 ## Pricing and precision
 

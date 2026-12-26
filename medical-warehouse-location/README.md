@@ -2,7 +2,7 @@
 
 Southwest Petroleum University Mathematical Modelling Contest 2023, Problem A (team entry, third prize).
 
-[Report and flight manifests](report/main.pdf) · [Download PDF](https://github.com/TeamFan/undergraduate-modeling-projects/raw/refs/heads/main/medical-warehouse-location/report/main.pdf) · [Problem statement](data/problem_A.pdf) · [LaTeX](report/main.tex)
+[Read PDF](https://teamfan.github.io/undergraduate-modeling-projects/medical-depot-routing.pdf) · [GitHub](report/main.pdf) · [Problem statement](data/problem_A.pdf) · [LaTeX](report/main.tex)
 
 ## Where should the depot be?
 
