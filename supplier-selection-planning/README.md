@@ -1,45 +1,43 @@
-# Supplier selection, ordering and transport planning under uncertain deliveries (CUMCM 2021, Problem C)
+# Ordering and carrier allocation with uncertain supply
 
-Undergraduate mathematical-modelling training exercise (Southwest Petroleum University, 2023).
+A 24-week procurement study for Problem C of the 2021 China Undergraduate Mathematical Contest in Modeling. Undergraduate training project at Southwest Petroleum University, 2023.
 
-**Report:** [report/main.pdf](report/main.pdf)
+[Paper](report/main.pdf) · [Order workbook](results/附件A%20订购方案数据结果.xlsx) · [Carrier workbook](results/附件B%20转运方案数据结果.xlsx) · [Weekly reservations](results/reservations.csv)
 
-## Main results
+The plant produces 28,200 m³ each week. It starts with two weeks of stock and aims to keep at least that amount at every weekly close. A supplier can ship more or less than the order. The plant buys what is shipped and adds only what arrives after transit to its stock. The carrier workbook assigns the booked quantities. At dispatch, loads follow the same priorities using the realised shipments.
 
-- **Supply model.** Each supplier has a *sustained capacity*: the largest quantity it delivered in every week of some 4-week run. Its delivered-to-ordered ratio is random and resampled from its own history.
-- **Q1.** The 50 highest-ranked suppliers hold 98.8% of the sustained capacity. The ranking is stable across capacity windows (Kendall τ 0.62–0.99, top-50 overlap 48–50), and an independent entropy-weight TOPSIS evaluation shares 42 of the top 50.
-- **Q2.** A chance-constrained 0–1 programme solved by sample average approximation selects **18 suppliers**. When every selected supplier is ordered at its estimated capacity, they keep the two-week stock in all 24 weeks in 96.7% of 5,000 new simulated scenarios (delivery ratios resampled from the fitted supply model with a seed independent of the selection). Ignoring uncertainty would suggest 15 suppliers, which achieve 40.1%. Thirteen repeated approximations with 100–400 scenarios select 17 or 18 suppliers (12 of 13 select 18), each sharing at least 15 with this set; the selection keeps about 97% compliance under a bootstrap of common historical weeks.
-- **Q2 plans.** For the same 18 suppliers, the cheapest order plan reaches a lower compliance of 91.6% at the historical cost per unit of product; ordering at capacity reaches the 96.7% above for 8.8% more cost. Optimised carrier assignment gives an expected loss rate of 0.58% (0.59% when replayed against historical loss rates), compared with 1.38% for random feasible carrier assignments.
-- **Q3.** Minimising raw volume first, which means preferring A, cuts material C by 61% and total volume by 4.0% at a 0.2% higher purchase cost.
-- **Q4.** About +34% production (37,700 m³/week) is sustainable at 95% compliance with the base capacity (+36% at 90%, +31% at 99%). The answer ranges from −11% to +101% across capacity windows, so it depends mainly on the capacity definition.
+## Decisions
 
-## Contents
+1. **Supplier ranking.** The [leading 50](results/q1_top50.csv) account for 98.8% of expected gross product at four-week capacity. The highest-ranked supplier, S374, has only one order near that volume. Its capacity estimate falls from 3,618 to 30 m³ when a second disjoint four-week run is required.
+2. **Supplier count and orders.** On three sets of 4,096 design paths, no 17 suppliers can meet the stock target on 95% of each set. Exactly 44 portfolios of 18 can. The integer schedule for the selected portfolio attains 95.70–96.06% service on fresh draws. The paper gives a lower bound on cost and explains the search over weekly order quantities.
+3. **Material choice.** Filling A orders first reduces shipped volume by 5.3–6.5% versus targeting purchase cost over the same pool. The purchase bill rises for the order-size distribution and falls for pooled and calendar draws. The paper prices the difference in closing inventories and calculates break-even freight rates.
+4. **Production.** The 38,000 m³ schedule maintains the reserve on at least 97.05% of fresh paths. Requiring two observed runs at each supplier's limit leads to a [29,000 m³ schedule](results/repeat_orders.csv) with at least 96.79% service. The two decisions require different opening stocks and commitments.
 
-| Path | Content |
+## Evidence
+
+The [contest archive](https://www.mcm.edu.cn/html_cn/node/90d223833c1eb50f899aa096a66c6896.html) contains the problem, the two input files and the A and B forms. The data in this folder cover 402 suppliers and eight carriers for 240 weeks. The last 48 weeks supply 2,873 observations for testing forecasts at 50–100% of each supplier's estimated capacity. Conditioning on order size and imposing monotone quantiles reduces mean absolute error from 5.62 to 3.78 m³ of product equivalent.
+
+The service comparisons use 102,400 simulated paths per supply law. One draws pooled delivery ratios, a second conditions on order quantity, and a third replays shared four-week blocks. Each policy sees the same draws within a comparison. The service intervals measure simulation variability. Historical evidence for sustained capacity is a separate source of uncertainty.
+
+| Question | Results |
 |---|---|
-| `data/attachment1_suppliers.xlsx`, `data/attachment2_transporters.xlsx` | Official contest attachments (402 suppliers × 240 weeks; 8 carriers × 240 weeks) |
-| `code/run_all.py` | Supply model and the four problems (HiGHS MILP/LP via SciPy, scenario simulation) |
-| `code/supplementary.py` | Data description, TOPSIS cross-check, SAA stability, correlated-delivery stress test, cost–compliance trade-off, Q4 curve, sensitivity |
-| `results/` | CSV/JSON outputs; `results/supplementary/` outputs of the supplementary analyses; `results/figures/` PDF + PNG figures |
-| `report/main.tex`, `report/main.pdf` | Report |
+| How predictable is a shipment? | [Chronological scores](results/forecast.csv), [weekly loss sums](results/forecast_weeks.csv), [order support](results/support.csv) |
+| Which portfolios qualify? | [Search counts](results/portfolios.csv), [order profiles and bounds](results/profiles.csv) |
+| Can the plant expand? | [Full-order ceilings](results/net_capacity.csv), [persistence](results/persistence.csv), [two-run stocks](results/repeat_inventory.csv) |
+| How much reaches the plant? | [Nominal stock ledger](results/inventory.csv), [feedback policies](results/feedback.csv), [service](results/service.csv), [paired differences](results/paired.csv) |
 
-The contest attachments were obtained from the public repository `Jin-zd/Mathematical-Modeling`. Two independent copies there have the same SHA-1 checksum (`54710a31…` for attachment 1).
+## Computation
 
-## Reproduce
+Run from this folder with the packages in [the repository environment](../requirements.txt). The first two commands produce the ranking and gross-shipment benchmarks. The other commands use the contest data and the committed fractional benchmark in `results/q2_order_plan.csv`.
 
 ```bash
-pip install -r ../requirements.txt
-python code/run_all.py         # about 20 minutes, fixed seed
-python code/supplementary.py   # about 25 minutes, fixed seed; reads the outputs of run_all.py
+python code/run_all.py
+python code/supplementary.py
+python code/planning.py
+python code/support.py
+python code/feedback.py
+python code/service.py
+python -m unittest discover -s code
 ```
 
-| Report item | Output file |
-|---|---|
-| Section 4, Figs. 2–3, Table 2 | `results/supplier_model.csv`, `results/results.json`, `results/supplementary/supplementary.json` (`data`), `results/supplementary/carriers.csv` |
-| Tables 3–4 (Q1) | `results/q1_top50.csv`, `results/q1_robustness.csv`, `results/supplementary/q1_topsis.csv` |
-| Table 5, Fig. 4 | `results/q2_selection.csv` |
-| Table 6, greedy check | `results/supplementary/q2_saa_stability.csv`, `results/supplementary/q2_greedy.csv` |
-| Q2 plans, Figs. 5–6 | `results/q2_order_plan.csv`, `results/q2_transport_plan.csv`, `results/results.json` (`q2_plan`, `q2_full_capacity_plan`), `results/supplementary/q2_tradeoff.csv` |
-| Table 7, Fig. 7 | `results/q3_lexicographic.csv` |
-| Table 8, Fig. 8 | `results/q4_capacity.csv`, `results/supplementary/q4_curve.csv`, `results/supplementary/q4_service_level.csv` |
-| Tables 9–10 | `results/supplementary/supplementary.json` (`q2_stress`), `results/supplementary/sensitivity.csv` |
+The workbook sheets correspond to questions 2, 3 and 4. Each supplier row in A contains 24 orders. Each week in B occupies eight columns in carrier order T1 to T8. Empty cells denote zero. The tests compare the forms, row and column totals, order limits and transport assignments against the integer schedules. In the carrier form, column GL sums all 192 allocations in each row.

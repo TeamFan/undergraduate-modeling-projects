@@ -1,4 +1,4 @@
-"""Supplementary analyses for the report: data description, an independent
+"""Gross-shipment benchmarks, data description, an independent
 multi-criteria ranking for Problem 1, stability of the SAA selection, a stress
 test with correlated deliveries, the cost-compliance trade-off of the order
 plan, the production-compliance curve of Problem 4 and parameter sensitivity.

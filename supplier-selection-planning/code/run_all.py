@@ -1,5 +1,7 @@
-"""Raw-material supplier selection, ordering and transport planning (CUMCM 2021,
-Problem C).
+"""Supplier ranking and gross-shipment benchmarks for CUMCM 2021, Problem C.
+
+The service calculations here precede transport losses. planning.py handles
+net receipts and integer orders. service.py compares policies on fresh paths.
 
     python code/run_all.py            # about 15 minutes
 
@@ -11,10 +13,10 @@ Supply model
     delivered/ordered ratios (including zero deliveries).
 Decisions
     Q2 selection: chance-constrained 0-1 programme solved by sample average
-        approximation (SAA) over simulated delivery scenarios, checked out of sample.
+        approximation (SAA) over simulated delivery scenarios, screened on separate draws.
     Orders (Q2-Q4): linear programmes on expected deliveries with a safety stock
         z * sd_t that grows with the accumulated delivery uncertainty; z is tuned
-        so that a fresh simulation meets the service level.
+        on simulation draws, with the highest observed service as fallback.
     Transport: per-week flow MILP over the 8 carriers, replayed against the
         historical weekly loss rates.
 """
@@ -315,7 +317,7 @@ def main():
         sel_eps[eps] = idx
         sv = service(simulate(np.repeat(K[idx][:, None], WEEKS, 1), alpha[idx], draw_ratios(pools, idx, 5000, RNG)))
         rows.append({"eps": eps, "n": len(idx), "status": res.status, "mip_gap": getattr(res, "mip_gap", None),
-                     "in_sample_p": 1 - eps, **{f"oos_{k}": v for k, v in sv.items()},
+                     "required_share": 1 - eps, **{f"oos_{k}": v for k, v in sv.items()},
                      "expected_product_per_week": float((K[idx] * rbar[idx] / alpha[idx]).sum())})
         log(f"  eps={eps}: {len(idx)} suppliers, out-of-sample P(two weeks) = {sv['p_two_weeks']:.3f}")
     q2sel = pd.DataFrame(rows)
@@ -440,11 +442,11 @@ def main():
 
     fig, ax = plt.subplots(figsize=(4.4, 3.0))
     ok_ = q2sel.dropna(subset=["n"])
-    ax.plot(ok_.n, ok_.oos_p_two_weeks, "o-", c=CB[0], label="out of sample (5,000 scenarios)")
-    ax.plot(ok_.n, ok_.in_sample_p, "s--", c=CB[1], label=r"in sample, $1-\epsilon$ (200 scenarios)")
+    ax.plot(ok_.n, ok_.oos_p_two_weeks, "o-", c=CB[0], label="gross stock, 5,000 paths")
+    ax.plot(ok_.n, ok_.required_share, "s--", c=CB[1], label=r"design target, $1-\epsilon$")
     ax.axhline(SERVICE, c="#999999", lw=0.8)
     ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
-    ax.set_xlabel("selected suppliers"); ax.set_ylabel("P(two-week stock in all 24 weeks)")
+    ax.set_xlabel("selected suppliers"); ax.set_ylabel("share meeting the reserve")
     ax.legend()
     save(fig, "q2_selection")
 
