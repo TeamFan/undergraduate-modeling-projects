@@ -104,9 +104,8 @@ After normalising these vectors and reversing their signs, we obtain the one-sid
 \begin{equation}\label{eq:dirder}
  F'(a_k;e)=1+\langle S_k,e\rangle,\qquad S_k=\sum_{j\ne k} e_j(a_k).
 \end{equation}
-The following form of the vertex condition \citep{kuhn1973} accounts for the curvature of the sphere.
 
-\begin{proposition}\label{prop:kuhn}
+\begin{proposition}[Spherical form of the vertex condition {\citep{kuhn1973}}]\label{prop:kuhn}
 For these hospitals, $a_k$ minimises $F$ globally if and only if $\|S_k\|\le1$. Strict inequality implies uniqueness.
 \end{proposition}
 \begin{proof}
@@ -372,6 +371,8 @@ This site, $(104.2304^\circ\mathrm{E},30.6217^\circ\mathrm{N})$, lies east of Ch
 \section{Feasibility under changes in operating conditions}\label{sec:sensitivity}
 \subsection{Flight requirements under range and payload limits}
 The round trip to Panzhihua requires at least 979.62\,km. Any range below its unrounded value rules out service from Ziyang, even with a dedicated flight. At 980\,km this hospital receives a separate flight, and total mileage is 3,466.68\,km. At 1,000\,km the optimal plan can include Leshan and Liangshan on the same southern flight. This saves 463.07\,km with the same number of aircraft. At 1,500\,km, two flights suffice after reassigning hospitals. The nominal shortest pair first becomes feasible when the longer circuit fits within range.
+
+For payload $Q$ a lower bound on the number of flights is $\lceil11,500/Q\rceil$. At 2,000, 3,000 and 4,000\,kg the shortest plans attain this bound with six, four and three aircraft. At 6,000\,kg two routes can still divide the load, yet neither can carry the nominal 6,300\,kg manifest. Reassignment adds 78.19\,km.
 \begin{table}[H]\centering\small
 \caption{Minimum total distance at Ziyang with a fleet of at most ten. The 2,600 km range illustrates the threshold for a single flight beyond the contest range.}\label{tab:cap}
 \begin{tabular}{rrrrrr}
@@ -394,7 +395,7 @@ Range (km) & Payload (kg) & Flights & Total (km) & Longest (km) & Peak load (kg)
 \end{tabular}
 \end{table}
 
-For payload $Q$ a lower bound on the number of flights is $\lceil11,500/Q\rceil$. At 2,000, 3,000 and 4,000\,kg the shortest plans attain this bound with six, four and three aircraft. At 6,000\,kg two routes can still divide the load, yet neither can carry the nominal 6,300\,kg manifest. Reassignment adds 78.19\,km. A common demand multiplier $a>0$ is equivalent to replacing $Q$ by $Q/a$ for route feasibility. For a fixed plan it scales loss by $a$. Consequently the two nominal routes remain distance-optimal for $0<a\le12,000/6,300$: their length attains the range-only lower bound, and both loads fit throughout that interval.
+A common demand multiplier $a>0$ is equivalent to replacing $Q$ by $Q/a$ for route feasibility. For a fixed plan it scales loss by $a$. Consequently the two nominal routes remain distance-optimal for $0<a\le12,000/6,300$: their length attains the range-only lower bound, and both loads fit throughout that interval.
 
 \subsection{Dependence of losses on cruise speed}
 For a common speed $v$, \eqref{eq:loss} gives $M(v)=M(255)(255/v)^3$. Range and payload in the contest are independent of speed. Every plan's loss therefore scales by the same positive factor. The efficient set, the loss minimiser at every distance cap, and the endpoint-normalised scores are invariant to speed for this law. The absolute amount of lost cargo remains quite sensitive, as \cref{tab:speed} shows.
