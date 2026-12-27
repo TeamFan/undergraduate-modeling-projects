@@ -12,8 +12,7 @@ results to the code and gives the commands for that experiment.
 | [Sparse-view Radon reconstruction](radon-reconstruction/) | Scientific computing applications, 2024 | [Read](https://teamfan.github.io/undergraduate-modeling-projects/radon-reconstruction.pdf) · [GitHub](radon-reconstruction/report/main.pdf) · [TeX](radon-reconstruction/report/main.tex) |
 | [Chemical composition of ancient glass](ancient-glass-composition/) | 2023 training project on CUMCM 2022, Problem C | [Read](https://teamfan.github.io/undergraduate-modeling-projects/ancient-glass.pdf) · [GitHub](ancient-glass-composition/report/main.pdf) · [TeX](ancient-glass-composition/report/main.tex) |
 
-The [BibTeX file](CITATION.bib) contains one entry per report. The
-[bachelor's thesis on thyroid cancer recurrence](https://github.com/TeamFan/thyroid-cancer-recurrence)
+The [bachelor's thesis on thyroid cancer recurrence](https://github.com/TeamFan/thyroid-cancer-recurrence)
 has its own repository.
 
 ## Reading and reproducing the reports
