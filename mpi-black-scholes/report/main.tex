@@ -76,7 +76,7 @@ For the European call $h=(S_T-K)^+$ the value function $V(t,S)$ satisfies the Bl
 \begin{equation}\label{eq:bs}
 \partial_t V + \tfrac12\sigma^2 S^2 \partial_{SS}V + rS\,\partial_S V - rV = 0,\qquad V(T,S)=(S-K)^+ ,
 \end{equation}
-of which the expectation is the Feynman--Kac representation, and its solution is the Black--Scholes formula
+whose discounted expectation solves the terminal-value problem. The event $S_T>K$ is the upper tail of a standard normal with cutoff $-d_2$. Completing the square in its density gives $\E[e^{-rT}S_T\mathbf{1}_{S_T>K}]=S_0\Phi(d_1)$. Subtracting the discounted strike on this event gives
 \begin{equation}\label{eq:bsformula}
 V(0,S_0) = S_0\Phi(d_1) - Ke^{-rT}\Phi(d_2),\qquad d_{1,2} = \frac{\log(S_0/K) + (r\pm\frac12\sigma^2)T}{\sigma\sqrt T},
 \end{equation}
@@ -117,7 +117,7 @@ We start with estimators that require only a running sum of prices and log price
 Let $X = e^{-rT}h$ denote a discounted payoff with mean $V_0$ and variance $\sigma_X^2$, and let $X_1,\dots,X_n$ be independent copies obtained from independent paths of \cref{eq:gbm}.
 The plain estimator $\bar X_n = \frac1n\sum_i X_i$ is unbiased with variance $\sigma_X^2/n$, and by the central limit theorem $\sqrt n(\bar X_n-V_0)/\hat s_n$ converges in distribution to $N(0,1)$, where $\hat s_n$ is the sample standard deviation.
 We report the standard error $\hat s_n/\sqrt n$ and the asymptotic 99\% confidence interval $\bar X_n \pm z\,\hat s_n/\sqrt n$ with $z = \Phi^{-1}(0.995) = 2.576$.
-To reach a half-width $\varepsilon$ one needs $n\approx (z\sigma_X/\varepsilon)^2$ paths, and with $M$ time steps per path the cost is proportional to $nM$, so the work grows like $\varepsilon^{-2}$ independently of the dimension of the problem.
+For a target half-width $\varepsilon$, the required path count is approximately $(z\sigma_X/\varepsilon)^2$. At fixed monitoring dates the work is proportional to $M\sigma_X^2\varepsilon^{-2}$. Both the cost per path and the payoff variance can change with the monitoring schedule.
 
 At $T=1$ a path ends at or below the strike with probability $\Phi(-d_2)\simeq0.5454$. The rest of the payoff distribution has a long right tail. Its estimated skewness on a million paths is 2.4. For a mean normalised by the population standard deviation, the Berry--Esseen theorem bounds the distributional error by $C\E|X-V_0|^3/(\sigma_X^3\sqrt n)$. The third absolute moment differs from the signed third central moment in skewness. Moreover, our intervals estimate the standard deviation from the same sample. We assess actual coverage in independent replications and treat $z$ as an asymptotic critical value.
 
@@ -164,7 +164,7 @@ With finite fourth moments and $\sigma_Y^2>0$, the difference from the estimator
 For the European call we use the discounted terminal price $Y = e^{-rT}S_T$, whose mean is $S_0$ because discounted prices are martingales under the risk-neutral measure.
 The terminal price still varies below the strike, where the call payoff is zero.
 For the Asian call we use the discounted geometric-Asian payoff $Y = e^{-rT}(G-K)^+$, whose mean is given by \cref{lem:geo}.
-The small second-order difference between $A$ and $G$ motivates the choice. The correlations in \cref{tab:corr} quantify its effectiveness for the main contract.
+To see why the averages track each other, write $u_i=\log(S_{t_i}/G)$. Since $\sum_i u_i=0$, a Taylor expansion at zero gives $A/G-1=(2M)^{-1}\sum_i u_i^2+O(\max_i|u_i|^3)$ for small log spreads. \Cref{tab:corr} reports the resulting payoff correlations.
 
 Antithetic sampling and a control variate combine naturally if the control is applied to the pair means.
 With $\sigma_p^2$ the variance of a pair mean and $\rho_p$ the correlation between the pair means of $X$ and $Y$, \cref{eq:anti,eq:cv} give the VRF
@@ -194,7 +194,7 @@ A fixed threshold $a$ gives a lower bound by replacing $(A-K)^+$ by $(A-K)\mathb
 \begin{equation}\label{eq:lower}
  B(a)=e^{-rT}\left[\frac{S_0}{M}\sum_i e^{rt_i}\Phi(b_i-a)-K\Phi(-a)\right].
 \end{equation}
-Since $B'(a)=e^{-rT}\varphi(a)[K-\E_R A_R(a)]$, the unique maximiser solves $\E_R A_R(a)=K$. Newton iteration on $\log(A_R(t)/K)$ recovers the random root. We use the same iteration for the deterministic equation, replacing $W_i$ by $\E W_i$.
+Since $B'(a)=e^{-rT}\varphi(a)[K-\E_R A_R(a)]$, the unique maximiser solves $\E_R A_R(a)=K$. We use Newton iteration on $f(z)=\log(A_R(z)/K)$ for each path, and replace $W_i$ by $\E W_i$ for the fixed threshold. The derivative is a weighted mean of the $b_i$ with weights proportional to $W_i e^{b_i z}$. The second derivative is their weighted variance. Hence $f$ is convex with slope at least $\min_i b_i>0$. Its tangent crosses zero on or to the right of the root. After one step, successive iterates decrease to the root.
 
 The two exercise rules disagree between $t$ and $a$. Integrating over that interval gives a nonnegative conditional residual
 \begin{align}
@@ -209,7 +209,11 @@ For paths with similar exercise thresholds, $J$ changes slowly. Set $V=A_R(a)-K$
 \[
   (V-(d+U)s+qs^2/2)(1+as).
 \]
-To derive controls, treat $V$, $U$ and the deviation of $A_R''(a)$ from $q$ as first-order perturbations. The leading upper limit is $a-t=V/d$. Changing that limit by a second-order term affects the integral only at fourth order, since $V-ds$ vanishes at $s=V/d$. Integrating the retained terms gives the polynomials
+Count $V$, $U$ and $A_R''(a)-q$ as first-order perturbations. Solving $A_R(t)=K$ to second order gives
+\[
+  a-t=V/d-UV/d^2+qV^2/(2d^3)+O(\varepsilon^3),
+\]
+where $\varepsilon$ measures the size of the perturbations. The leading integrand $V-ds$ vanishes at $s=V/d$. Moving this endpoint by $O(\varepsilon^2)$ therefore changes the integral by $O(\varepsilon^4)$. Integrating through third order gives
 \begin{equation}\label{eq:controls}
  P_2=\frac{V^2}{2d},\qquad
  P_3=\frac{V^3}{6}\left(\frac q{d^3}+\frac a{d^2}\right)-\frac{V^2U}{2d^2}.
@@ -239,27 +243,28 @@ The two allocation rules trade reproducibility against the smallest attainable w
 
 \subsection{Pooling estimates across processes}\label{sec:merge}
 
-For the conventional estimators each rank returns eleven numbers,
+Each active rank returns eleven additive quantities. For $N_r$ independent observations on rank $r$ these are
 \begin{equation}\label{eq:stats}
-\Big(n,\ \textstyle\sum X^{(k)},\ \sum (X^{(k)})^2\ (k=1,\dots,4),\ \sum X^{(1)}X^{(2)},\ \sum X^{(3)}X^{(4)}\Big)
+\Big(N_r,\ \textstyle\sum X^{(k)},\ \sum (X^{(k)})^2\ (k=1,\dots,4),\ \sum X^{(1)}X^{(2)},\ \sum X^{(3)}X^{(4)}\Big).
 \end{equation}
-of the four discounted quantities $X^{(1)},\dots,X^{(4)}$ listed in \cref{sec:cv}, where $(X^{(1)},X^{(2)})$ and $(X^{(3)},X^{(4)})$ are the European and the Asian payoff--control pairs.
-With antithetic sampling the samples are the pair means and $n$ counts pairs.
-The following observation shows that these statistics suffice.
+The four discounted quantities in \cref{sec:cv} form the European and Asian payoff--control pairs $(X^{(1)},X^{(2)})$ and $(X^{(3)},X^{(4)})$. Pairing replaces each observation by the mean of the two signs before taking products. With $n$ physical paths, the global sample size is $N_s=\sum_r N_r=n/u$. Idle ranks contribute zero.
 
 \begin{proposition}\label{prop:merge}
-For $n\ge2$ and a positive sample variance of the control, let the samples $\{(X_i,Y_i)\}_{i=1}^n$ be partitioned in any way among $p$ ranks, and let rank 0 sum the statistics \cref{eq:stats} over the ranks. Then the plain estimate, the control-variate coefficient $\hat\beta$, the control-variate estimate and their standard errors computed from the summed statistics coincide, in exact arithmetic, with those computed from all $n$ samples on a single process.
+For $N_s\ge2$ and positive sample variance of the control, partition the observations $\{(X_i,Y_i)\}_{i=1}^{N_s}$ arbitrarily among $p$ ranks. In exact arithmetic, pooling \cref{eq:stats} gives the same plain and controlled estimates, fitted slope and estimated standard errors as a single process using all observations.
 \end{proposition}
 
 \begin{proof}
 Write $S_X = \sum X_i$, $Q_X = \sum X_i^2$ and $P_{XY} = \sum X_iY_i$, and similarly for $Y$.
-The single-process quantities are $\bar X = S_X/n$, $\hat\sigma_X^2 = (Q_X - n\bar X^2)/(n-1)$, $\hat\sigma_{XY} = (P_{XY} - n\bar X\bar Y)/(n-1)$, $\hat\beta = \hat\sigma_{XY}/\hat\sigma_Y^2$, the control-variate estimate $\bar X - \hat\beta(\bar Y-\mu_Y)$ and the standard errors $(\hat\sigma_X^2/n)^{1/2}$ and $((\hat\sigma_X^2 - \hat\sigma_{XY}^2/\hat\sigma_Y^2)/n)^{1/2}$.
-All of them are functions of $n$, $S_X$, $S_Y$, $Q_X$, $Q_Y$ and $P_{XY}$ only, and each of these is a sum over all samples, which is invariant under partitioning.
+The pooled mean is $\bar X=S_X/N_s$. The centred sums of squares and products are
+\[
+    C_{XX}=Q_X-S_X^2/N_s,\qquad C_{XY}=P_{XY}-S_XS_Y/N_s.
+\]
+Thus $\hat\beta=C_{XY}/C_{YY}$ and the controlled mean is $\bar X-\hat\beta(\bar Y-\mu_Y)$. Dividing $C_{XX}$ and $C_{XX}-C_{XY}^2/C_{YY}$ by $N_s(N_s-1)$ gives the two squared standard errors. Every input is additive across ranks.
 \end{proof}
 
 When each rank fits its own coefficient, the mean of the per-rank controlled estimates generally differs from the estimate with a common coefficient. Even for plain estimates we must weight ranks by their sample sizes when the counts differ. The conditional algorithm uses fixed coefficients from \cref{eq:controls}. It sends only the count, sum and sum of squares of the centred correction to the lower bound. We add $B(a)$ once after averaging. Computing the variance on the smaller correction also reduces cancellation.
 
-The one-pass expression $Q_X-n\bar X^2$ can lose accuracy when the mean is large relative to the standard deviation. The ratio of the two subtracted terms to the result grows with $1+\bar X^2/\hat\sigma_X^2$. On such samples one may combine locally centred moments using the pairwise formulas of Chan, Golub and LeVeque \citep{chan1983}. In \cref{sec:scaling} we compare the one-pass sums with a two-pass calculation on common paths.
+The one-pass expression $Q_X-N_s\bar X^2$ can lose accuracy when the mean is large relative to the standard deviation. The ratio of the two subtracted terms to the result grows with $1+\bar X^2/\hat\sigma_X^2$. On such samples one may combine locally centred moments using the pairwise formulas of Chan, Golub and LeVeque \citep{chan1983}. In \cref{sec:scaling} we compare the one-pass sums with a two-pass calculation on common paths.
 
 \subsection{Communication cost of the parallel estimator}\label{sec:alg}
 
@@ -334,7 +339,7 @@ uses interior nodes only, with $g^k=c_{N-1}(S_{\max}-Ke^{-rkh})e_{N-1}$ for a un
 \subsection{Propagation of the payoff kink}\label{sec:cn-stab}
 
 The implicit matrix $I-\theta hL$ is tridiagonal with off-diagonal entries $-\theta h a_i$ and $-\theta h c_i$.
-Since $a_i\ge0$ if and only if $i \ge r/\sigma^2 \approx 0.56$, all off-diagonal entries are non-positive for $i\ge1$, and the diagonal $1+\theta h(\sigma^2i^2+r)$ exceeds the sum $\theta h\sigma^2i^2$ of the moduli of the off-diagonal entries.
+For the parameters in this study $r/\sigma^2\simeq0.56<1$, so $a_i,c_i\ge0$ at every interior node. The diagonal $1+\theta h(\sigma^2i^2+r)$ exceeds $\theta h\sigma^2i^2$, an upper bound on the sum of the off-diagonal magnitudes after moving boundary values to the right-hand side.
 The implicit matrix is a strictly diagonally dominant M-matrix with a nonnegative inverse. The explicit factor $I+hL/2$ has nonnegative diagonal only if $h\le2/(\sigma^2 i^2+r)$ at every interior node. For $N=2000$ this sufficient step restriction for a monotone update is about $5.56\times10^{-6}$. The production step exceeds this value. To establish stability for homogeneous boundary errors, choose weights $w_1=1$, $w_{i+1}=w_i c_i/a_{i+1}>0$. They make $L$ self-adjoint for the inner product $\sum_i w_i x_i y_i$. Gershgorin discs then put its real eigenvalues in $(-\infty,-r]$. Each Crank--Nicolson multiplier has modulus at most one, so the method is a contraction in this weighted norm at fixed spatial grid. Stability in this sense allows individual modes to oscillate.
 
 A local analysis at the strike illustrates the distinction.
@@ -457,25 +462,25 @@ At $T=1$ the price errors are $-3.4\times10^{-5}$ with two implicit half-steps a
 For fixed $N=2000$ the maximum gamma error of plain CN falls from 5.21 to $3.05\times10^{-6}$ as $M$ rises from 50 to 400. The frozen-coefficient estimate follows the decline but overstates the magnitude by factors between 1.6 and 6.4 over this range. At $M=250$, for instance, its scale of 0.0588 is 4.36 times the measured error. Above 500 steps both schemes approach a floor near $1.6\times10^{-7}$. This fixed-space experiment tests damping at a particular grid spacing.
 
 \paragraph{Joint refinement.}
-To test convergence, we next hold $N/M$ fixed and double both dimensions from $N=200$ through $12,800$. We align the strike and spot with grid nodes throughout. \Cref{tab:joint} reports the last refinement, with order $\log_2(e_{6400}/e_{12800})$. Price errors refer to $S_0$ and gamma errors to the maximum on the same strike window.
+To test convergence, we next hold $N/M$ fixed and double both dimensions from $N=200$ through $12,800$. We align the strike and spot with grid nodes throughout. \Cref{tab:joint} reports the last refinement, with order $\log_2(e_{6400}/e_{12800})$. Price errors refer to $S_0$ and derivative errors to the maximum on the same strike window.
 
-\begin{table}[htbp]\centering\small
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{4pt}
 \caption{Time and space refined together at $T=1$. Errors on the last grid and orders over the last doubling.}\label{tab:joint}
-\begin{tabular}{rrrrrr}
+\begin{tabular}{rrrrrrrr}
 \toprule
-$N/M$ & Half-steps & Price error & Order & Gamma error & Order \\
+$N/M$ & Half-steps & Price error & Order & Delta error & Order & Gamma error & Order \\
 \midrule
-8 & 0 & $6.85\times10^{-7}$ & 2.00 & $8.64\times10^{-2}$ & $-1.00$ \\
-8 & 2 & $8.39\times10^{-7}$ & 2.00 & $2.61\times10^{-7}$ & 0.98 \\
-8 & 4 & $9.93\times10^{-7}$ & 2.00 & $6.50\times10^{-9}$ & 1.98 \\
-20 & 0 & $3.13\times10^{-7}$ & 2.00 & $1.28\times10^{1}$ & $-1.00$ \\
-20 & 2 & $1.28\times10^{-6}$ & 2.00 & $1.16\times10^{-5}$ & 1.00 \\
-20 & 4 & $2.24\times10^{-6}$ & 2.00 & $1.89\times10^{-8}$ & 1.99 \\
+8 & 0 & $6.85\times10^{-7}$ & $2.00$ & $1.23\times10^{-4}$ & $0.00$ & $8.64\times10^{-2}$ & $-1.00$ \\
+8 & 2 & $8.39\times10^{-7}$ & $2.00$ & $4.77\times10^{-8}$ & $2.00$ & $2.61\times10^{-7}$ & $0.98$ \\
+8 & 4 & $9.93\times10^{-7}$ & $2.00$ & $6.51\times10^{-8}$ & $2.00$ & $6.50\times10^{-9}$ & $1.98$ \\
+20 & 0 & $3.13\times10^{-7}$ & $2.00$ & $3.93\times10^{-2}$ & $0.00$ & $1.28\times10^{1}$ & $-1.00$ \\
+20 & 2 & $1.28\times10^{-6}$ & $2.00$ & $1.08\times10^{-7}$ & $2.00$ & $1.16\times10^{-5}$ & $1.00$ \\
+20 & 4 & $2.24\times10^{-6}$ & $2.00$ & $1.97\times10^{-7}$ & $2.00$ & $1.89\times10^{-8}$ & $1.99$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The price converges at second order in all six cases. Without damping the maximum gamma error doubles at the last refinement for both ratios. Two initial half-steps yield approximately first order and four yield approximately second order, as predicted by the high-frequency argument. For a joint computation of the value and both spot derivatives, we would choose four half-steps. At $N/M=8$ the final gamma error then falls by a factor of 40 relative to two half-steps, at a cost of a single additional tridiagonal solve.
+The price error falls at second order in all six cases. Without damping, the maximum delta error barely changes at the last doubling and the maximum gamma error doubles. Two half-steps restore nearly second-order convergence for delta and approximately first order for gamma. Four give nearly second order for both. At $N/M=8$ the last change reduces the gamma error by a factor of 40 for one additional tridiagonal solve, at a small cost in value and delta accuracy. At the finest resolutions, taking a second difference divides round-off in the values by $\Delta S^2$, making the last digits of the gamma orders sensitive to arithmetic.
 
 \subsection{Precision of the Monte Carlo estimates}\label{sec:mc-results}
 With a million paths on eight processes, conventional Monte Carlo standard errors for the European option range from 0.0107 to 0.0276 over the four maturities (\cref{tab:price}). Pairing and controlling reduce the range to 0.0020--0.0036. All 16 nominal 99\% intervals contain the analytical value. The paired controlled estimates all exceed the exact price by about two standard errors. Each maturity uses the same random increments. This common input couples the resulting errors, so pooling these four indicators as independent coverage trials would understate uncertainty.
@@ -538,7 +543,7 @@ Asian & $-0.326$ & 0.9990 & 0.9986 & 1.063 & 1.48 & 1.48 & 511.8 & 510.6 & 516.6
 Across the 40 independently replicated prices the variance ratios are smaller and less precise. For the paired European control the ratio is 15.67, with a bootstrap interval of $[7.83,29.63]$. The corresponding Asian ratio is 488.92, with interval $[252.64,900.85]$. The ordinary geometric control alone gives 339.22 with interval $[183.91,593.99]$. We sample 10,000 sets of replication indices and report percentile endpoints at 2.5\% and 97.5\%. Each resample keeps a fitted control together with its own plain estimate and draws independent indices for the independently seeded antithetic experiment. The width of these intervals reflects the difficulty of estimating a variance ratio from 40 replications.
 
 \subsection{Computational cost of conditional valuation}\label{sec:conditional-results}
-We evaluate \cref{eq:gap,eq:controls} at three contracts with 252 monitoring dates. For each contract, 80 independent batches contain 16,384 paths each. Within a batch all six methods use common normal draws. An independent 16,384-path pilot sets the coefficient of the geometric control. The threshold estimator adds the realised exercise error to $B(a)$, the conditional estimator replaces that error by $J$, and the next two estimators subtract first the centred quadratic and then both centred controls. The price standard error is the sample standard deviation of the 80 batch means divided by $\sqrt{80}$.
+We evaluate \cref{eq:gap,eq:controls} at three contracts with 252 monitoring dates. For each contract, 80 independent batches contain 16,384 paths each. Within a batch all six methods use common normal draws. We fit the geometric coefficient once on a separate 16,384-path pilot. The comparison is conditional on this fit. The threshold estimator adds the realised exercise error to $B(a)$, the conditional estimator replaces that error by $J$, and the next two estimators subtract first the centred quadratic and then both centred controls. The price standard error is the sample standard deviation of the 80 batch means divided by $\sqrt{80}$.
 
 \begin{table}[htbp]\centering\small
 \caption{Standard deviations across 80 independent batch prices. The final rows give the mean and its standard error for the estimator using both polynomial controls.}\label{tab:asian}
@@ -562,12 +567,12 @@ Standard error & $1.02\times10^{-8}$ & $6.16\times10^{-7}$ & $1.11\times10^{-8}$
 At $(T,K)=(1,52)$ the lower bound is 3.08872022, and the entire correction is about 0.000689. The conditional gap alone has roughly one hundredth the batch standard deviation of the geometric control. Adding the centred polynomials reduces the remaining standard deviation by another factor near 196. The final gain is smaller at four years, where the threshold displacements and higher-order residual terms are larger. For strike 65 the quadratic control accounts for most of the gain after conditioning.
 
 \paragraph{A matched comparison of the means.}
-A variance reduction would have little value if the control shifted the expectation. For each batch we also subtract the fully controlled estimate from the geometric estimate on the same paths. The three mean differences in table order are $2.59\times10^{-4}$, $-5.22\times10^{-4}$ and $-9.17\times10^{-5}$. Their paired standard errors are $1.99\times10^{-4}$, $1.02\times10^{-3}$ and $1.76\times10^{-4}$. All three comparisons fall within 1.31 paired standard errors of zero. This calculation measures agreement at the precision of the geometric benchmark. The moment identities provide a separate check at much finer resolution.
+For each batch we subtract the fully controlled estimate from the geometric estimate on the same paths. The three mean differences in table order are $2.59\times10^{-4}$, $-5.22\times10^{-4}$ and $-9.17\times10^{-5}$. Their paired standard errors are $1.99\times10^{-4}$, $1.02\times10^{-3}$ and $1.76\times10^{-4}$. All three comparisons fall within 1.31 paired standard errors of zero. This calculation measures agreement at the precision of the geometric benchmark. The moment identities provide a separate check at much finer resolution.
 
 \paragraph{Cost and repeatability.}
 For each contract we time ten additional batches after one warm-up of each method, alternating the order and using the same random seed within each comparison. Times include model-specific preparation, random draws and price calculation, with block size 2,048. They exclude the pilot for the geometric coefficient. The one-year, strike-52 median times are 0.0296\,s for the geometric estimator and 0.2140\,s for the conditional estimator with both controls. At four years these times are 0.0298 and 0.2110\,s. The extra computation pays for itself in precision across these contracts. The timing comparison is serial and separate from the MPI scaling benchmark.
 
-For the main contract the empirical ratio of geometric to fully controlled batch variances is $3.82\times10^8$. Resampling the 80 common batches together 10,000 times gives a 95\% percentile interval of $[2.50,5.84]\times10^8$. This ratio measures the dispersion of two small-sample estimators of the same model price. Its magnitude is particularly sensitive to paths with a large residual and to the monitoring and volatility parameters. In the four-year comparison the ratio falls to $2.71\times10^6$. We therefore report the batch standard deviations and costs alongside the ratios.
+For the main contract the empirical ratio of geometric to fully controlled batch variances is $3.82\times10^8$. Resampling the 80 common batches together 10,000 times gives a 95\% percentile interval of $[2.50,5.84]\times10^8$. This ratio measures the dispersion of two batch estimators of the same model price. Its magnitude is particularly sensitive to paths with a large residual and to the monitoring and volatility parameters. In the four-year comparison the ratio falls to $2.71\times10^6$. We therefore report the batch standard deviations and costs alongside the ratios.
 
 \paragraph{Checks on the expectation.}
 For a single monitoring date the method agrees with the European formula. For two dates, conditioning on $S_{T/2}=s$ gives half the price of a call with strike $2K-s$ over the second half, with a linear payoff if that strike is nonpositive. Discounting and integrating over $s$ yields an independent one-dimensional calculation. It agrees with integration over the orthogonal Gaussian residual to ten decimal places for the three contracts with two dates. At 252 dates, direct Gauss--Legendre integration over the two thresholds in \cref{eq:gap} agrees with the normal-CDF expression within $10^{-11}$ on 192 sampled residuals. We also check the cubic centring by expanding all triple products for six dates. These identities test the integration and moment formulas separately from empirical precision.

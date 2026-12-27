@@ -74,7 +74,7 @@ def simulate(rng, n, S0, K, T, r, sigma, M, antithetic=False):
 
 def moments(samples):
     """Additive sufficient statistics (count, sums, cross sums) so that
-    estimates from any partition of the paths can be merged exactly."""
+    the pooled estimates agree in exact arithmetic."""
     x = {k: np.asarray(v, float) for k, v in samples.items()}
     st = {"n": x["euro"].size}
     for k, v in x.items():
@@ -95,8 +95,8 @@ def merge(stats):
 
 def estimates(st, S0, K, T, r, sigma, M):
     """Plain and control-variate estimators with standard errors.  The CV
-    coefficient beta = Cov(X, Y)/Var(Y) is estimated from the same samples
-    (its O(1/n) bias is negligible at the sample sizes used here)."""
+    coefficient is fitted to the pricing sample. Its reported standard
+    error uses the estimated residual variance."""
     n = st["n"]
     if n < 2:
         raise ValueError("at least two independent observations required")
@@ -150,7 +150,7 @@ def cn_grid(K, T, r, sigma, Smax, M=250, N=2000, rannacher=2):
         A[2, :-1] = -theta * h * a[1:]
         e = (1 - theta) * h
         rhs = V[1:-1] + e * (a * V[:-2] + b * V[1:-1] + c * V[2:])
-        rhs[-1] += theta * h * c[-1] * upper(tau + h) + 0.0
+        rhs[-1] += theta * h * c[-1] * upper(tau + h)
         Vn = V.copy()
         Vn[1:-1] = solve_banded((1, 1), A, rhs)
         Vn[0], Vn[-1] = 0.0, upper(tau + h)
