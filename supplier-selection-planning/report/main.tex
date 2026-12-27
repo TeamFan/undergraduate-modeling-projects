@@ -60,18 +60,26 @@
 {\small Undergraduate mathematical modelling project (2023) on CUMCM 2021, Problem C\par}
 \end{center}
 \begin{abstract}
-A manufacturer needs enough material to produce $28{,}200\units$ each week and aims to end every week with two weeks of stock.
-An order can arrive short, arrive in excess or lose volume in transit.
-Using 240 weeks of records for 402 suppliers and eight carriers, I model these stages separately and plan 24 weeks of integer orders.
-The leading 50 suppliers account for 98.8\% of expected gross output at four-week capacity.
-A forecast conditioned on lot size reduces mean absolute error from 5.62 to $3.78\units$ of product equivalent on 2{,}873 orders in the final year.
-Three sets of supply paths represent historical delivery ratios, the effect of lot size and dependence across weeks.
-A search over supplier sets establishes that 18 suppliers are necessary and sufficient for 95\% service on all three design samples.
-The fixed schedule maintains the two-week reserve in 95.70--96.06\% of fresh paths.
-Prioritising material A cuts shipped volume by 5.3--6.5\% relative to a purchase-cost policy with the same supplier pool.
-Expansion depends on whether suppliers can repeat their strongest four-week runs.
-The sampled weekly limit falls from $38{,}805$ to $29{,}547\units$ when the capacity test requires a second, disjoint run.
-Plans at $38{,}000$ and $29{,}000\units$ illustrate the consequences for purchasing and fleet use.
+How many suppliers does a plant need to produce $28{,}200\units$ a
+week while keeping two weeks of stock at every weekly close? I use
+240 weeks of orders, deliveries and transport losses from 402 suppliers
+and eight carriers to plan 24 weeks of purchases. On 2{,}873 eligible
+orders in the last 48 weeks, conditioning on lot size reduces mean
+absolute forecast error from 5.62 to $3.78\units$ of product equivalent.
+
+I compare three sets of simulated deliveries based on pooled ratios,
+order size and calendar blocks. No set of 17 suppliers meets the stock
+target on 95\% of paths in each design sample. Of the sets of 18,
+44 do. The fixed schedule for the selected set maintains the reserve
+on 95.70--96.06\% of fresh paths. For a common supplier pool, giving
+material A priority cuts shipped volume by 5.3--6.5\% relative to
+a schedule designed to lower purchase costs.
+
+Expansion depends on whether suppliers can sustain their strongest
+four-week runs. The design limit of $38{,}805\units$ a week gives
+only 94.62\% service on fresh draws from the pooled model. Requiring
+two disjoint runs to support each supplier's limit lowers the design
+estimate to $29{,}547\units$.
 \end{abstract}
 
 \section{Introduction}
@@ -333,8 +341,8 @@ A paired circular bootstrap draws twelve four-week blocks per replicate and carr
 The central 95\% interval over 10{,}000 replicates is $[0.406,0.873]$.
 Using the eight neighbours at the capacity limit and rescaling their shipments for smaller orders gives almost no improvement over pooling.
 Most of the gain comes from choosing comparable orders.
-The historical comparison concerns observed orders.
-The accuracy of newly proposed orders and the joint probability of keeping the reserve require a separate analysis.
+These errors describe historical orders. To assess a proposed plan,
+we need the probability of maintaining the reserve in every week.
 
 \section{Supplier selection under uncertain deliveries}
 \subsection{Modelling deliveries after transport losses}\label{sec:panels}
@@ -921,22 +929,15 @@ favours the A-first plan in all three comparisons at this valuation,
 holding storage charges fixed. A warehouse tariff would require a
 record of which grades the plant consumes each week.
 
-For expansion, the first decision is whether the plant can secure repeated deliveries near each supplier's strongest four-week level.
-One additional observed run cuts the service-based limit by nearly a quarter even though the membership of the top 50 is unchanged.
-The $29{,}000\units$ plan uses suppliers with a repeated record at their contract limit.
-The $38{,}000\units$ plan requires commitments consistent with the larger limits and a larger initial stock.
-In either case a production decision can be tied to explicit order and transport quantities and tested against a sequence of net receipts.
-
-\paragraph{Data and computation.}
-The contest files record 240 weeks of activity.
-For the larger supplier sets, the optimisation evaluates the full list of 225 eligible suppliers.
-Every row of the reservation data includes the question, supplier, material, week, integer order and eight carrier allocations.
-The weekly inventory table reports nominal receipts and terminal balances using active-week mean losses.
-The order and transport workbooks give one schedule per question, with empty cells for inactive suppliers.
-The machine-readable reservations include the full-pool cost comparison.
-A separate set of order rows covers the two-run expansion case.
-The forecast, portfolio and service tables can be reproduced from the scripts identified in the project directory.
-The portfolio search, shipment allocation and policy comparison use the same conversion factors and loss accounting.
+Before expanding, the plant needs to establish which suppliers can
+repeat their strongest four-week deliveries. The $38{,}000\units$
+schedule maintains the reserve on at least 97.05\% of fresh paths
+under the original limits. With limits supported by two runs, the
+$29{,}000\units$ schedule achieves at least 96.79\%. Both figures
+assume that the plant first builds the opening stock required at
+the new production rate. The records support different conclusions
+about expansion even though the same 50 suppliers lead the ranking
+under both definitions of capacity.
 
 \begingroup
 \small
