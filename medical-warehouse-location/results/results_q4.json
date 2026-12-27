@@ -50,6 +50,13 @@
       ]
     ]
   },
+  "location_bounds": {
+    "input_plans": 270,
+    "distinct_orders": 1139,
+    "lower_bound": 0.13839980984092237,
+    "feasible_score": 0.1383998243311295,
+    "gap": 1.4490207117523468e-08
+  },
   "weight_intervals": [
     {
       "site": "Chengdu",

@@ -20,7 +20,7 @@ The ranking changes when cargo deteriorates in transit. We minimise kilometres f
 
 At Ziyang, the [68 efficient pairs](results/q3_tradeoff.csv) include a three-aircraft plan that saves 87.37% of estimated loss for 11.74% more flight distance. The shortest plan relies on extrapolation after 300 minutes. Even if the loss fraction remains at 12% beyond that point, the three-aircraft plan saves 80.15% at the same mileage premium.
 
-We compare all [47 sites](results/q4_candidates.csv) using common distance and loss scales. [Chengdu](results/q4_route_detail.csv) saves both kilometres and cargo over the Ziyang compromise. A continuous search from the best grid point leads to [104.2304°E, 30.6217°N](results/q4_local_route_detail.csv). The routes are optimal at that coordinate for the common score. The location search is local.
+We compare all [47 sites](results/q4_candidates.csv) using common distance and loss scales. [Chengdu](results/q4_route_detail.csv) saves both kilometres and cargo over the Ziyang compromise. A continuous search from the best grid point leads to [104.2304°E, 30.6217°N](results/q4_local_route_detail.csv). The routes minimise the common score at that coordinate. Across 1,139 flight sequences derived from the 270 retained plans, the feasible score is within 2 × 10⁻⁸ of the [continuous location lower bound](results/results_q4.json). Other stop orders remain possible outside this family.
 
 ## Delivery window
 
@@ -35,7 +35,7 @@ With the mileage of the Ziyang compromise, 40 of 47 sites can finish deliveries 
 
 ## Reproduction
 
-Run from this directory with Python, NumPy, pandas, xlrd and a C++17 compiler. The compiler defaults to `c++` and can be set using `CXX`. The calculation reads the three original workbooks in [data](data/). The route tests compare the algorithm with exhaustive permutations and flight splits on 36 small instances and check stop budgets and timed routes on 24 more.
+Run from this directory with Python, NumPy, pandas, xlrd and a C++17 compiler. The compiler defaults to `c++` and can be set using `CXX`. The calculation reads the three original workbooks in [data](data/). The route tests compare the algorithm with exhaustive permutations and flight splits on 36 small instances and check stop budgets and timed routes on 24 more. The [location calculation](code/location.py) also has a small-instance check against feasible scores at nine depots.
 
 ```sh
 python3 code/test_routes.py

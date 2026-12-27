@@ -63,26 +63,17 @@ The sum of direct distances reaches its minimum of 3,847.95\,km at Ziyang hospit
 
 The shortest plan delivers three 500\,kg consignments after six hours or close to it. These stops account for 78\% of its estimated loss of 432.80\,kg. We enumerate the 68 efficient distance--loss pairs by combining subset dynamic programming with dominance tests on partial routes. After scaling each objective by its span on this frontier, the plan nearest the ideal point uses three aircraft, covers 2,898.12\,km and loses 54.66\,kg. The last delivery takes 193 minutes. At this distance budget the plan still minimises loss for every nondecreasing continuation of the cubic law beyond the 300 minutes covered by the data.
 
-For a depot chosen jointly with the routes, the best of 47 candidates is Chengdu hospital. Its three flights cover 2,831.25\,km and lose 53.53\,kg. A grid point to the east ranks almost as well. Starting there, a local search followed by exact routing identifies a second option at $(104.2304^\circ\mathrm{E},30.6217^\circ\mathrm{N})$ with 2,836.25\,km and 51.67\,kg of loss. The choice between these locations depends on the value of the last two kilograms saved and on the feasibility of building and operating a depot at each site.
+Chengdu hospital ranks first among 47 candidate depots. Its three flights cover 2,831.25\,km and lose 53.53\,kg. Relocating the depot to $(104.2304^\circ\mathrm{E},30.6217^\circ\mathrm{N})$ adds 5.00\,km and saves 1.86\,kg. The resulting score lies within $2\times10^{-8}$ of a continuous location bound for 1,139 sets of ordered flights derived from the candidate plans. The choice between the two sites depends on the value of the cargo saved and the cost of operating a separate depot.
 
 \section{Emergency deliveries to hospitals in Sichuan}\label{sec:intro}
 Disruptions to road access motivate the contest's proposal for a single helicopter depot in Sichuan. Facility location and vehicle routing enter the problem at different scales \citep{caunhye2012,ozdamar2004,drezner2002,toth2014}. In a direct service network, moving the depot changes the length of every link. In a distribution tour, it changes only the first and last legs for a fixed order of visits. The length of the first leg affects the time on board for \emph{every} consignment on that tour. These distinctions explain why we reconsider the site after solving the scheduling problem.
 
 \paragraph{Service requirements.}
 Attachment~1 gives the coordinates of one hospital in each of Sichuan's 18 prefecture-level cities and 3 autonomous prefectures, attachment~2 gives demand for one month (12{,}000\,kg in total), and attachment~3 tabulates the loss rate of the supplies as a function of the time they have spent on board, from 10 to 300 minutes.
-Transport helicopters in general fly 600--2{,}000\,km without refuelling, carry 2{,}000--12{,}000\,kg and cruise at 200--400\,km/h.
-The depot operates ten Mi-26 helicopters, each with a range of 2{,}000\,km, a payload of 12{,}000\,kg and a speed of 255\,km/h.
-A helicopter may deliver to several hospitals on one sortie, the deliveries take no time and do not shorten the range, and after the last delivery the helicopter returns to the depot without refuelling.
-We address the four decisions in order.
-\begin{enumerate}[label=(\arabic*),itemsep=2pt]
-\item Which depot location minimises the sum of direct distances to all hospitals?
-\item How many aircraft minimise total distance on closed delivery routes from this site?
-\item Which plan balances kilometres flown against the loss of supplies?
-\item Which site best serves these combined objectives?
-\end{enumerate}
+The contest specifies ten Mi-26 helicopters with a range of 2{,}000\,km, a payload of 12{,}000\,kg and a speed of 255\,km/h. We first locate a depot by counting one direct flight to each hospital. We then allow several deliveries per sortie and minimise total flight distance from that depot. Accounting for deterioration introduces a second cost because the order of deliveries determines cargo exposure. Finally we reconsider the location and the routes jointly, keeping the two cost scales fixed across the sites.
 
 \paragraph{Distances to the receiving hospitals.}\label{sec:data}
-The three attachments give a unique match for each prefecture-level unit (\cref{tab:data}). Chengdu takes 2,000\,kg, one sixth of the total. Zigong, Mianyang and Neijiang take 800\,kg each. Aba, Garze and Liangshan take 200\,kg each, and the other fourteen take 500\,kg each. The total equals one Mi-26 payload. The farthest hospital from Ziyang, Panzhihua, lies 489.81\,km away. Even a direct flight takes 115.25 minutes each way at the specified speed.
+The location and demand tables give a unique match for each prefecture-level unit (\cref{tab:data}). Chengdu takes 2,000\,kg, one sixth of the total. Zigong, Mianyang and Neijiang take 800\,kg each. Aba, Garze and Liangshan take 200\,kg each, and the other fourteen take 500\,kg each. The total equals one Mi-26 payload. The farthest hospital from Ziyang, Panzhihua, lies 489.81\,km away. Even a direct flight takes 115.25 minutes each way at the specified speed.
 
 Distances between two points $a=(\lambda_a,\varphi_a)$ and $b=(\lambda_b,\varphi_b)$ are computed with the haversine formula
 \begin{equation}\label{eq:haversine}
@@ -109,7 +100,7 @@ At $a_k$ the term for hospital $k$ grows at unit speed along every outgoing geod
   \cos\varphi_k\sin\varphi_j-\sin\varphi_k\cos\varphi_j\cos\Delta\lambda\big),
   \qquad \Delta\lambda=\lambda_j-\lambda_k.
 \]
-Normalising these vectors before summation gives the one-sided derivative along a unit direction $e$,
+After normalising these vectors and reversing their signs, we obtain the one-sided derivative along a unit direction $e$,
 \begin{equation}\label{eq:dirder}
  F'(a_k;e)=1+\langle S_k,e\rangle,\qquad S_k=\sum_{j\ne k} e_j(a_k).
 \end{equation}
@@ -355,15 +346,33 @@ Local search & 2,836.25 & 51.67 & 208.42 & 0.138400 \\
 \paragraph{Dependence on the objective weights.}
 The difference between Chengdu and the second site is only 0.000210 in score. To quantify how easily the ranking changes, assign weight $w$ to squared normalised loss and minimise $(1-w)x^2+wy^2$. At $w=1/2$ this ranks plans exactly as $s$. For $0.45\le w\le0.55$ any omitted plan has value at least $0.45\gamma^2$, exceeding $0.55(0.140232)^2$, an upper bound from Chengdu. It therefore suffices to compare the retained plans. Each gives an affine function of $w$. Intersecting their pairwise optimality intervals shows that Chengdu wins up to $w=0.511994$ and the grid point at $(104.25^\circ\mathrm{E},30.75^\circ\mathrm{N})$ wins thereafter, with a tie at the crossing.
 
-\paragraph{Continuous location near the grid winner.}
-Holding the three grid routes fixed, we search the rectangle $[104,104.5]\times[30.5,30.75]$ in degrees. The initial step is $0.1^\circ$ in either coordinate or both. We accept the best improving neighbour or halve the step, stopping below $10^{-8}$ degrees. At the resulting site we compute the two endpoint optima and use the feasible score of these routes to repeat the bounded search over all stop orders. The best plan there has the same score as the fixed-order solution. The search certifies the routes at that coordinate, while other continuous locations remain possible.
+\subsection{Continuous relocation with fixed flight sequences}
+We start with the three routes at the best grid point and hold the stop order fixed while moving the depot within $[104,104.5]\times[30.5,30.75]$ in degrees. The initial step is $0.1^\circ$ in either coordinate or both. We accept the best improving neighbour or halve the step, stopping below $10^{-8}$ degrees. At the resulting site we compute both single-objective minima. They exceed $D_0$ and $M_0$, so the score remains increasing in both objectives. Searching the rectangle given by the fixed-order score over all routes returns the same three flights.
+
+\paragraph{Flight sequences from the candidate depots.}
+Each of the 270 retained plans supplies an initial set of flights. When a hospital originally takes delivery on the ground, moving the depot requires a visit to that hospital. We insert it at every position of every flight in turn and also consider a separate flight when an aircraft is available. Removing duplicates up to a permutation of aircraft leaves 1,139 sets of ordered flights. We now allow the depot to move continuously for every such set.
+
+\paragraph{A bound on the gain from relocation.}
+With $k$ flights let $A$ denote the fixed distance between successive hospitals and $E(z)$ the sum of the $2k$ distances from a trial site $z$ to the first and last stops, counting both ends of a one-stop flight. A site $z'$ matching or improving the feasible score $s_*$ must have $A+E(z')\le D_{\max}=D_0+s_*(D_1-D_0)$. Summing the triangle inequalities for the endpoints gives
+\[
+  d(z,z')\le \rho(z)=\frac{D_{\max}-A+E(z)}{2k}.
+\]
+When $\rho(z)+\max_j d(z,a_j)<\pi R/2$, all leg distances from the depot are convex along the geodesic to $z'$ by the calculation in \cref{prop:kuhn}. Each arrival distance is the first leg of its flight plus a constant. The cubic loss is increasing and convex, so $D$ and $M$ are convex on that segment.
+
+The common endpoints come from a discrete set of sites. To cover possible improvements on either endpoint, define $s_+(z)=\sqrt{[x(z)]_+^2+[y(z)]_+^2}$ with $[u]_+=\max(0,u)$. This function lies below $s$ and is convex on the segment by monotonicity of the norm on the nonnegative quadrant. For a tangent subgradient $g$ at $z$,
+\[
+ s(z')\ge s_+(z')\ge s_+(z)-\rho(z)\lVert g\rVert .
+\]
+We evaluate the derivatives of $s_+^2/2$ with respect to the hospital distances. Their weighted unit gradients, divided by $s_+$ when positive, give $g$. At a coincident hospital, its unit ball of subgradients can absorb the corresponding weight from the norm of the remaining sum. We take the largest valid bound over the trial sites for each order, capped at $s_*$, and then the minimum over orders. Dropping the range constraint for this bound enlarges the set of possible competitors.
+
+The lower bound is $0.1383998098$ and the feasible score is $0.1383998243$. Thus, to the precision of the geographical inputs, the eastern site minimises the score within this family. An order absent from all 270 plans and their insertions could improve the joint solution elsewhere.
 
 This site, $(104.2304^\circ\mathrm{E},30.6217^\circ\mathrm{N})$, lies east of Chengdu hospital. Relative to the hospital it adds 5.00\,km and saves 1.86\,kg. Both locations improve mileage and loss together relative to the Ziyang compromise. If sites must coincide with an existing hospital, we would choose Chengdu. If construction on a separate site is possible, the eastern location merits a site survey. The coordinate precision serves to reproduce distances. Access, landing clearance and local infrastructure would determine the final plot.
 
 \section{Feasibility under changes in operating conditions}\label{sec:sensitivity}
 \subsection{Flight requirements under range and payload limits}
 The round trip to Panzhihua requires at least 979.62\,km. Any range below its unrounded value rules out service from Ziyang, even with a dedicated flight. At 980\,km this hospital receives a separate flight, and total mileage is 3,466.68\,km. At 1,000\,km the optimal plan can include Leshan and Liangshan on the same southern flight. This saves 463.07\,km with the same number of aircraft. At 1,500\,km, two flights suffice after reassigning hospitals. The nominal shortest pair first becomes feasible when the longer circuit fits within range.
-\begin{table}[htbp]\centering\small
+\begin{table}[H]\centering\small
 \caption{Minimum total distance at Ziyang with a fleet of at most ten. The 2,600 km range illustrates the threshold for a single flight beyond the contest range.}\label{tab:cap}
 \begin{tabular}{rrrrrr}
 \toprule
@@ -435,13 +444,7 @@ With ten minutes per stop, the shortest plan loses 871.68\,kg and its last deliv
 
 \subsection{Flight plans within the measured delivery window}
 
-The contest sets stop times to zero. To test a dispatch plan with
-unloading, I now require every delivery to fall within the 300 minutes
-covered by the observations. The return can take place later since
-the hold is empty. For each depot I ask how much time $h$ per stop
-can be allowed if the total mileage cannot exceed that of the three
-aircraft in plan 18. This comparison gives each depot the same
-2,898.12\,km budget, computed before rounding.
+For a common mileage cap of 2,898.12\,km, the unrounded distance of plan 18, we determine the longest feasible unloading time $h$ per stop. Every delivery must occur within the 300 minutes covered by the loss observations. The empty helicopter may return later.
 
 Consider a flight visiting $S$ with final delivery at $j$. Its last
 arrival is the latest, so a route with outbound length $u$ is feasible
@@ -456,17 +459,17 @@ For $|S|>1$ the largest admissible delay for this choice is therefore
  h(S,j)=\frac{300-60H(S,j)/v}{|S|-1}.
 \]
 A single-stop flight that reaches its destination on time imposes no
-restriction on $h$. I discard negative bounds. Each partial cover
+restriction on $h$. We discard negative bounds. Each partial cover
 carries the sum of its closed distances and the minimum delay bound
 of its flights. Among labels with identical remaining hospitals and
 fleet, a lower distance and a higher delay allowance dominate. These
 two inequalities persist after appending any common completion. The
 best surviving minimum gives the maximum tolerable stop time.
 
-To minimise loss at a given $h$, I use the full route labels from
+To minimise loss at a given $h$, we use the full route labels from
 the distance--loss search. An extension after $k$ deliveries reaches
 its next stop at $60u/v+kh$. Prefixes visiting the same set have the
-same $k$, so the dominance argument still applies. I discard arrivals
+same $k$, so the dominance argument still applies. We discard arrivals
 after 300 minutes. The optimisation accounts for the full trip mileage
 on every flight.
 
@@ -512,7 +515,7 @@ alternative. Its three-flight compromise adds 5.00\,km and saves
 1.86\,kg relative to Chengdu. With a linear operating cost per kilometre
 and a common value per kilogram, the break-even value of one kilogram
 is about 2.69 times the cost of flying one kilometre for these two
-manifests. The joint score uses scales set by the endpoint plans.
+manifests. This comparison prices the extra mileage directly. The joint score instead measures both objectives relative to the endpoint plans.
 
 The available mileage matters as much as the choice of site. At
 Chengdu, optimising all routes within the original 2,831.25\,km

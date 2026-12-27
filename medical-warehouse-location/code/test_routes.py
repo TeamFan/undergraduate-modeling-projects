@@ -7,7 +7,9 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from exact import Engine, Instance, compile_engine, pareto
+from exact import Engine, Instance, compile_engine, pareto, score
+from location import order_bound, sequences
+from model import distance_matrix
 
 
 def brute(instance, limit=2000, capacity=12000, wait=0., horizon=np.inf):
@@ -42,6 +44,29 @@ def brute(instance, limit=2000, capacity=12000, wait=0., horizon=np.inf):
 
 
 class TestRouting(unittest.TestCase):
+    def test_location_bound(self):
+        cities = pd.DataFrame(dict(
+            name_en=list("ABCD"), lon=[104., 104.8, 104.4, 104.7],
+            lat=[30., 30.1, 30.3, 30.5], demand=[600., 800., 700., 500.]))
+        plans = [dict(site="A", routes=[["B", "C"], ["D"]]),
+                 dict(site="A", routes=[["D"], ["B", "C"]])]
+        orders = sequences(list(cities.name_en), plans)
+        self.assertEqual(len(orders), 6)
+        site = [104.2, 30.2]
+        distances = distance_matrix(site, cities)[1:, 1:]
+        start = dict(distance_km=150., loss_kg=2.)
+        finish = dict(distance_km=400., loss_kg=.01)
+        for paths in orders:
+            self.assertEqual(sorted(i for t in paths for i in t), list(range(4)))
+            # The bound applies also to orders containing a one-stop flight.
+            value = order_bound(cities, distances, paths, site, 1., start, finish)
+            self.assertGreater(value, 0.)
+            for lon in [104.2, 104.4, 104.6]:
+                for lat in [30.05, 30.2, 30.45]:
+                    instance = Instance(cities, [lon, lat])
+                    plan, _ = instance.evaluate([list(t) for t in paths])
+                    self.assertLessEqual(value, score(plan, start, finish) + 1.e-10)
+
     def test_delivery_window(self):
         with TemporaryDirectory() as tmp:
             engine = Path(tmp)/"routes"

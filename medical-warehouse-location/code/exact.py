@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
+from location import location_bounds
 from model import FLEET, PAYLOAD, RANGE, SPEED, distance_matrix, haversine, total_distance
 
 HERE = Path(__file__).resolve().parent
@@ -398,7 +399,8 @@ def sites(cities, base, weighted, executable, benchmark):
     detail(Instance(cities, dict(points)[best["site"]]), best, "q4_route_detail.csv")
     runner = next(p for p in proposals if p["site"] != best["site"])
     local = refine(cities,runner["routes"],start,finish,executable)
-    return dict(local=local, weight_intervals=weight_interval(proposals,start,finish,bound),
+    bounds = location_bounds(cities, proposals, local, start, finish)
+    return dict(local=local, location_bounds=bounds, weight_intervals=weight_interval(proposals,start,finish,bound),
                 distance_site=points[near][0], loss_site=points[low][0], common_endpoints=[start,finish],
                 reference_score=bound, search_box=[cap,ceiling], winner=best,
                 runner_up=runner)

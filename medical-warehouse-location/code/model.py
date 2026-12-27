@@ -88,14 +88,20 @@ def genetic_algorithm(f, seed, pop=100, gens=200, pc=0.5, pm=0.1, b=2.0):
     return X[fx.argmin()], float(fx.min()), np.array(history)
 
 
-def tangent_gradient(point, cities, weights=None):
-    """Sum of unit gradients, in east/north tangent coordinates."""
+def unit_bearings(point, cities):
+    """East and north components toward each hospital, zero at coincidence."""
     lam, phi = np.radians(point)
     delta = np.radians(cities.lon.to_numpy()) - lam
     lat = np.radians(cities.lat.to_numpy())
     v = np.column_stack([np.cos(lat)*np.sin(delta),
                          np.cos(phi)*np.sin(lat)-np.sin(phi)*np.cos(lat)*np.cos(delta)])
-    v /= np.linalg.norm(v, axis=1)[:,None]
+    lengths = np.linalg.norm(v, axis=1)
+    return v / np.where(lengths > 0, lengths, 1.)[:, None]
+
+
+def tangent_gradient(point, cities, weights=None):
+    """Sum of unit gradients, in east/north tangent coordinates."""
+    v = unit_bearings(point, cities)
     return -v.sum(0) if weights is None else -np.asarray(weights) @ v
 
 
