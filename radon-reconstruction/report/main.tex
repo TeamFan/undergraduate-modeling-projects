@@ -55,19 +55,21 @@
 {\small Scientific Computing Applications and Practice, June--July 2024\par}
 \end{center}
 \begin{abstract}
-Sparse angular sampling and detector discretisation can both limit
-tomographic reconstruction. I separate their effects using parallel-beam
-scans of two phantoms projected on a $400\times400$ grid and scored
-at $100\times100$. With 10 views, the leading numerical row space
-omits 73\% of the norm of a thin-stroke image. LSQR reaches relative
-error 0.742 at 1\% noise and total variation (TV) reaches 0.246. With
-180 views the matrix has numerical rank 10,000, yet TV error remains 0.101.
-I then choose a TV penalty by predicting hidden detector bins and
-refit on all rays. With the same selection and stopping rules, a
-$200\times200$ binned projector improves on both coarse projectors
-in all 36 paired scans. For the thin strokes at 180 views the mean
-error falls from 0.098 to 0.033 at 1\% noise. Resolving the position
-of edges within an output pixel accounts for much of the improvement.
+How much detail is lost through sparse angular sampling, and how
+much through the choice of reconstruction grid? I simulate parallel-beam
+scans of two phantoms on a $400\times400$ grid and score each reconstruction
+at $100\times100$. With ten views, the numerical row space of the coarse
+point projector misses 73\% of the norm of a thin-stroke image. At 1\%
+noise, choosing parameters with the known image gives relative errors of
+0.742 for LSQR and 0.246 for total variation (TV). Even at 180 views,
+where the matrix has full numerical column rank, the TV error is 0.101.
+
+To compare grids using only the scan for parameter selection, I choose
+the TV penalty by predicting hidden detector bins and then refit on all
+rays. The $200\times200$ binned projector improves on both coarse
+projectors in all 36 paired scans. For the thin strokes at 180 views and
+1\% noise, the mean error falls from 0.098 with the coarse point model
+to 0.033 on the finer binned grid.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -485,7 +487,7 @@ binning their fine channels agrees with the three-weight construction
 to rounding precision. A second check draws independent image and
 detector arrays $x,y$ and compares $\langle A_a x,y\rangle$ with
 $\langle x,A_a^\T y\rangle$. The first check detects scaling and
-centering errors that could pass the second if both operators used
+centring errors that could pass the second if both operators used
 the same incorrect weights.
 
 \subsection{Refitting after selection on masked data}
@@ -1080,8 +1082,8 @@ of known size. A shared calibration error across channels could violate
 the conditional centring used for held-out prediction.
 
 \begingroup
-\small
-\begin{thebibliography}{99}\setlength{\itemsep}{2pt plus 1pt}\setlength{\parskip}{0pt}
+\footnotesize
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt plus .5pt}\setlength{\parskip}{0pt}
 \bibitem[Andersen and Kak(1984)]{andersen1984} A.~H. Andersen and A.~C. Kak. Simultaneous algebraic reconstruction technique ({SART}): a superior implementation of the {ART} algorithm. \emph{Ultrasonic Imaging}, 6(1):81--94, 1984.
 \bibitem[Batson and Royer(2019)]{batson2019} J.~Batson and L.~Royer. Noise2Self: Blind denoising by self-supervision. \emph{Proceedings of the 36th International Conference on Machine Learning}, 97:524--533, 2019.
 \bibitem[Bj{\"o}rck(1996)]{bjorck1996} {\AA}.~Bj{\"o}rck. \emph{Numerical Methods for Least Squares Problems}. SIAM, Philadelphia, 1996.
