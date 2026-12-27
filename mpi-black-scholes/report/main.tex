@@ -42,16 +42,10 @@
 \maketitle
 
 \begin{abstract}
-We compare variance reduction, time stepping and process-level parallelism for European and arithmetic Asian calls. For the Asian payoff we integrate one Gaussian direction analytically and estimate a small residual around an exercise threshold. Centred quadratic and cubic terms of a local expansion serve as controls with exact expectations. Across 80 independent batches of 16,384 paths, the one-year estimate is $3.08940899$ with a standard error of $1.02\times10^{-8}$ at 252 monitoring dates. Computing one batch costs about seven times as much as a geometric-control estimate. For the European call, joint refinement of the time and price grids exposes a difference between the option value and its curvature. Two initial implicit half-steps recover a second-order price while the maximum gamma error near the strike falls at first order. Four half-steps give nearly second-order gamma convergence. In the separate MPI benchmark, eight processes accelerate the conventional path kernel by a factor of 3.49 and the complete job by 2.67. We distinguish the cost of producing samples from the work needed to reach a given precision.
+We compare variance reduction, time stepping and process-level parallelism for European and arithmetic Asian calls. For the Asian payoff we integrate one Gaussian direction analytically and estimate a small residual around an exercise threshold. Centred quadratic and cubic terms of a local expansion serve as controls with exact expectations. Across 80 independent batches of 16,384 paths, the one-year estimate is $3.08940899$ with a standard error of $1.02\times10^{-8}$ at 252 monitoring dates. Computing one batch takes about seven times as long as a batch using the geometric control. For the European call, joint refinement of the time and price grids exposes a difference between the option value and its curvature. Two initial implicit half-steps recover a second-order price while the maximum gamma error near the strike falls at first order. Four half-steps give nearly second-order gamma convergence. In the separate MPI benchmark, eight processes accelerate the conventional path kernel by a factor of 3.49 and the complete job by 2.67. The timing comparison separates path generation from the cost of reaching a prescribed precision.
 
 \end{abstract}
 
-\noindent\textbf{Key words.} option pricing, Monte Carlo methods, variance reduction, Crank--Nicolson method, Rannacher time stepping, MPI, parallel scaling
-
-\smallskip
-\noindent\textbf{MSC codes.} 65C05, 65M06, 65M12, 91G60, 68W10
-
-%% ==================================================================
 \section{Introduction}\label{sec:intro}
 
 European and arithmetic Asian calls on the same stock pose different computational problems. For the European call the terminal stock price determines the payoff. The Black--Scholes formula \citep{black1973} then gives both a value and its sensitivity to spot. For the Asian call the payoff depends on a sum of correlated lognormal prices. Two paths ending at the same price can have very different averages. The first contract lets us measure numerical error directly. The second tests how much information about an entire path can be used before resorting to simulation.
@@ -63,7 +57,7 @@ Monte Carlo simulation \citep{boyle1977} handles both payoffs on the same time g
 Independent paths can be distributed across MPI processes. Two statistical issues arise when changing the number of workers. The random streams must avoid reuse, and the estimate of the regression coefficient must pool information across ranks \citep{salmon2011,lecuyer2017}. We compare rank-indexed and block-indexed streams and show how to reproduce estimates for a common sample through additive statistics. The performance comparison separates the slowest local computation from the wall time of the entire job. In particular, a speed-up of the kernel and a reduction in sampling variance have different implications for the cost of a target error.
 
 %% ==================================================================
-\section{Model and pricing problems}\label{sec:model}
+\section{Risk-neutral pricing of European and Asian calls}\label{sec:model}
 
 We work under the risk-neutral measure, under which the stock price follows the geometric Brownian motion
 \begin{equation}\label{eq:sde}
@@ -114,11 +108,11 @@ Writing $x_i=\log S_{t_i}-\log G$ gives $A/G=M^{-1}\sum_i\exp(x_i)$. Since $\sum
 The main comparison fixes $S_0=50$, $K=52$, $r=0.05$, $\sigma=0.30$, maturities $T=1,2,3,4$ years and $M=252$ equally spaced monitoring dates for each maturity. This corresponds to approximately daily trading observations for $T=1$ and coarser observations for longer maturities. The one-year European and geometric Asian prices are 6.20164 and 2.88428. We also consider a one-year strike of 65 in \cref{sec:conditional-results}.
 
 %% ==================================================================
-\section{Monte Carlo estimators}\label{sec:mc}
+\section{Variance reduction in Monte Carlo pricing}\label{sec:mc}
 
 We start with estimators that require only a running sum of prices and log prices. Their variance formulas explain why pairing and controlling the same payoff can give different gains.
 
-\subsection{Sampling error, cost and antithetic pairs}\label{sec:plain}
+\subsection{Sampling precision at a fixed path count}\label{sec:plain}
 
 Let $X = e^{-rT}h$ denote a discounted payoff with mean $V_0$ and variance $\sigma_X^2$, and let $X_1,\dots,X_n$ be independent copies obtained from independent paths of \cref{eq:gbm}.
 The plain estimator $\bar X_n = \frac1n\sum_i X_i$ is unbiased with variance $\sigma_X^2/n$, and by the central limit theorem $\sqrt n(\bar X_n-V_0)/\hat s_n$ converges in distribution to $N(0,1)$, where $\hat s_n$ is the sample standard deviation.
@@ -185,8 +179,8 @@ The pricer simulates a block of paths at once in vectorised form.
 For each of the $M$ time steps it draws one normal per path, updates $\log S$ according to \cref{eq:gbm}, and accumulates the running sums $\sum_i S_{t_i}$ and $\sum_i \log S_{t_i}$, from which the four discounted quantities $e^{-rT}(S_T-K)^+$, $e^{-rT}S_T$, $e^{-rT}(A-K)^+$ and $e^{-rT}(G-K)^+$ are formed at maturity.
 The plain and controlled outputs share the same path construction and exponentials. Antithetic sampling draws one normal for every two paths per time step. With block size $m$ the work is $O(nM)$ and the working memory $O(m)$, independent of the number of dates. The implementation uses NumPy's PCG64 generator \citep{oneill2014}.
 
-\section{Integrating the Asian exercise decision}\label{sec:conditional}
-\subsection{A fixed threshold and an exact residual}
+\section{Conditional valuation of the arithmetic Asian call}\label{sec:conditional}
+\subsection{The residual from a fixed exercise threshold}
 A geometric control leaves variation in the spread between two averages. For a more direct approximation, consider the exercise decision based on the normal factor $Z=(\log G-\mu_G)/s_G$ \citep{curran1994}. Write the vector of log prices as
 \[
  \log S_{t_i}=\mu_i+b_i Z+R_i,\qquad
@@ -230,9 +224,9 @@ Let $X_i=W_i e^{b_i a}$ and $w_i=\E X_i=\exp(\mu_i+b_i a+C_{ii}/2)/M$. Then $\su
 \]
 Indeed the centred third product divided by $w_iw_jw_k$ equals $F_{ij}F_{ik}+F_{ij}F_{jk}+F_{ik}F_{jk}+F_{ij}F_{ik}F_{jk}$. Summation gives $\E V^3=\sum_i m_i$ and $\E[V^2U]=\sum_i b_i m_i$. A dense matrix product computes these constants once per contract in $O(M^3)$ work and $O(M^2)$ storage. For $n$ paths and $I$ root iterations the simulation costs $O(nMI)$ with $O(mM)$ working storage for a block of $m$ paths. We compare the added cost with the measured variance in \cref{sec:conditional-results}.
 
-\section{Parallel design}\label{sec:mpi}
+\section{Parallel path simulation with MPI}\label{sec:mpi}
 
-\subsection{Work decomposition and random streams}\label{sec:streams}
+\subsection{Partitioning paths across random streams}\label{sec:streams}
 The unit of allocation is an independent observation. It costs $u=1$ physical path in ordinary sampling and $u=2$ in antithetic sampling. We require a total $n$ divisible by $u$ with $N_s=n/u\ge2$. A chunk with room for $m$ paths handles $\lfloor m/u\rfloor$ observations. Assigning ranks or chunks an odd share of paths and truncating to pairs inside the loop can lose observations. For instance, dividing ten paths among three ranks as $(4,3,3)$ would leave just four complete pairs.
 
 \paragraph{Rank streams.}
@@ -243,7 +237,7 @@ For regression testing, we first number consecutive blocks from zero. We seed ea
 
 The two allocation rules trade reproducibility against the smallest attainable workload difference. The rank rule balances counts to within one independent draw. The cyclic block rule balances them to within one block. If there are fewer blocks than processes, some ranks have empty statistics. In either case the root checks the pooled count before it reports a standard error.
 
-\subsection{Merging additive statistics}\label{sec:merge}
+\subsection{Pooling estimates across processes}\label{sec:merge}
 
 For the conventional estimators each rank returns eleven numbers,
 \begin{equation}\label{eq:stats}
@@ -267,7 +261,7 @@ When each rank fits its own coefficient, the mean of the per-rank controlled est
 
 The one-pass expression $Q_X-n\bar X^2$ can lose accuracy when the mean is large relative to the standard deviation. The ratio of the two subtracted terms to the result grows with $1+\bar X^2/\hat\sigma_X^2$. On such samples one may combine locally centred moments using the pairwise formulas of Chan, Golub and LeVeque \citep{chan1983}. In \cref{sec:scaling} we compare the one-pass sums with a two-pass calculation on common paths.
 
-\subsection{Algorithm and complexity}\label{sec:alg}
+\subsection{Communication cost of the parallel estimator}\label{sec:alg}
 
 For the conventional pricer, a block carries its current log prices and running sums. The final products use discounted payoffs, with paired averages taken before forming any squares or cross-products. For $p$ ranks the local work in the rank-stream design is $O(M\lceil n/p\rceil)$, and memory is $O(m)$ per rank. Rank zero uses $O(p)$ additional space for the gathered summaries.
 
@@ -294,7 +288,7 @@ For the conventional pricer, a block carries its current log prices and running 
 
 The implementation uses mpi4py \citep{dalcin2005}. Serialising a conventional summary with pickle protocol 5 takes 213 bytes in the benchmark environment. This measures the payload before any transport headers. In a latency--bandwidth model \citep{hockney1994}, a point-to-point message of $b$ bytes costs $\alpha+b/\beta_{\rm bw}$. A linear gather receives $p-1$ contributions at the root, while a binomial tree has $\lceil\log_2 p\rceil$ stages with growing intermediate payloads \citep{thakur2005}. The gather, synchronisation and timing reductions are separate from the local simulation kernel.
 
-\subsection{Throughput and speed-up}\label{sec:perf-model}
+\subsection{Predicting speed-up from per-process throughput}\label{sec:perf-model}
 
 Write the wall time of a complete strong-scaling job as
 \begin{equation}\label{eq:perf}
@@ -316,11 +310,11 @@ There is a direct matched-workload check on the model. At $p=8$ the path counts 
 \]
 The first factor tests proportionality with path count on one rank. The second compares nominally identical eight-rank workloads measured in separate series. This decomposition distinguishes a discrepancy in baseline cost per path from variation in the concurrent run.
 
-\section{Crank--Nicolson solver}\label{sec:cn}
+\section{Time stepping for the Black--Scholes equation}\label{sec:cn}
 
 The finite-difference calculation tests a different source of error. For the European contract we can measure the discretisation error at every grid node from the closed form and its derivatives.
 
-\subsection{Discretisation and boundary conditions}\label{sec:cn-disc}
+\subsection{Discretisation on a truncated price grid}\label{sec:cn-disc}
 
 In the time to maturity $\tau = T-t$, \cref{eq:bs} becomes the forward problem $\partial_\tau V = \frac12\sigma^2S^2\partial_{SS}V + rS\partial_S V - rV$ with initial condition $V(0,S)=(S-K)^+$.
 We truncate the domain to $S\in[0,S_{\max}]$ with $S_{\max}=4S_0$ and impose the Dirichlet conditions $V(\tau,0)=0$ and $V(\tau,S_{\max}) = S_{\max} - Ke^{-r\tau}$.
@@ -337,7 +331,7 @@ The $\theta$-scheme with step $h$,
 \end{equation}
 uses interior nodes only, with $g^k=c_{N-1}(S_{\max}-Ke^{-rkh})e_{N-1}$ for a uniform step, where $e_{N-1}$ is the last coordinate vector. The lower boundary is zero. During start-up we evaluate the boundary at the actual old and new times. Taking $\theta=1$ gives implicit Euler, and $\theta=1/2$ gives Crank--Nicolson. For smooth data on the truncated interval the latter has global error of order $\Delta S^2+h^2$ on a stable grid. Here $M$ denotes the number of full time intervals in the PDE discretisation, independently of the number of monitoring dates in the simulation.
 
-\subsection{Matrix properties and the effect of the kink}\label{sec:cn-stab}
+\subsection{Propagation of the payoff kink}\label{sec:cn-stab}
 
 The implicit matrix $I-\theta hL$ is tridiagonal with off-diagonal entries $-\theta h a_i$ and $-\theta h c_i$.
 Since $a_i\ge0$ if and only if $i \ge r/\sigma^2 \approx 0.56$, all off-diagonal entries are non-positive for $i\ge1$, and the diagonal $1+\theta h(\sigma^2i^2+r)$ exceeds the sum $\theta h\sigma^2i^2$ of the moduli of the off-diagonal entries.
@@ -374,7 +368,7 @@ The MPI path and scaling benchmarks use Python 3.9.6, NumPy 2.0.2, mpi4py 4.1.2 
 
 We measure price errors separately from benchmark timings. The conventional Monte Carlo study uses 40 independent replications per path count and sampling mode. The conditional calculations use independent seeds and paired paths within each batch. We time the geometric and conditional kernels together in a separate serial comparison. The two sets of timings answer different questions about scaling and per-estimator cost.
 
-\subsection{Accuracy and convergence of the Crank--Nicolson solver}\label{sec:cn-results}
+\subsection{Convergence of the option price and its derivatives}\label{sec:cn-results}
 
 \Cref{tab:price} compares the CN prices with the Black--Scholes formula for the four maturities.
 With $N=2000$ and $M=250$ the error is below $4\times10^{-5}$ in every case, and the errors with and without the Rannacher start differ by less than $2\times10^{-5}$.
@@ -483,7 +477,7 @@ $N/M$ & Half-steps & Price error & Order & Gamma error & Order \\
 
 The price converges at second order in all six cases. Without damping the maximum gamma error doubles at the last refinement for both ratios. Two initial half-steps yield approximately first order and four yield approximately second order, as predicted by the high-frequency argument. For a joint computation of the value and both spot derivatives, we would choose four half-steps. At $N/M=8$ the final gamma error then falls by a factor of 40 relative to two half-steps, at a cost of a single additional tridiagonal solve.
 
-\subsection{Monte Carlo precision, coverage and variance reduction}\label{sec:mc-results}
+\subsection{Precision of the Monte Carlo estimates}\label{sec:mc-results}
 With a million paths on eight processes, conventional Monte Carlo standard errors for the European option range from 0.0107 to 0.0276 over the four maturities (\cref{tab:price}). Pairing and controlling reduce the range to 0.0020--0.0036. All 16 nominal 99\% intervals contain the analytical value. The paired controlled estimates all exceed the exact price by about two standard errors. Each maturity uses the same random increments. This common input couples the resulting errors, so pooling these four indicators as independent coverage trials would understate uncertainty.
 
 For an independent coverage check we repeat the one-year calculation 1,000 times with 2,000 plain paths and twelve log-price increments per path. The number of increments leaves the terminal law unchanged. The 99\% intervals contain the exact price in 983 runs. A 95\% Wilson interval for the coverage probability is $[0.973,0.989]$, suggesting mild undercoverage in this small-sample setting. For the larger experiment in \cref{sec:mc-results}, coverage across configurations ranges from 95\% to 100\% over 40 replications. Each miss changes the reported fraction by 2.5 percentage points, so this experiment cannot identify small coverage differences.
@@ -543,7 +537,7 @@ Asian & $-0.326$ & 0.9990 & 0.9986 & 1.063 & 1.48 & 1.48 & 511.8 & 510.6 & 516.6
 
 Across the 40 independently replicated prices the variance ratios are smaller and less precise. For the paired European control the ratio is 15.67, with a bootstrap interval of $[7.83,29.63]$. The corresponding Asian ratio is 488.92, with interval $[252.64,900.85]$. The ordinary geometric control alone gives 339.22 with interval $[183.91,593.99]$. We sample 10,000 sets of replication indices and report percentile endpoints at 2.5\% and 97.5\%. Each resample keeps a fitted control together with its own plain estimate and draws independent indices for the independently seeded antithetic experiment. The width of these intervals reflects the difficulty of estimating a variance ratio from 40 replications.
 
-\subsection{Conditional Asian prices and cost}\label{sec:conditional-results}
+\subsection{Computational cost of conditional valuation}\label{sec:conditional-results}
 We evaluate \cref{eq:gap,eq:controls} at three contracts with 252 monitoring dates. For each contract, 80 independent batches contain 16,384 paths each. Within a batch all six methods use common normal draws. An independent 16,384-path pilot sets the coefficient of the geometric control. The threshold estimator adds the realised exercise error to $B(a)$, the conditional estimator replaces that error by $J$, and the next two estimators subtract first the centred quadratic and then both centred controls. The price standard error is the sample standard deviation of the 80 batch means divided by $\sqrt{80}$.
 
 \begin{table}[htbp]\centering\small
@@ -578,7 +572,7 @@ For the main contract the empirical ratio of geometric to fully controlled batch
 \paragraph{Checks on the expectation.}
 For a single monitoring date the method agrees with the European formula. For two dates, conditioning on $S_{T/2}=s$ gives half the price of a call with strike $2K-s$ over the second half, with a linear payoff if that strike is nonpositive. Discounting and integrating over $s$ yields an independent one-dimensional calculation. It agrees with integration over the orthogonal Gaussian residual to ten decimal places for the three contracts with two dates. At 252 dates, direct Gauss--Legendre integration over the two thresholds in \cref{eq:gap} agrees with the normal-CDF expression within $10^{-11}$ on 192 sampled residuals. We also check the cubic centring by expanding all triple products for six dates. These identities test the integration and moment formulas separately from empirical precision.
 
-\subsection{Pooling accuracy and parallel scaling}\label{sec:scaling}
+\subsection{Scaling of the MPI estimator}\label{sec:scaling}
 
 We split 200,003 fixed ordinary paths across $p\in\{1,2,3,4,6,8,10\}$ ranks. For all $p>1$ the shares differ by one path. Merging the eleven statistics reproduces the single-sample estimates within $1.43\times10^{-14}$ and the standard errors within $1.5\times10^{-16}$ in this comparison (\cref{tab:merge}). Averaging per-rank controlled estimates can move the price by 0.048 standard errors because each partition fits its own slope. The one-pass variance for the ordinary terminal stock control differs from a two-pass calculation by about $10^{-14}$ in relative terms.
 
@@ -602,7 +596,7 @@ $p$ & max.\ abs.\ deviation & European & Asian \\
 \end{tabular}
 \end{table}
 
-\paragraph{Kernel and whole-job scaling.}
+\paragraph{Scaling of the full job.}
 
 \Cref{fig:scaling,tab:scaling} distinguish local computation from elapsed job time. With eight million paths one process needs $11.67\pm0.48$\,s for the kernel over five repetitions, giving $1.73\times10^8$ path steps per second. The speed-up is 1.69 on two processes, 2.40 on four and 3.49 on eight. The largest measured kernel speed-up is 3.56 on nine ranks. End to end, the highest measured speed-up is 2.67 on eight ranks.
 
