@@ -31,7 +31,6 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Var}{\operatorname{Var}}
 
-
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \definecolor{sea}{HTML}{006E77}
@@ -48,6 +47,10 @@
 \crefname{proposition}{proposition}{propositions}
 \newcommand{\units}{\,\mathrm{m}^3}
 \hypersetup{pdfauthor={Xiangyu Luo},pdftitle={Ordering and carrier allocation with uncertain supply}}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\AddToHook{cmd/bibitem/before}{\interlinepenalty=10000}
 \begin{document}
 \thispagestyle{empty}
 \begin{center}
@@ -71,7 +74,7 @@ The sampled weekly limit falls from $38{,}805$ to $29{,}547\units$ when the capa
 Plans at $38{,}000$ and $29{,}000\units$ illustrate the consequences for purchasing and fleet use.
 \end{abstract}
 
-\section{The production decision}
+\section{Introduction}
 For 173 of the 240 observed weeks, the materials leaving suppliers would have supported less than one week of production, even with lossless transport.
 This happened while the plant placed orders for an average of $37{,}124\units$ of product per week, well above its production rate.
 A purchasing rule based on the plant's total orders would therefore miss the main source of risk.
@@ -99,7 +102,8 @@ I use that count in three ways.
 It rules out supplier sets, restricts the order search and determines a production ceiling at full capacity.
 Each decision is evaluated on new paths, while the delivery forecasts are also scored on real orders held back in calendar time.
 
-\section{Quantities, contracts and the stock balance}\label{sec:balance}
+\section{Supply limits in the weekly inventory model}
+\subsection{Material requirements for weekly production}\label{sec:balance}
 Let $D$ denote weekly production and $H=24$ the number of weeks.
 A supplier $i$ produces one material $g_i\in\{A,B,C\}$.
 One cubic metre of finished product requires $\alpha_g\in\{0.60,0.66,0.72\}$ cubic metres of the corresponding material.
@@ -138,7 +142,7 @@ For a fixed path of receipts, $Z$ gives the highest constant production rate com
 It applies directly to orders fixed in advance.
 For decisions that respond to stock, each candidate $D$ must first be propagated through the ordering rule.
 
-\section{What the historical records measure}\label{sec:model}
+\subsection{Estimating supply limits from delivery records}\label{sec:model}
 The two contest workbooks give orders $O_{it}$, shipments $S_{it}$ and carrier losses by week.
 The 402 suppliers include 146 of A, 134 of B and 122 of C.
 Among 35{,}881 positive orders, 28.1\% received no shipment and 63.8\% received at least the ordered amount.
@@ -174,7 +178,7 @@ The pooled ratio predicts a mean shipment of $4{,}455\units$ at this quantity.
 Only one observed order lies between half and one and a half times $K_i$.
 Among the 50 highest-ranked suppliers, S374 alone has fewer than five orders in this band.
 
-\section{Supplier importance and concentration}\label{sec:q1}
+\section{Concentration of supply among the leading firms}\label{sec:q1}
 The first question asks which suppliers contribute most to production.
 At the contract limit the mean weekly gross contribution of supplier $i$ under the ratio model is
 \begin{equation}\label{eq:score}
@@ -260,7 +264,7 @@ entropy-weight TOPSIS (five indicators) & 0.59 & 42 \\
 \end{tabular}
 \end{table}
 
-\section{Predicting shipment size from an order}\label{sec:predict}
+\section{Predicting shipments from order size}\label{sec:predict}
 A supplier's share of filled orders can depend on the size of the order.
 For a positive proposed order $x$, consider its $k$ nearest positive orders in $|\log(O_{it}/x)|$.
 All ties at the cutoff are retained.
@@ -332,14 +336,15 @@ Most of the gain comes from choosing comparable orders.
 The historical comparison concerns observed orders.
 The accuracy of newly proposed orders and the joint probability of keeping the reserve require a separate analysis.
 
-\section{Transport and supply scenarios}\label{sec:panels}
+\section{Supplier selection under uncertain deliveries}
+\subsection{Modelling deliveries after transport losses}\label{sec:panels}
 The plant must collect every unit that reaches the loading point.
 Each carrier has $6{,}000\units$ of weekly capacity.
 The supplier limits sum to $28{,}528\units$ per week, so even $1.5\sum_i K_i=42{,}792\units$ fits the eight-carrier fleet.
 This inequality permits reassignment of excess shipments without discarding material.
 The fleet limit is enforced on actual shipments as well as on the advance reservations.
 
-\paragraph{Assignment after dispatch quantities are known.}
+\paragraph{Carrier assignment at dispatch.}
 A zero loss entry in the contest data denotes an idle carrier.
 I estimate carrier $k$'s loss rate $\ell_k$ from its active weeks (\cref{tab:carriers}).
 To minimise $\sum_{i,k}\ell_k f_{ikt}$ for a given load, fill the carriers in order of increasing $\ell_k$.
@@ -374,7 +379,7 @@ T5 & 83 & 2.89 & 1.96 & 5.00 \\
 \end{tabular}
 \end{table}
 
-\paragraph{Net receipts under a loss realisation.}
+\paragraph{Receipts after transport losses.}
 Number carriers by the estimated ranking and let $h(q)$ denote the realised net volume of the first $q$ units in that order.
 Writing $[z]_0^a=\min(a,\max(0,z))$ gives
 \[
@@ -391,7 +396,7 @@ All coefficients are positive, and $h$ has slopes $1-L_{kt}\ge0$.
 Hence $G_t$ is nondecreasing in each order whenever the shipments are nondecreasing, even if the actual loss rates reverse the historical ordering of carriers.
 This property is central to both the selection proof and the production bound.
 
-\paragraph{Three supply laws.}
+\paragraph{Sampling models for shipments.}
 All supplier distributions are fitted through week 240 for forward planning.
 The \emph{pooled} panel draws the capped supplier ratios independently across suppliers and weeks.
 The \emph{size} panel draws the monotone quantiles of \cref{sec:predict} independently at the chosen order sizes.
@@ -409,7 +414,7 @@ The condition is equivalent to requiring $Z_{(205)}\ge D$ in each set of ascendi
 The minimum across the three order statistics is the margin used to compare supplier sets at full orders.
 It has the units of weekly production.
 
-\section{How many suppliers are necessary?}\label{sec:selection}
+\subsection{Minimum portfolio size on the sampled paths}\label{sec:selection}
 Ordering at the limit from every supplier in a candidate set gives its highest receipts on every path by \eqref{eq:net}.
 Consequently an infeasible set at full orders cannot be rescued by changing its order schedule.
 This observation reduces the initial selection problem to a search over supplier identities.
@@ -447,7 +452,7 @@ The set maximising the smallest of the three $Z_{(205)}$ consists of ranks 1--19
 Thus 18 is the exact cardinality for the design samples.
 It is sensitive to both the assumed delivery laws and the finite scenarios.
 
-\paragraph{A smaller sample comparison.}
+\paragraph{Comparison on a smaller sample.}
 A pooled model using gross shipments only illustrates the effect of sample size.
 For binary supplier selections $y_i$, scenario failures $z_s$ and gross full-order product $b_{ius}$, it minimises $\sum_i y_i$ subject to
 \[
@@ -460,8 +465,8 @@ The 17-supplier set succeeded on 91.0\% of 5{,}000 independent gross-supply path
 Optimising a sample probability can favour an unusually good draw.
 The new paths in \cref{sec:service} measure how that choice carries over to net receipts.
 
-\section{Choosing 24 integer orders}\label{sec:policy}
-\subsection{Advance reservations and an objective bound}
+\section{Planning integer orders over 24 weeks}\label{sec:policy}
+\subsection{Bounding the cost of fixed orders}
 For a fixed plan $x$ and panel $a$, write
 \[
  C_a(x)=\frac1N\sum_s\sum_{i,t}p_{g_i}Y_{its}(x_{it}),\qquad
@@ -533,7 +538,7 @@ Repeated runs & cost & 493{,}800 & 512{,}356 & 3.76\% \\
 \end{tabular}
 \end{table}
 
-\subsection{Reserving carrier space and responding to inventory}
+\subsection{Adjusting reservations to inventory levels}
 The advance order sheets specify $x_{it}$ for each supplier and week.
 The transport sheets allocate these integer quantities among the eight carriers.
 They balance exactly against the orders and include no positive allocation for a supplier without an order.
@@ -564,8 +569,8 @@ The chosen buffers are 13\% of one week's demand for the 18 suppliers, 19\% for 
 Advance reservations remain the primary deliverable because this alternative requires the right to adjust orders.
 The difference in outcomes measures the value of that contractual option.
 
-\section{Production capacity and repeatability}\label{sec:capacity}
-\subsection{The full-order ceiling}
+\section{Production capacity under repeated deliveries}\label{sec:capacity}
+\subsection{Output at the contract limits}
 Allowing all 225 suppliers with positive capacity, the largest feasible constant production rate on the design panels is available without repeatedly solving a planning model.
 For every path, ordering $K_i$ from each supplier maximises every receipt in \eqref{eq:net} and hence $Z$.
 With $m$ permitted failures the maximum integer production rate on all three panels is
@@ -600,7 +605,7 @@ The opening inventory must rise from $56{,}400$ to $76{,}000\units$ of product e
 The rate depends on repeat access to supplier capacity.
 The fleet has enough room even at the highest admissible shipment ratio.
 
-\subsection{How much of a peak can be repeated?}
+\subsection{Capacity estimates from repeated four-week runs}
 One four-week run can be a poor guide to the next six months.
 Define $F_i(t,r)$ as the largest quantity sustained on $r$ disjoint runs of length $W$ up to week $t$.
 Write $a_i(t)$ for the minimum shipment over the run ending at $t$.
@@ -641,8 +646,8 @@ This plan needs $58{,}000\units$ of opening stock and reserves $469{,}832\units$
 Requiring a third four-week run puts even current production above the sampled 95\% limit.
 The effect of changing the capacity criterion is larger than the effect of raising the target from 90\% to 99\% with the original limits.
 
-\section{Service, expenditure and operating risk}\label{sec:service}
-\subsection{A fixed plan for the minimum portfolio}
+\section{Performance of the procurement plans}\label{sec:service}
+\subsection{Service levels for the minimum portfolio}
 After fixing orders and policy parameters, I draw 50 independent batches of 2{,}048 paths for each supply law.
 The 102{,}400 paths per law share random inputs across policies and use separate seeds from the design panels.
 The empirical service probability is the proportion of paths with no end-of-week reserve breach.
@@ -724,7 +729,7 @@ A safety margin built from independent gross-supply variances can miss persisten
 \caption{Weekly reservations and implied closing stocks if suppliers deliver exactly the booked amounts and carrier losses equal their active-week means. The dashed horizontal line on the right marks the reserve. Simulated service in \cref{tab:service} includes both sources of variation.}\label{fig:plans}
 \end{figure}
 
-\subsection{Material choice and the cost of smaller loads}
+\subsection{Freight costs and the choice of material}
 The comparison for Problem 3 uses all eligible suppliers for each objective.
 The A-first schedule orders $251{,}568\units$ of A, the entire 24-week limit, and $93{,}000\units$ of C.
 The cost schedule books $149{,}677\units$ of A and $323{,}376\units$ of C.
@@ -763,7 +768,7 @@ If the closing balance is $I_t$, a mixture of the three grades occupies between 
 The actual holding cost within this range depends on the grade consumption sequence and the storage tariff.
 The size panel gives average weekly balances of about 3.06 weeks for both policies, so a large storage saving cannot be inferred from the smaller shipped volume alone.
 
-\subsection{Expansion and a missed first shipment}
+\subsection{Exposure to early shortages during expansion}
 The full-order rate of $38{,}805\units$ achieves only 94.62\% service under new pooled draws.
 This is below the target despite passing all design panels.
 The $38{,}000\units$ fixed plan reaches 97.05\% pooled and 97.09\% calendar service, and no breaches appear on the size panel.
@@ -803,7 +808,7 @@ Expansion & 5{,}900 & 19.66 / 97.59 & 6.08 / 100.00 & 18.71 / 97.23 \\
 \end{tabular}
 \end{table}
 
-\subsection{What changes when the plant can adjust orders}
+\subsection{The value of adjusting orders to inventory}
 Feedback has its largest effect on the minimum portfolio under pooled ratios.
 Mean expenditure falls by 18{,}872, or 3.68\%, with a paired standard error of 13.
 Average closing stock falls from 2.68 to 2.17 weeks and service falls from 95.92\% to 95.38\%.
