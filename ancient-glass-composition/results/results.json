@@ -13,7 +13,6 @@
     "high-K": 0.3333333333333333
   },
   "q2_logo_accuracy": 0.9850746268656716,
-  "q2_logo_min_margin": 0.14370526327015354,
   "q2_rule_PbO_BaO_max_highK": 4.27,
   "q2_rule_PbO_BaO_min_PbBa": 14.34,
   "q2_rule_K2O_min_highK_unweathered": 0.0,
@@ -67,7 +66,6 @@
   },
   "q4_pairs": 55,
   "q4_significant_bh_0.05": 2,
-  "runtime_s": 51.459678411483765,
   "extended": {
     "q1_random_cosine_p95": 0.5323512502440302,
     "q2_tree": {
@@ -91,12 +89,13 @@
       "Pb-Ba": 1
     },
     "q4_within_significant_bh_0.05": {
-      "high-K": 2,
+      "high-K": 1,
       "Pb-Ba": 5
     },
     "q4_sign_changes_raw_vs_clr": {
       "high-K": 23,
       "Pb-Ba": 8
     }
-  }
+  },
+  "q2_logo_min_true_probability": 0.14228946851686242
 }

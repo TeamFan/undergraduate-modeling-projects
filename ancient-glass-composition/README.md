@@ -44,12 +44,13 @@ Samples from the same object stay together during validation.
 
 Run both analyses from the project directory with the
 [shared dependencies](../requirements.txt). The [site analysis](code/run_all.py)
-uses seeds 2022 and 2023. The [artefact analysis](code/artefacts.py)
+uses seeds 2022 and 2023, with separate streams for the stratified site
+bootstrap (2024) and classification perturbations (2025). It also runs
+the [artefact analysis](code/artefacts.py), which
 uses seeds 10261–10263 for ordinary-site inference, threshold perturbations
 and reconstruction intervals. Both use the [composition transforms](code/composition.py).
 
 ```bash
 python code/run_all.py
-python code/artefacts.py
 latexmk -cd -pdf report/main.tex
 ```

@@ -52,11 +52,34 @@ def residual_pairs(x, groups, pairs):
         return v[:, i, j] / (std[:, i] * std[:, j])
 
 
+def fisher_difference(r1, r2, n1, n2):
+    """Compare two partial correlations after fitting one binary covariate."""
+    def transform(r):
+        return np.arctanh(np.clip(r, -1 + 1e-14, 1 - 1e-14))
+
+    return (transform(r1) - transform(r2)) / np.sqrt(1 / (n1 - 4) + 1 / (n2 - 4))
+
+
+def site_intervals(d, z, rng, size=2000):
+    """Resample sites within type and status, refitting both status means."""
+    names = ["Fe2O3-CuO", "SiO2-Fe2O3", "CaO-CuO", "CaO-SrO"]
+    pairs = np.array([[OX.index(x) for x in pair.split("-")] for pair in names]).T
+    rows = []
+    for ty in ["high-K", "Pb-Ba"]:
+        groups = [np.flatnonzero((d.type == ty) & (d.weathered == w)) for w in (False, True)]
+        r = residual_pairs(z, [ix[None, :] for ix in groups], pairs)[0]
+        b = residual_pairs(z, [rng.choice(ix, (size, len(ix))) for ix in groups], pairs)
+        lo, hi = np.nanpercentile(b, [2.5, 97.5], axis=0)
+        for j, name in enumerate(names):
+            rows.append(dict(pair=name, type=ty, r=r[j], ci_low=lo[j], ci_high=hi[j]))
+    return pd.DataFrame(rows)
+
+
 def associations(d, rng, size=10000):
     cols = [j for j, name in enumerate(OX) if (d[name] > 0).mean() >= 0.5]
     pairs = np.triu_indices(len(cols), 1)
     tab = pd.DataFrame({"pair": [OX[cols[a]] + "-" + OX[cols[b]] for a, b in zip(*pairs)]})
-    z, bs, centres, scale = [], [], [], 0
+    ns, bs, centres = [], [], []
     for ty in ["high-K", "Pb-Ba"]:
         x, w = points_by_object(d[d.type == ty])
         centres.append(dict(type=ty, **centre_test(x, w, rng)))
@@ -64,12 +87,10 @@ def associations(d, rng, size=10000):
         groups = [np.flatnonzero(~w), np.flatnonzero(w)]
         r = residual_pairs(x, [ix[None, :] for ix in groups], pairs)[0]
         tab["r_" + ty] = r
-        z.append(np.arctanh(np.clip(r, -1 + 1e-14, 1 - 1e-14)))
-        # One covariate (weathering status) in each partial correlation.
-        scale += 1 / (len(w) - 4)
+        ns.append(len(w))
         b = residual_pairs(x, [rng.choice(ix, (size, len(ix))) for ix in groups], pairs)
         bs.append(b)
-    stat = (z[0] - z[1]) / np.sqrt(scale)
+    stat = fisher_difference(tab["r_high-K"], tab["r_Pb-Ba"], *ns)
     tab["p_approx"] = [math.erfc(abs(t) / np.sqrt(2)) for t in stat]
     tab["q_bh"] = bh(tab.p_approx.to_numpy())
     tab["difference"] = tab["r_high-K"] - tab["r_Pb-Ba"]

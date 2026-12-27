@@ -108,3 +108,44 @@ def bh(p):
         prev = min(prev, p[i] * m / (r + 1))
         adj[i] = prev
     return adj
+
+
+def pb_probability(z, beta):
+    """First coefficient is the intercept, remaining entries follow OX."""
+    return np.exp(-np.logaddexp(0., -(beta[0] + z @ beta[1:])))
+
+
+def logistic_fit(z, y, c):
+    """Newton iterations for summed log loss and a ridge penalty on slopes."""
+    x = np.column_stack((np.ones(len(z)), z))
+    penalty = np.eye(x.shape[1]) / c
+    penalty[0, 0] = 0.
+    beta = np.zeros(x.shape[1])
+    for _ in range(60):
+        p = pb_probability(z, beta)
+        g = x.T @ (p - y) + penalty @ beta
+        if np.max(np.abs(g)) < 1e-9:
+            return beta
+        h = x.T @ ((p * (1 - p))[:, None] * x) + penalty
+        beta -= np.linalg.solve(h, g)
+    raise ArithmeticError("Logistic score equations did not converge")
+
+
+def group_logistic(z, y, groups, c=1.):
+    """Held-out site probabilities and coefficients fitted to all sites."""
+    cv = np.empty(len(y))
+    for group in np.unique(groups):
+        test = groups == group
+        beta = logistic_fit(z[~test], y[~test], c)
+        cv[test] = pb_probability(z[test], beta)
+    return cv, logistic_fit(z, y, c)
+
+
+def logistic_flip(x, beta, epsilon):
+    """Conditional flip probability with fixed substitutions for non-detections."""
+    from math import erfc
+
+    eta = beta[0] + clr(x[None, :])[0] @ beta[1:]
+    slopes = beta[1:] - beta[1:].mean()
+    sd = epsilon * np.linalg.norm(slopes[x > 0])
+    return .5 * erfc(abs(eta) / (np.sqrt(2.) * sd)) if sd else 0.

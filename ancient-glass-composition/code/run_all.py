@@ -18,12 +18,14 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 from scipy.cluster.hierarchy import fcluster, linkage
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.model_selection import LeaveOneGroupOut, cross_val_predict
 
 from composition import (RES, OX, DELTA, MAJOR, load, closure, clr, clr_inv,
-                         calibrate, predict_calibrated, aitchison, holm, bh)
+                         calibrate, predict_calibrated, aitchison, holm, bh,
+                         group_logistic, pb_probability, logistic_flip)
+
+from artefacts import analyse, fisher_difference, site_intervals
 
 FIG = RES / "figures"
 FIG.mkdir(parents=True, exist_ok=True)
@@ -196,10 +198,9 @@ def main():
     log("Q2 classification and sub-classes")
     y = (V.type == "Pb-Ba").astype(int).to_numpy()
     groups = V.id.to_numpy()
-    lr = LogisticRegression(C=1.0, max_iter=5000)
-    p_cv = cross_val_predict(lr, Z, y, groups=groups, cv=LeaveOneGroupOut(), method="predict_proba")[:, 1]
+    p_cv, beta = group_logistic(Z, y, groups)
     out["q2_logo_accuracy"] = float(((p_cv > 0.5) == y).mean())
-    out["q2_logo_min_margin"] = float(np.min(np.where(y == 1, p_cv, 1 - p_cv)))
+    out["q2_logo_min_true_probability"] = float(np.min(np.where(y == 1, p_cv, 1 - p_cv)))
     # simplest separating rule on raw percentages
     pb = V.PbO + V.BaO
     out["q2_rule_PbO_BaO_max_highK"] = float(pb[V.type == "high-K"].max())
@@ -207,8 +208,7 @@ def main():
     k2o = V.K2O
     out["q2_rule_K2O_min_highK_unweathered"] = float(k2o[(V.type == "high-K") & (~V.weathered)].min())
     out["q2_rule_K2O_max_PbBa"] = float(k2o[V.type == "Pb-Ba"].max())
-    lr.fit(Z, y)
-    coef = pd.Series(lr.coef_[0], index=OX).sort_values()
+    coef = pd.Series(beta, index=["intercept"] + OX, name="coefficient")
     coef.to_csv(RES / "q2_logistic_coefficients.csv")
 
     # sub-classes: Ward clustering of weathering-corrected CLR compositions, per type
@@ -277,14 +277,17 @@ def main():
     # ----------------------------------------------------------- Q3: unknown artifacts
     log("Q3 unknown artifacts")
     Zu = clr(unk[OX].to_numpy())
-    p_unk = lr.predict_proba(Zu)[:, 1]
+    p_unk = pb_probability(Zu, beta)
+    noise = np.random.default_rng(2025)
     res3 = []
     for i, r in unk.iterrows():
         x = r[OX].to_numpy(float)
         flips = {}
         for eps in [0.05, 0.10, 0.20, 0.40]:
-            pp = lr.predict_proba(clr(x[None] * np.exp(eps * RNG.standard_normal((2000, len(OX))))))[:, 1]
+            noisy = x[None] * np.exp(eps * noise.standard_normal((2000, len(OX))))
+            pp = pb_probability(clr(noisy), beta)
             flips[f"agree_{int(100 * eps)}pct"] = float(np.mean((pp > 0.5) == (p_unk[i] > 0.5)))
+        flips["flip_probability_40pct"] = logistic_flip(x, beta, .4)
         res3.append({"id": r.id, "weathered": bool(r.weathered), "total": r.total, "PbO+BaO": r.PbO + r.BaO,
                      "K2O": r.K2O, "p_PbBa": float(p_unk[i]),
                      "type": "Pb-Ba" if p_unk[i] > 0.5 else "high-K", **flips})
@@ -306,8 +309,7 @@ def main():
             if j <= i:
                 continue
             r1, r2 = corr["high-K"].loc[a, b], corr["Pb-Ba"].loc[a, b]
-            z = (np.arctanh(np.clip(r1, -0.999, 0.999)) - np.arctanh(np.clip(r2, -0.999, 0.999))) / np.sqrt(
-                1 / (nK - 3) + 1 / (nP - 3))
+            z = fisher_difference(r1, r2, nK, nP)
             diff_rows.append({"pair": f"{a}-{b}", "r_highK": r1, "r_PbBa": r2, "z": z, "p": 2 * stats.norm.sf(abs(z))})
     dif = pd.DataFrame(diff_rows)
     dif["q_bh"] = bh(dif.p.to_numpy())
@@ -316,8 +318,6 @@ def main():
     out["q4_n"] = {"high-K": nK, "Pb-Ba": nP}
     out["q4_pairs"] = len(dif)
     out["q4_significant_bh_0.05"] = int((dif.q_bh < 0.05).sum())
-    out["runtime_s"] = time.time() - t0
-    (RES / "results.json").write_text(json.dumps(out, indent=2, default=float))
 
     # ----------------------------------------------------------- figures
     fig, axes = plt.subplots(1, 4, figsize=(7.2, 2.6))
@@ -333,7 +333,6 @@ def main():
         ax.set_title(ox, fontsize=8)
         ax.set_ylabel("wt %" if ox == "SiO2" else None)
     save(fig, "q1_boxplots")
-
 
     fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.9), gridspec_kw={"wspace": 0.35})
     D = corr["high-K"].to_numpy() - corr["Pb-Ba"].to_numpy()
@@ -361,7 +360,6 @@ def main():
     save(fig, "q2_subclasses")
 
     extended(art, V, unk, Z, Zc, shift, sub, feats, out)
-    out["runtime_s"] = time.time() - t0
     (RES / "results.json").write_text(json.dumps(out, indent=2, default=float))
     log(f"done in {time.time() - t0:.0f} s")
 
@@ -457,10 +455,8 @@ def core_results(V, unk, delta, C=1.0, kind="mean"):
               for ty in sh}
     val = paired_validation(V, Zd, delta)
     y = (V.type == "Pb-Ba").astype(int).to_numpy()
-    lr = LogisticRegression(C=C, max_iter=5000)
-    p_cv = cross_val_predict(lr, Zd, y, groups=V.id.to_numpy(), cv=LeaveOneGroupOut(), method="predict_proba")[:, 1]
-    lr.fit(Zd, y)
-    pu = lr.predict_proba(clr(unk[OX].to_numpy(), delta))[:, 1]
+    p_cv, beta = group_logistic(Zd, y, V.id.to_numpy(), C)
+    pu = pb_probability(clr(unk[OX].to_numpy(), delta), beta)
     Zc = Zd.copy()
     for ty in sh:
         m = ((V.type == ty) & V.weathered).to_numpy()
@@ -481,15 +477,18 @@ def core_results(V, unk, delta, C=1.0, kind="mean"):
     mK, mP = (V.type == "high-K").to_numpy(), (V.type == "Pb-Ba").to_numpy()
     RK, RP = np.corrcoef(Zc[mK][:, ci].T), np.corrcoef(Zc[mP][:, ci].T)
     iu = np.triu_indices(len(present), 1)
-    z = (np.arctanh(np.clip(RK[iu], -.999, .999)) - np.arctanh(np.clip(RP[iu], -.999, .999))) / np.sqrt(
-        1 / (mK.sum() - 3) + 1 / (mP.sum() - 3))
-    q = bh(2 * stats.norm.sf(np.abs(z)))
+    # The median shift does not give least-squares residuals.
+    count, pairs = np.nan, None
+    if kind == "mean":
+        z = fisher_difference(RK[iu], RP[iu], mK.sum(), mP.sum())
+        q = bh(2 * stats.norm.sf(np.abs(z)))
+        count = int((q < 0.05).sum())
+        pairs = ";".join(f"{present[i]}-{present[j]}" for i, j, qq in zip(*iu, q) if qq < 0.05)
     return {"delta": delta, "C": C, "shift": kind, "mae49": val[49][1], "mae50": val[50][1], "mae49_cal": val[49][2], "mae50_cal": val[50][2],
             "logo_accuracy": float(((p_cv > 0.5) == y).mean()),
             "unknown_labels": "".join("P" if p > 0.5 else "K" for p in pu), "p_A5": float(pu[4]),
             "k_PbBa": clus["Pb-Ba"][0], "k_highK_admissible": clus["high-K"][0],
-            "PbBa_labels_k4": clus["Pb-Ba"][1], "q4_significant": int((q < 0.05).sum()),
-            "q4_significant_pairs": ";".join(f"{present[i]}-{present[j]}" for i, j, qq in zip(*iu, q) if qq < 0.05)}
+            "PbBa_labels_k4": clus["Pb-Ba"][1], "q4_significant": count, "q4_significant_pairs": pairs}
 
 
 def extended(art, V, unk, Z, Zc, shift, sub, feats, out):
@@ -695,21 +694,20 @@ def extended(art, V, unk, Z, Zc, shift, sub, feats, out):
     # ---------------- Q4: variation matrix, within-type significance, closure effect, bootstrap intervals
     present = out["q4_components"]
     ci = [OX.index(o) for o in present]
-    rows, boot_rows = [], []
-    rawc = {}
+    rows = []
     for ty in ["high-K", "Pb-Ba"]:
         m = (V.type == ty).to_numpy()
         Zt = Zc[m][:, ci]
         n = len(Zt)
         Rm = np.corrcoef(Zt.T)
         Rraw = np.corrcoef(V.loc[m, present].to_numpy(float).T)
-        rawc[ty] = (Rm, Rraw)
+        df = n - 3  # intercept, weathering status and the other oxide
         for a in range(len(present)):
             for b in range(a + 1, len(present)):
                 r = Rm[a, b]
-                t = r * np.sqrt((n - 2) / max(1 - r * r, 1e-12))
+                t = r * np.sqrt(df / max(1 - r * r, 1e-12))
                 rows.append({"type": ty, "pair": f"{present[a]}-{present[b]}", "tau": float(np.var(Zt[:, a] - Zt[:, b], ddof=1)),
-                             "r_clr": float(r), "r_raw": float(Rraw[a, b]), "p": float(2 * stats.t.sf(abs(t), n - 2))})
+                             "r_clr": float(r), "r_raw": float(Rraw[a, b]), "p": float(2 * stats.t.sf(abs(t), df))})
     q4 = pd.DataFrame(rows)
     q4["q_bh"] = np.nan
     for ty in ["high-K", "Pb-Ba"]:
@@ -720,18 +718,7 @@ def extended(art, V, unk, Z, Zc, shift, sub, feats, out):
     # pairs whose correlation changes sign between raw percentages and clr coordinates (|r| > 0.3 in either)
     chg = (np.sign(q4.r_raw) != np.sign(q4.r_clr)) & (np.maximum(q4.r_raw.abs(), q4.r_clr.abs()) > 0.3)
     ext["q4_sign_changes_raw_vs_clr"] = {ty: int((chg & (q4.type == ty)).sum()) for ty in ["high-K", "Pb-Ba"]}
-    for pair in ["Fe2O3-CuO", "SiO2-Fe2O3", "CaO-CuO", "CaO-SrO"]:
-        a, b = [present.index(o) for o in pair.split("-")]
-        for ty in ["high-K", "Pb-Ba"]:
-            m = np.flatnonzero((V.type == ty).to_numpy())
-            bs = []
-            for _ in range(2000):
-                s = RNG2.choice(m, len(m))
-                bs.append(np.corrcoef(Zc[s, ci[a]], Zc[s, ci[b]])[0, 1])
-            lo, hi = np.nanpercentile(bs, [2.5, 97.5])
-            boot_rows.append({"pair": pair, "type": ty, "r": float(np.corrcoef(Zc[m, ci[a]], Zc[m, ci[b]])[0, 1]),
-                              "ci_low": float(lo), "ci_high": float(hi)})
-    pd.DataFrame(boot_rows).to_csv(RES / "q4_bootstrap_intervals.csv", index=False)
+    site_intervals(V, Z, np.random.default_rng(2024)).to_csv(RES / "q4_bootstrap_intervals.csv", index=False)
 
     # ---------------- sensitivity to the detection-limit replacement and to the regularisation
     log("sensitivity to delta and C")
@@ -749,7 +736,7 @@ def extended(art, V, unk, Z, Zc, shift, sub, feats, out):
     r["ari_PbBa_k4_vs_reference"] = float(adjusted_rand_score(ref["PbBa_labels_k4"], r.pop("PbBa_labels_k4")))
     r["mae49"], r["mae50"], r["mae49_cal"], r["mae50_cal"] = [np.nan] * 4  # see q1_correction_models.csv
     rows.append(r)
-    pd.DataFrame(rows).to_csv(RES / "q5_sensitivity_delta_C.csv", index=False)
+    pd.DataFrame(rows).astype({"q4_significant": "Int64"}).to_csv(RES / "q5_sensitivity_delta_C.csv", index=False)
 
     out["extended"] = ext
 
@@ -799,6 +786,5 @@ def extended(art, V, unk, Z, Zc, shift, sub, feats, out):
 
 
 if __name__ == "__main__":
-    from artefacts import analyse
     main()
     analyse()

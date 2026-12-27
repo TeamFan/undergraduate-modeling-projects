@@ -59,7 +59,7 @@ Two Pb--Ba artefacts provide both weathered and unweathered spots. On these held
 
 The sum PbO+BaO separates high-K and Pb--Ba glass. Re-estimating the threshold with one artefact held out at a time classifies all 67 valid points correctly. Three classifiers assign A1, A6 and A7 to high-K glass and the other five unknowns to Pb--Ba. A5 is the closest to the boundary. With multiplicative errors of log standard deviation 0.40, the threshold rule changes its assignment in 8.91\% of draws. The logistic model retains it in all 2{,}000 trials.
 
-Four Ward groups summarise variation in the Pb--Ba compositions. The gap statistic favours a continuum, and no high-K split meets the minimum group size. Among 55 pairwise comparisons, the most persistent contrast is between iron oxide and copper oxide. Across ordinary-site profiles their weathering-adjusted correlations are $0.80$ in high-K and $-0.45$ in Pb--Ba glass.
+Four Ward groups summarise variation in the Pb--Ba compositions. The gap statistic selects one group for each type, and no high-K split meets the minimum group size. Among 55 pairwise comparisons, the most persistent contrast is between iron oxide and copper oxide. Across ordinary-site profiles their weathering-adjusted correlations are $0.80$ in high-K and $-0.45$ in Pb--Ba glass.
 
 \par\endgroup
 \newpage
@@ -193,7 +193,7 @@ where $\mathcal{C}$ denotes closure to 100\%.
 The clr coordinates sum to zero, and Euclidean operations on them correspond to the Aitchison geometry of the simplex: the difference of two clr vectors describes the relative change between two compositions, and its norm is the Aitchison distance $d_A$ \citep{aitchison1986,pawlowsky2015}.
 
 The practical consequence is large.
-Within Pb--Ba glass, for example, the raw percentages of \ox{SiO_2} and PbO have a correlation of $-0.74$, which mostly expresses the fact that two major parts of a closed sum must trade off, whereas their clr coordinates have a correlation of $+0.61$ and their log-ratio has the smallest variance of all pairs (\cref{sec:q4}).
+In Pb--Ba glass, the correlation between \ox{SiO_2} and PbO is $-0.74$ for the reported percentages and $+0.22$ for the clr coordinates. After subtracting the mean clr coordinates of each weathering stratum, the correlation reaches $+0.61$. Closure constrains the raw percentages, while weathering status accounts for part of the variation on the log-ratio scale (\cref{sec:q4}).
 Statements about associations and distances are therefore made in clr coordinates throughout, and raw percentages are used only where a rule must be read directly from a measurement.
 
 \section{Compositional differences by weathering status}\label{sec:q1}
@@ -258,12 +258,12 @@ Because many oxides are skewed or partly undetected, we summarise them by median
 As a multivariate complement, we compare the clr centres of unweathered and weathered points by the squared distance $\lVert\mu_{u,t}-\mu_{w,t}\rVert^2$ and assess it with 10{,}000 permutations of the weathering labels within the type.
 
 \paragraph{Differences in oxide abundance.}
-\Cref{tab:comp} and \cref{fig:box} show that weathering acts in opposite directions in the two types.
+The association of silica content with weathering has opposite signs in the two glass types (\cref{tab:comp,fig:box}).
 For high-K glass the weathered group has lower median \ox{K_2O} (0.67\% versus 9.83\%) and \ox{Al_2O_3} (1.72\% versus 6.19\%). CaO, MgO and \ox{Fe_2O_3} are also lower. Median \ox{SiO_2} reaches 93.5\% on weathered surfaces, compared with 65.5\% at unweathered sites.
 This is the pattern expected from the leaching of alkali ions, which leaves a silica-rich layer behind.
-In Pb--Ba glass, the weathered surface instead loses silica, with \ox{SiO_2} falling from 54.6\% to 25.0\%, while PbO rises from 20.1\% to 44.1\%, \ox{P_2O_5} from 0.19\% to 4.97\% and CaO from 0.84\% to 2.88\%.
+In Pb--Ba glass, median \ox{SiO_2} is lower at weathered sites (25.0\% versus 54.6\%). The corresponding medians are higher for PbO (44.1\% versus 20.1\%), \ox{P_2O_5} (4.97\% versus 0.19\%) and CaO (2.88\% versus 0.84\%).
 The relative enrichment of lead, phosphorus and calcium motivates a mineralogical test for secondary phases. The percentages alone cannot distinguish deposition from preferential loss of other constituents.
-BaO, in contrast, changes little (8.99\% and 8.79\%), so the ratio of PbO to BaO is itself an indicator of weathering in Pb--Ba glass.
+The median BaO content is similar in the two groups (8.99\% and 8.79\%).
 
 \begin{table}[ht]
 \centering
@@ -332,7 +332,7 @@ The estimated shifts reverse the regularities of \cref{tab:comp}.
 For high-K glass the largest components of $\hat\Delta$ are $+2.14$ for \ox{K_2O}, $+1.55$ for MgO and $-1.76$ for \ox{SiO_2}, so that undoing weathering multiplies potassium by about $e^{2.14}\approx 8.5$ relative to the geometric mean of the composition and divides silica by about 5.8.
 For Pb--Ba glass the largest components are $-2.48$ for \ox{P_2O_5}, $-1.06$ for CaO and $+1.00$ for \ox{SiO_2}.
 The fitted gain reaches its upper bound for most parts, so these coordinates follow the mean shift.
-For Pb--Ba glass, however, the gains are 0.41 for \ox{SiO_2}, 0.53 for \ox{Al_2O_3}, 0.59 for PbO and 0.12 for BaO, because weathering spreads the major oxides widely: some weathered points have lost most of their silica, others little.
+The greater dispersion of several clr coordinates in weathered Pb--Ba glass gives gains of 0.41 for \ox{SiO_2}, 0.53 for \ox{Al_2O_3}, 0.59 for PbO and 0.12 for BaO.
 For high-K glass, only \ox{K_2O} (0.75) and MgO (0.74) are shrunk.
 
 \Cref{fig:clrcorr} shows the correction in the plane of the first two principal components of each type.
@@ -422,7 +422,7 @@ SrO & 0.00 & 0.12 & 0.00 & 1.12 & $-0.12$ & 0.851 \\
 
 \Cref{tab:sep} shows that only lead separates the types.
 The sum PbO+BaO is at most 4.27\% on every high-K point and at least 14.34\% on every Pb--Ba point, weathered or not, a gap of ten percentage points; PbO alone also separates them, with a smaller gap of 7.7 points.
-BaO fails because three weathered Pb--Ba points have lost their barium, and \ox{K_2O} fails because potassium is not detected on two weathered high-K points and on the unweathered point 21, which is the reason why the defining flux of high-K glass cannot serve as a rule.
+BaO is undetected at three weathered Pb--Ba sites. Two weathered high-K sites and unweathered site 21 have no detectable \ox{K_2O}. Each of these non-detections puts a site at the low end of the range of its defining oxide.
 Placing the threshold in the middle of the gap gives the rule
 \begin{equation}\label{eq:rule}
 \text{type}(a)=\begin{cases}\text{Pb--Ba}, & a_{\mathrm{PbO}}+a_{\mathrm{BaO}} > 9.305\%,\\ \text{high-K}, & \text{otherwise},\end{cases}
@@ -430,11 +430,15 @@ Placing the threshold in the middle of the gap gives the rule
 where $a$ denotes the recorded percentages before normalisation, with zeros for non-detects. A separate estimate of this midpoint for each of 56 training folds excludes all sites of one artefact. Fitted thresholds range from 8.655\% to 11.550\%. The smallest signed distance of a held-out value to its fold threshold is 2.790 percentage points, and all 67 points lie on the correct side. This comparison fixes the chemical feature PbO+BaO in advance of fitting each threshold.
 
 \paragraph{Comparison with multivariate classifiers.}
-To check that the rule does not overlook information in the other oxides, we fit three classifiers and validate them by leave-one-artefact-out cross-validation, in which all points of one artefact are removed together, the model is fitted to the rest and the removed points are predicted.
+We compare three multivariate classifiers on the same 56 held-out artefacts.
 A classification tree of depth two \citep{breiman1984} on the raw percentages places its first split at PbO $\le 5.46\%$, inside the gap of \cref{tab:sep}, and classifies all 67 points correctly in validation.
 A random forest of 500 trees \citep{breiman2001} also classifies all points correctly, and its impurity importances rank PbO (0.31), BaO (0.19), \ox{SiO_2} (0.13), \ox{K_2O} (0.11) and SrO (0.10) highest.
-An $\ell_2$-regularised logistic regression on the 14 clr coordinates, finally, classifies 66 of 67 points correctly; its largest coefficients are $+1.20$ for clr(PbO), $+0.43$ for clr(SrO) and $-0.42$ for clr(CuO), and its only error is point 21, the high-K point without detected \ox{K_2O}, whose PbO+BaO of 2.97\% is nevertheless clearly classified by the rule.
-All three methods therefore point to lead as the decisive variable, and the rule \cref{eq:rule} is as accurate as the more complex models while being directly interpretable.
+For logistic regression, let $y_i=1$ indicate Pb--Ba glass and $\eta_i=\alpha+\beta^\top z_i$ for the 14 unadjusted clr coordinates. We minimise
+\[
+ \sum_i \bigl[\log(1+e^{\eta_i})-y_i\eta_i\bigr]
+       +\frac{\lVert\beta\rVert_2^2}{2C},\qquad C=1.
+\]
+The penalty leaves the intercept free and selects slopes summing to zero, since adding a common constant to the slopes leaves every $\eta_i$ unchanged. The largest fitted slopes are $+1.20$ for PbO, $+0.43$ for SrO and $-0.42$ for CuO. The model classifies 66 of 67 held-out sites correctly. The exception is high-K site 21, with undetected \ox{K_2O}. Its PbO+BaO content of 2.97\% puts it on the high-K side of \cref{eq:rule}.
 
 \subsection{Chemical profiles from Ward clustering}
 To compare recipes and raw materials within type $t$, we cluster the clr coordinates after adding the common weathering shift $\hat\Delta_t$ to each weathered point. Unweathered points retain their measured coordinates.
@@ -454,12 +458,10 @@ where $a(i)$ is the mean distance of point $i$ to the other members of its clust
 
 \paragraph{Chemical profiles.}
 For Pb--Ba glass the mean silhouette is 0.213, 0.252, 0.280 and 0.275 for $k=2,3,4,5$, so four sub-classes are chosen.
-\Cref{tab:sub} describes them by the median of their weathering-corrected compositions, which removes the weathering signal from the medians and makes the chemical differences visible.
+\Cref{tab:sub} gives the median composition of each group after applying the type-specific shift. This adjustment aligns mean clr coordinates across weathering strata within each type. Differences in dispersion and in the frequency of non-detections can persist.
 The two large sub-classes contain points of both weathering states.
-Sub-class 4, with 18 points, is a low-impurity glass in which \ox{P_2O_5}, MgO and \ox{Fe_2O_3} are close to the detection limit, whereas sub-class 2, with 24 points, contains measurable amounts of these impurities (\ox{P_2O_5} 0.56\%, MgO 0.75\%, \ox{Fe_2O_3} 0.32\%) together with the lowest PbO.
-Sub-class 1 consists of four high-lead points (PbO 38.9\%) without detectable copper, and sub-class 3 of three barium-free points (BaO not detected) with the highest \ox{Al_2O_3}.
-Each sub-class is thus characterised by one or two oxides with a clear interpretation in terms of raw materials, namely the purity of the silica and lead sources, the use of barium and the addition of copper as a colourant.
-All three members of sub-class 3 are weathered, however, and one of them is a severely weathered spot, so the absence of barium may partly be a weathering effect that the average correction does not remove.
+Sub-class 4, with 18 points, is a low-impurity glass in which \ox{P_2O_5}, MgO and \ox{Fe_2O_3} have low adjusted medians, whereas sub-class 2, with 24 points, contains measurable amounts of these impurities (\ox{P_2O_5} 0.56\%, MgO 0.75\%, \ox{Fe_2O_3} 0.32\%) together with the lowest PbO.
+The four sites in sub-class 1 have a median PbO content of 38.9\%. CuO was undetected at all four sites. The adjusted median, 0.0042\%, rounds to zero. Sub-class 3 has the highest median \ox{Al_2O_3}. BaO was undetected at all three sites in this group, each of which is weathered, one severely. A low initial barium concentration and subsequent alteration could both account for these measurements.
 
 \begin{table}[ht]
 \centering
@@ -469,9 +471,9 @@ All three members of sub-class 3 are weathered, however, and one of them is a se
 \toprule
 Sub-class & $n$ & weath. & \ox{SiO_2} & PbO & BaO & CuO & \ox{Al_2O_3} & \ox{P_2O_5} & MgO & \ox{Fe_2O_3} \\
 \midrule
-1, copper-free & 4 & 2 & 41.52 & 38.85 & 10.49 & 0.00 & 4.18 & 0.10 & 0.76 & 1.26 \\
+1, low CuO & 4 & 2 & 41.52 & 38.85 & 10.49 & 0.00 & 4.18 & 0.10 & 0.76 & 1.26 \\
 2, impurity-bearing & 24 & 14 & 53.83 & 18.08 & 10.80 & 0.85 & 3.95 & 0.56 & 0.75 & 0.32 \\
-3, barium-free & 3 & 3 & 59.81 & 29.62 & 0.01 & 0.50 & 7.28 & 0.76 & 1.94 & 0.31 \\
+3, low BaO & 3 & 3 & 59.81 & 29.62 & 0.01 & 0.50 & 7.28 & 0.76 & 1.94 & 0.31 \\
 4, low-impurity & 18 & 7 & 58.68 & 18.58 & 11.20 & 0.54 & 2.44 & 0.02 & 0.01 & 0.01 \\
 \bottomrule
 \end{tabular}
@@ -495,7 +497,7 @@ The best unconstrained partition, with a silhouette of 0.48 at $k=2$, separates 
 \end{figure}
 
 \subsection{Evidence for distinct subgroups}
-A division is rational if it does not depend on the particular algorithm and if the data contain a structure that it describes.
+We examine how much the partition depends on the clustering algorithm and how strongly the data support a division into groups.
 For the first point, we compare the Ward partition with four alternatives at the same $k$ by the adjusted Rand index \citep{hubert1985}, which is 1 for identical partitions and close to 0 for unrelated ones (\cref{tab:rat}).
 k-means reproduces the Ward partition exactly in both types and complete linkage almost exactly (ARI 0.95 for Pb--Ba glass), whereas average linkage and a Gaussian mixture with diagonal covariances split off single points and agree less.
 For Pb--Ba glass, the partition based on all 14 clr coordinates agrees only weakly with the six-oxide partition (ARI 0.33). Most of the eight additional oxides occur near the detection limit, where the replacement of zeros can strongly affect log-ratios. We use the six-oxide partition for chemical interpretation.
@@ -528,29 +530,18 @@ For high-K glass, the data support no sub-classes at all.
 \paragraph{Sensitivity to measurement and sampling.}
 We measure the sensitivity of the sub-classes by the ARI between the reference partition and partitions of perturbed data.
 Three perturbations are used: bootstrap resampling of the points of a type (200 resamples), multiplicative measurement noise, for which every percentage is multiplied by $e^{\varepsilon Z}$ with $Z\sim N(0,1)$ and $\varepsilon\in\{2,5,10,20\}\%$ (100 draws each), and the omission of the weathering correction.
-The Pb--Ba sub-classes are stable to measurement noise, with a mean ARI of 0.98, 0.96, 0.91 and 0.82 at the four noise levels, but only moderately stable to resampling (median ARI 0.75, 10th percentile 0.39), which is consistent with a partition of a continuum, whose boundaries move when the points near them are resampled.
-Without weathering correction the partition changes substantially (ARI 0.40), so the correction is an essential step of the division.
-The best high-K split has a bootstrap 10th-percentile ARI of 0, which confirms that it is not reproducible.
-Further sensitivities, to the detection-limit replacement and to the correction model, are reported in \cref{sec:sens}.
+For Pb--Ba glass the mean ARI falls from 0.98 to 0.96, 0.91 and 0.82 across the four noise levels. Resampling sites gives a median of 0.75 and a 10th percentile of 0.39. The partition also depends on the weathering adjustment (ARI 0.40 when the shift is omitted). The high-K split is especially sensitive to the sampled sites, with a 10th percentile of zero. \Cref{sec:sens} examines how the handling of non-detections affects these boundaries.
 
 \section{Classification of the eight unlabelled artefacts}\label{sec:q3}
 
 \paragraph{Classification methods.}
-The eight unclassified artefacts are identified with three methods of increasing complexity.
-The first is the rule \cref{eq:rule}.
-The second is the logistic model of \cref{sec:q2}, fitted to all 67 valid points, which gives a probability of Pb--Ba glass.
-The third is a nearest-centre classifier in Aitchison geometry: the composition of an unknown artefact is corrected for weathering under each type hypothesis, if it is weathered, and the artefact is assigned to the type whose corrected clr centre is closer.
-The third method uses all oxides and the weathering status, so it tests the assignment with information that the rule ignores.
+We apply the threshold in \cref{eq:rule} and the logistic model fitted to all 67 labelled sites. A third classifier uses the reported weathering status. For each possible glass type we apply its shift to the weathered specimens and calculate the Aitchison distance to that type's centre. The smaller distance determines the assignment.
 
-Artefacts assigned to Pb--Ba glass are also placed in a sub-class.
-Their weathering-corrected clr coordinates of the six Pb--Ba oxides are standardised with the means and standard deviations of the labelled Pb--Ba points, and the artefact is assigned to the nearest sub-class centre; the ratio of the distances to the nearest and the second-nearest centre measures how clear the assignment is, a ratio near one meaning that the artefact lies between two sub-classes.
+For specimens assigned to Pb--Ba glass we also standardise the six adjusted clr coordinates using the labelled Pb--Ba means and standard deviations. The ratio of the distances to the nearest and second-nearest sub-class centres measures separation. A ratio close to one indicates a near tie.
 
 \paragraph{Predicted glass types.}
 \Cref{tab:unk} shows that the three methods agree on every artefact: A1, A6 and A7 are high-K glass and A2, A3, A4, A5 and A8 are Pb--Ba glass.
-The Aitchison distances are clear-cut for all artefacts except A5, whose distance to the Pb--Ba centre (7.77) is not much smaller than that to the high-K centre (9.75).
-A5 is also the least certain case of the other methods.
-It is weathered, its PbO+BaO of 14.39\% is just above the smallest value of the labelled Pb--Ba points, and its logistic probability of 0.94 is the lowest of the five Pb--Ba assignments; its high \ox{SiO_2} (64.3\%) and \ox{Al_2O_3} (12.8\%) make it a Pb--Ba glass with relatively little lead.
-A1 resembles labelled point 21. All three flux indicators, \ox{K_2O}, PbO and BaO, are below detection, so the high-K assignment relies on the absence of a lead--barium signature.
+The Aitchison distance margins are similar for A3, A4 and A5 (1.94, 1.90 and 1.98). The threshold and logistic model single out A5. Its combined PbO+BaO content of 14.39\% lies just above the smallest labelled Pb--Ba value, and its fitted probability of 0.943 is the lowest of the five Pb--Ba assignments.
 
 \begin{table}[ht]
 \centering
@@ -561,26 +552,33 @@ A1 resembles labelled point 21. All three flux indicators, \ox{K_2O}, PbO and Ba
 \toprule
 Artefact & weath. & PbO+BaO & \ox{K_2O} & $p$ & $d_{\mathrm K}$ & $d_{\mathrm P}$ & type & sub-class & ratio \\
 \midrule
-A1 & no & 0.00 & 0.00 & 0.000 & 8.82 & 13.64 & high-K & -- & -- \\
-A2 & yes & 34.30 & 0.00 & 0.999 & 12.88 & 9.11 & Pb--Ba & 3, barium-free & 0.60 \\
+A1 & no & 0.00 & 0.00 & $<0.001$ & 8.82 & 13.64 & high-K & -- & -- \\
+A2 & yes & 34.30 & 0.00 & 0.999 & 12.88 & 9.11 & Pb--Ba & 3, low BaO & 0.60 \\
 A3 & no & 44.27 & 1.36 & 0.985 & 9.16 & 7.22 & Pb--Ba & 2, impurity-bearing & 0.73 \\
-A4 & no & 32.59 & 0.79 & 0.955 & 8.79 & 6.90 & Pb--Ba & 2, impurity-bearing & 0.50 \\
+A4 & no & 32.59 & 0.79 & 0.956 & 8.79 & 6.90 & Pb--Ba & 2, impurity-bearing & 0.50 \\
 A5 & yes & 14.39 & 0.37 & 0.943 & 9.75 & 7.77 & Pb--Ba & 2, impurity-bearing & 0.91 \\
-A6 & yes & 0.00 & 1.35 & 0.000 & 2.86 & 12.23 & high-K & -- & -- \\
-A7 & yes & 0.00 & 0.98 & 0.000 & 3.95 & 12.64 & high-K & -- & -- \\
-A8 & no & 32.58 & 0.23 & 0.997 & 12.67 & 8.69 & Pb--Ba & 2, impurity-bearing & 0.52 \\
+A6 & yes & 0.00 & 1.35 & $<0.001$ & 2.85 & 12.23 & high-K & -- & -- \\
+A7 & yes & 0.00 & 0.98 & $<0.001$ & 3.95 & 12.64 & high-K & -- & -- \\
+A8 & no & 32.58 & 0.23 & 0.997 & 12.67 & 8.68 & Pb--Ba & 2, impurity-bearing & 0.52 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A2, which has lost its barium and is very rich in \ox{P_2O_5} (14.3\%), falls in the barium-free sub-class.
+A2 has no detectable BaO and a high \ox{P_2O_5} content (14.3\%). Its nearest centre is that of sub-class 3.
 A3, A4 and A8 contain several percent of \ox{Fe_2O_3} or CuO and fall in the impurity-bearing sub-class, as does A5, although its distance ratio of 0.91 places it close to the boundary with the low-impurity sub-class.
 
 \paragraph{Measurement sensitivity.}
-We perturb each unknown composition 2{,}000 times by multiplying every percentage by $e^{\varepsilon Z}$ and record the share of perturbations that leave the logistic assignment unchanged.
-The logistic decision stays unchanged in all 2{,}000 perturbations per object and noise level. Here $\varepsilon$ denotes the standard deviation of the log multiplier. The rule in \cref{eq:rule} uses the measured percentages directly. Under the same independent lognormal perturbations to PbO and BaO, its A5 assignment changes in 404 of 100{,}000 draws at $\varepsilon=0.20$ and 8{,}913 at $0.40$. At $0.40$ the next largest rate is 0.067\% for A2. The contrast reflects A5's proximity to the threshold. This simulation leaves non-detects at zero.
-The sub-class assignments are almost as stable: the same perturbations at $\varepsilon=5$, 10 and 20\% leave them unchanged in all cases except for A5 at 20\%, which keeps its sub-class in 99.8\% of the perturbations.
-\Cref{sec:sens} shows, finally, that the type assignments are identical for every detection-limit replacement and every regularisation strength that we examined.
+Each detected concentration is multiplied by $\exp(\varepsilon Z_j)$, with independent $Z_j\sim N(0,1)$. Non-detections keep their fixed replacement in log-ratio calculations and remain zero in the threshold rule. This distinction matters for A1, A6 and A7, where both PbO and BaO are undetected. The perturbation cannot reveal an oxide missed in the initial assay.
+
+For a specimen with detected set $S$ and fitted log odds $\eta$, the common centring term cancels because $\sum_j\beta_j=0$. The perturbed log odds are $\eta+\varepsilon\sum_{j\in S}\beta_jZ_j$. Thus, for nonzero perturbation variance, the conditional probability of a change in type is
+\[
+  \Pr(\text{change})=\Phi\!\left(-\frac{|\eta|}{\varepsilon(\sum_{j\in S}\beta_j^2)^{1/2}}\right),
+\]
+where $\Phi$ is the standard normal distribution function. At $\varepsilon=0.40$ the largest probability is $1.78\times10^{-6}$ for A5. This explains the absence of changes in 2{,}000 draws per specimen and noise level. The probability describes sensitivity of the fitted rule to assay noise. It does not measure the chance that the assigned label is wrong.
+
+The threshold depends only on the two measured fluxes. For A5 it changes the assignment in 404 of 100{,}000 draws at $\varepsilon=0.20$ and 8{,}913 at $0.40$. At $0.40$ the next largest rate is 0.067\% for A2.
+
+At $\varepsilon=0.05$ and $0.10$ every Pb--Ba assignment retains its sub-class. At $0.20$, A5 moves to another sub-class in three of 2{,}000 draws. \Cref{sec:sens} examines the effect of the replacement value and regularisation.
 
 \section{Oxide associations within each glass type}\label{sec:q4}
 
@@ -594,32 +592,23 @@ The second is the variation matrix \citep{aitchison1986},
 which vanishes for exactly proportional parts. A small value indicates a stable ratio across sites. Identifying the source of those parts would require independent archaeological evidence.
 We use the mean-shift clr coordinates of each type and retain the 11 oxides detected at half or more of the sites. The correlations thus refer to a common geometric-mean denominator, and the transformation removes the fitted mean difference between weathering strata.
 
-We first screen the 55 pairs per type using the nominal $t$ statistic for each Pearson correlation and Benjamini--Hochberg adjusted values ($q$) \citep{bh1995}.
-A difference of a correlation between the types is tested with Fisher's $z$-transform \citep{fisher1915},
-\begin{equation}
-z = \frac{\operatorname{artanh} r_1 - \operatorname{artanh} r_2}{\sqrt{1/(n_1-3)+1/(n_2-3)}},
-\end{equation}
-with $n_1=18$ and $n_2=49$ sites. We adjust the resulting 55 nominal two-sided probabilities together. The normal approximation presumes independent draws, while these observations include repeated sites and use fitted shifts. We use this screen to rank associations for the artefact analysis below.
-For selected correlations, 95\% intervals from resampling points describe the sensitivity of the site-level estimates to individual sites.
+Write $z_i$ for the clr vector at site $i$, $w_i\in\{0,1\}$ for surface status and $\bar z_w$ for the mean in a status group within one glass type. The shifted vector is $z_i^*=z_i+w_i(\bar z_0-\bar z_1)$. Its mean is $\bar z_0$, so $z_i^*-\bar z_0=z_i-\bar z_{w_i}$. These centred coordinates are the residuals from regressing each coordinate on an intercept and weathering status. Their correlations are partial correlations with one control variable.
 
-Raw and adjusted correlations answer different questions. Both the transformation to ratios and the weathering adjustment can change signs.
-Among the pairs whose correlation exceeds 0.3 in absolute value on either scale, the sign differs between raw percentages and clr coordinates for 23 of 55 pairs in high-K glass and for 8 in Pb--Ba glass.
-For example, the raw shares of \ox{K_2O} and \ox{Al_2O_3} have correlations of $-0.88$ and $-0.83$ with silica in high-K glass. A large silica share mechanically reduces the share available to the remaining components.
+For $n$ independent sites with Gaussian residuals, the statistic $t=r\sqrt{(n-3)/(1-r^2)}$ has $n-3$ degrees of freedom under zero partial correlation. To compare types we use the Fisher transformation \citep{fisher1915} with the same allowance for the fitted status effect,
+\begin{equation}
+z = \frac{\operatorname{artanh} r_1 - \operatorname{artanh} r_2}{\sqrt{1/(n_1-4)+1/(n_2-4)}},
+\end{equation}
+where $n_1=18$ and $n_2=49$. We adjust the two-sided probabilities by the Benjamini--Hochberg method \citep{bh1995}, separately for the 55 pairs within each type and the 55 between-type comparisons. Repeated sites on the same artefact violate the independence assumption. We use the resulting $q$ values to select pairs for closer examination at the artefact level. For four pairs we also resample sites 2{,}000 times within type and status, refitting the means in each sample.
+
+The sign of the correlation differs between raw percentages and adjusted clr coordinates for 23 high-K pairs and eight Pb--Ba pairs with $|r|>0.3$ on at least one scale. For example, the raw percentages of \ox{K_2O} and \ox{Al_2O_3} have correlations of $-0.88$ and $-0.83$ with silica in high-K glass. A large silica share restricts the total share available to the other oxides.
 
 \paragraph{Within-type associations.}
-Two pairs pass the nominal 5\% screen in high-K glass.
-\ox{SiO_2} and \ox{Fe_2O_3} are negatively associated ($r=-0.76$, $q=0.014$), as are CaO and SrO ($r=-0.69$, $q=0.047$).
-The variation matrix shows that \ox{SiO_2} and \ox{Al_2O_3} have the most constant ratio of all pairs ($\tau=0.23$), consistent with alumina entering the glass as an impurity of the sand.
+In high-K glass only \ox{SiO_2} and \ox{Fe_2O_3} pass the nominal 5\% screen ($r=-0.76$, $q=0.022$). The association of CaO with SrO is also negative ($r=-0.68$, $q=0.066$). The most stable ratio is that of \ox{SiO_2} to \ox{Al_2O_3} ($\tau=0.23$).
 
-In Pb--Ba glass, five pairs pass this screen.
-\ox{SiO_2} and PbO are positively associated ($r=0.61$, $q<0.001$) and have the smallest log-ratio variance of the type ($\tau=0.37$), so that lead and silica occur in a fairly stable ratio, the two main ingredients of the recipe; \ox{SiO_2} and \ox{Al_2O_3} follow ($r=0.42$, $\tau=0.49$).
-BaO is negatively associated with MgO ($r=-0.53$) and \ox{Al_2O_3} ($r=-0.42$). The correlation between \ox{Fe_2O_3} and CuO is $-0.49$ ($q=0.007$).
+Five pairs pass the screen in Pb--Ba glass. \ox{SiO_2} and PbO have the largest positive correlation ($r=0.61$, $q<0.001$) and the smallest log-ratio variance ($\tau=0.37$), followed in ratio stability by \ox{SiO_2} and \ox{Al_2O_3} ($r=0.42$, $\tau=0.49$). BaO is negatively associated with MgO ($r=-0.53$) and \ox{Al_2O_3} ($r=-0.42$). The correlation between \ox{Fe_2O_3} and CuO is $-0.49$ ($q=0.008$).
 
 \paragraph{Between-type contrasts.}
-\Cref{fig:corr} shows the two correlation matrices and their difference.
-The nominal site-level screen flags two of the 55 differences.
-The largest standardised difference is for \ox{Fe_2O_3}--CuO, with $r=0.62$ in high-K and $-0.49$ in Pb--Ba glass ($z=4.22$, $q=0.001$).
-The second is \ox{SiO_2}--\ox{Fe_2O_3}, with $r=-0.76$ against $-0.01$ ($q=0.024$), and CaO--CuO and CaO--SrO follow at $q=0.06$.
+Two of the 55 between-type contrasts pass the site-level screen (\cref{fig:corr}). The largest standardised difference is for \ox{Fe_2O_3}--CuO, with $r=0.62$ in high-K and $-0.49$ in Pb--Ba glass ($z=4.10$, $q=0.0023$). The high-K estimate has a wide site bootstrap interval, $[-0.045,0.964]$. The second contrast is \ox{SiO_2}--\ox{Fe_2O_3}, with $r=-0.76$ against $-0.01$ ($q=0.033$). CaO--CuO and CaO--SrO both give $q=0.077$.
 
 \paragraph{One profile per artefact.}
 We average the clr coordinates of the ordinary sites on each object, then regress each coordinate on an intercept and weathering status separately by type. Correlations of the residuals compare artefacts within the same weathering strata. The Fisher approximation for these partial correlations uses $1/(16-4)+1/(33-4)$ for the variance of the transformed difference, allowing for one control variable. In 10{,}000 bootstrap samples we draw profiles with replacement within each type and status, refit the group means and compute the difference in correlations on the original scale. Percentile intervals are pointwise.
@@ -649,19 +638,19 @@ For the 14 oxides in this study the displacement is greatest at seven non-detect
 
 \begin{table}[ht]
 \centering
-\caption{Sensitivity of the main results to the detection-limit replacement $\delta$, the correction estimator and the regularisation $C$ (reference: $\delta=0.005\%$, mean shift, $C=1$). MAE: calibrated correction on artefacts 49/50; LOAO: leave-one-artefact-out accuracy of the logistic model; $k$: silhouette-selected number of Pb--Ba sub-classes; ARI: agreement of the Pb--Ba partition at $k=4$ with the reference; Q4: significant type differences.}\label{tab:sens}
+\caption{Sensitivity to replacement, weathering adjustment and regularisation. MAE gives the calibrated errors on objects 49 and 50. LOAO is the site accuracy with entire objects held out. For Pb--Ba glass, $k$ maximises the admissible silhouette and ARI compares the four-group partition with the reference. Q4 counts between-type contrasts with $q<0.05$ after fitting status means. The median shift does not yield partial correlations.}\label{tab:sens}
 \small
 \begin{tabular}{lrrrcrrr}
 \toprule
 Setting & MAE 49 & MAE 50 & LOAO & unknown types & $k$ & ARI & Q4 \\
 \midrule
-$\delta=0.001\%$ & 3.52 & 4.63 & 0.985 & unchanged & 5 & 1.00 & 4 \\
-$\delta=0.0025\%$ & 3.46 & 4.63 & 0.985 & unchanged & 5 & 1.00 & 2 \\
+$\delta=0.001\%$ & 3.52 & 4.63 & 0.985 & unchanged & 5 & 1.00 & 2 \\
+$\delta=0.0025\%$ & 3.46 & 4.63 & 0.985 & unchanged & 5 & 1.00 & 1 \\
 $\delta=0.005\%$ (reference) & 3.40 & 4.62 & 0.985 & -- & 4 & 1.00 & 2 \\
-$\delta=0.01\%$ & 3.34 & 4.60 & 0.985 & unchanged & 4 & 0.81 & 3 \\
+$\delta=0.01\%$ & 3.34 & 4.60 & 0.985 & unchanged & 4 & 0.81 & 2 \\
 $\delta=0.02\%$ & 3.27 & 4.57 & 0.985 & unchanged & 3 & 0.43 & 3 \\
 \addlinespace
-Median shift & -- & -- & 0.985 & unchanged & 5 & 0.95 & 3 \\
+Median shift & -- & -- & 0.985 & unchanged & 5 & 0.95 & -- \\
 \addlinespace
 $C=0.01$ & -- & -- & 0.955 & unchanged & -- & -- & -- \\
 $C=0.1$ & -- & -- & 0.985 & unchanged & -- & -- & -- \\
@@ -671,13 +660,13 @@ $C=100$ & -- & -- & 0.985 & unchanged & -- & -- & -- \\
 \end{tabular}
 \end{table}
 
-The eight assignments remain the same in every fit. For A5, the least certain case, the fitted probability of Pb--Ba glass ranges from 0.93 to 0.96 across $\delta$ and from 0.79 to 0.99 across $C$. Leaving one artefact out at a time gives 66 correct site predictions out of 67 for each $\delta$ at $C=1$. The strongest penalty ($C=0.01$) produces two additional errors.
+The eight assignments remain the same in every fit. For A5, the least certain case, the fitted probability of Pb--Ba glass ranges from 0.93 to 0.96 across $\delta$ and from 0.786 to 0.996 across $C$. Leaving one artefact out at a time gives 66 correct site predictions out of 67 for each $\delta$ at $C=1$. The strongest penalty ($C=0.01$) produces two additional errors.
 
 Across the twenty-fold range of $\delta$, the calibrated shift changes the mean absolute error by less than 0.3 percentage points on each paired artefact. With a plain shift the error ranges from 3.5 to 3.9 points on artefact 49 and from 4.9 to 6.8 on artefact 50.
 
 The number of groups and the membership of a fixed number of groups respond differently to replacement. At $\delta=0.001\%$ the silhouette favours five groups, yet cutting the same tree at four gives exactly the reference partition. At $0.02\%$ it favours three groups and the four-group partition has an adjusted Rand index of 0.43. The median shift gives an index of 0.95 at four groups. These changes are consistent with the weak separation found by the gap statistic.
 
-The site screen flags between two and four type differences. \ox{Fe_2O_3}--CuO and \ox{SiO_2}--\ox{Fe_2O_3} recur at every replacement level. The latter is sensitive to how sites are grouped within artefacts.
+Between one and three contrasts pass the site screen at each replacement level. Only \ox{Fe_2O_3}--CuO passes at all five. The \ox{SiO_2}--\ox{Fe_2O_3} contrast passes at $0.005\%$, $0.01\%$ and $0.02\%$ and weakens when sites are grouped by artefact.
 
 \section{Discussion}\label{sec:evaluation}
 
