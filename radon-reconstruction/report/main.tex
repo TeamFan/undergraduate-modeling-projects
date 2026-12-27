@@ -61,7 +61,7 @@ scans of two phantoms projected on a $400\times400$ grid and scored
 at $100\times100$. With 10 views, the leading numerical row space
 omits 73\% of the norm of a thin-stroke image. LSQR reaches relative
 error 0.742 at 1\% noise and total variation (TV) reaches 0.246. With
-180 views the matrix has full column rank, yet TV error remains 0.101.
+180 views the matrix has numerical rank 10,000, yet TV error remains 0.101.
 I then choose a TV penalty by predicting hidden detector bins and
 refit on all rays. With the same selection and stopping rules, a
 $200\times200$ binned projector improves on both coarse projectors
@@ -77,10 +77,10 @@ for an image containing 10,000 pixels. In the experiment below the
 matrix has full numerical column rank, yet the condition number exceeds
 four million. Doubling the number of views substantially improves conditioning
 while the best baseline total-variation reconstruction of a thin-stroke target
-changes little. What limits the remaining accuracy?
+changes little. I examine how the angular sampling and the accuracy of
+the projection model each limit reconstruction.
 
-The distinction between missing directions and inconsistent measurements
-is central to this question. Computed tomography recovers attenuation from
+Computed tomography recovers attenuation from
 samples of its Radon transform \citep{radon1917,natterer2001}. An inversion
 formula gives filtered back-projection (FBP) for complete parallel-beam
 data \citep{kak2001,herman2009}. With few views, large gaps in angular
@@ -171,9 +171,12 @@ a smooth bump $g$ supported inside the object domain and form
 For the $j$th view the integrand is a derivative along the line of
 integration. Its integral vanishes because the primitive is compactly
 supported. Varying the bump gives nonzero objects with identical zero data
-\citep{smith1977,louis1984}. Positivity alone does not remove this
-ambiguity. A sufficiently small multiple of such a perturbation can be
-added to an image bounded away from zero on its support.
+\citep{smith1977,louis1984}. To see that a nonzero bump suffices, observe
+that the Fourier multiplier of the product of derivatives is nonzero
+on an open dense set. If $f=0$, continuity forces $\hat g=0$ everywhere.
+For a nonnegative example, take a background bounded away from zero
+on the support of the perturbation. Adding a sufficiently small multiple
+of $f$ preserves nonnegativity and every measured line integral.
 
 For a continuum of angles in an open interval, compact support makes
 $\hat f$ real analytic, so the data on an open wedge determine it
@@ -214,13 +217,19 @@ treat the intersection of the beam with the pixel differently
 part of the model while preserving the detector locations and angular
 sampling.
 
-This geometry has two useful identities. For detector positions away
-from the ends, the two hat weights preserve both constants and the
-projected centre. Thus a unit pixel at $c_p$ has projection sum one
-and first moment $c_p\cdot\theta_j$ in view $j$. Summing over pixels
-shows that all $m$ first moments lie in the span of the sampled sine
-and cosine vectors. A measurement set with inconsistent moments forces
-a nonzero residual before any image penalty is imposed.
+The interpolation weights reproduce both a constant and the
+projected centre. The first moment of a unit pixel at $c_p$ in
+view $j$ is therefore $c_p\cdot\theta_j$. Across views the first
+moments lie in the span of the sampled sine and cosine vectors.
+This gives $m-2$ further constraints for $m\ge2$. They are independent
+of the $m-1$ mass constraints, since the constant and detector-position
+vectors are linearly independent on each view's active bins. If $M_+$
+counts nonzero rows, then
+\[
+  \rank A\le\min\{n^2,M_+-2m+3\}.
+\]
+For 10 views this yields an upper bound of 1,257 on the exact rank
+and a lower bound of 8,743 on the nullity, without selecting a singular-value cutoff.
 
 \subsection{A lower bound on error in the row space}\label{sec:discrete-null}
 Let $A=\sum_{i=1}^r\sigma_iu_iv_i^\T$ be the singular value decomposition with $r=\rank A$ and $\sigma_1\ge\dots\ge\sigma_r>0$. The space of images splits orthogonally as $\R^{n^2}=\RR(A^\T)\oplus\NN(A)$, where $\RR(A^\T)=\operatorname{span}\{v_1,\dots,v_r\}$ and $\NN(A)$ has dimension $n^2-r$. In the underdetermined case this dimension is at least $n^2-M$, and every image component in $\NN(A)$ produces zero data. These components are discrete counterparts of the perturbations in \cref{sec:radon-illposed}. The Moore--Penrose solution
@@ -295,11 +304,11 @@ $h=b_0-A\xt$, spherical symmetry gives
  \operatorname{Var}\bigl(\|b-A\xt\|_2^2\bigr)
  =\frac{4\eta^2\|b_0\|_2^2\|h\|_2^2}{M}.
 \]
-Indeed, the random term is $2h^\T e$ and the covariance of $e$ is
-$\eta^2\|b_0\|_2^2 I/M$. Adding the two error norms therefore gives
-a worst-case bound, while adding their squares estimates the mean
-squared discrepancy. A residual threshold based on the noise alone
-omits the entire $\|h\|_2^2$ term.
+The random cross term is $2h^\T e$, with
+$\operatorname{Cov}(e)=\eta^2\|b_0\|_2^2 I/M$. Thus the root mean square
+data discrepancy combines the two norms in quadrature. Their sum
+bounds the worst case. A threshold based only on the noise omits the
+$\|h\|_2^2$ contribution to the mean squared discrepancy.
 
 \section{Reconstruction from noisy projections}\label{sec:methods}
 
@@ -496,14 +505,15 @@ passing the primal and dual states to the next weight. The selected
 state minimises $\|(Cx-b)_H\|_2^2/|H|$ along this path. From that state
 I refit the selected weight on every bin.
 
-Conditional on $D$ and $e_D$, a
-fixed candidate $x_\mu$ depends only on the retained data. The hidden
-noise has conditional mean zero by reflection symmetry of its sphere.
-Consequently,
-\begin{align*}
- \mathbb E\|(Cx_\mu-b)_H\|_2^2
- &=\mathbb E\|(Cx_\mu-b_0)_H\|_2^2+\mathbb E\|e_H\|_2^2 .
-\end{align*}
+Fix the mask and the observed noise $e_D$. A candidate $x_\mu$
+uses only retained data, including the state inherited from larger
+penalties. The conditional distribution of $e_H$ is symmetric and
+its squared norm is $c=\eta^2\|b_0\|_2^2-\|e_D\|_2^2$. Expanding the
+squared residual therefore gives
+\[
+ \mathbb E\!\left[\|(Cx_\mu-b)_H\|_2^2\mid D,e_D\right]
+ =\|(Cx_\mu-b_0)_H\|_2^2+c.
+\]
 The second term is common to the candidates. This prediction identity,
 related to self-supervised denoising \citep{batson2019}, holds before
 minimising over the path. Selection favours small realised scores.
@@ -606,13 +616,16 @@ $\sigma_i$ then amplifies an error in $u_i^\T b$.
 \caption{Normalised spectra (left) and Picard coefficients for Shepp--Logan at 180 views (right). The vertical line marks 10,000 unknowns. Dots show individual absolute coefficients and curves show 51-point geometric means. The three data vectors are $A\xt$, $b_0$ and $b_0+e$ at 5\% noise.}\label{fig:spectrum}
 \end{figure}
 
-For a repeated singular value, a change of orthonormal basis rotates
-the individual coefficients. Their squared sum over the singular
-subspace is invariant. Pooling coefficients by the six significant
-digits of each stored singular value gives 7,451 groups at 180 views.
-On repeating the eigendecomposition, the relative difference between
-the vectors of group norms stays below $3\times10^{-6}$ for both
-phantoms and all four data conditions, including the 1\% scan.
+A repeated singular value admits many bases, while the sum of
+squared coefficients over its subspace is invariant. To quantify
+the effect of the weakest 77 directions at 180 views, consider their
+joint contribution to the minimum-norm solution,
+$\big(\sum_{\sigma_i<10^{-3}\sigma_1}|u_i^\T b|^2/\sigma_i^2\big)^{1/2}$.
+For the digits this norm is 0.90 with consistent data, 14.07 with
+fine-grid data and 24.69 with the first 5\% noise realisation.
+For the head the corresponding norms are 0.097, 11.63 and 77.82.
+The large increase before adding noise measures the effect of the
+acquisition model alone.
 
 The same 10-view geometry discards 73.4\% of the norm of the digits
 image and 51.1\% of the head image. In \cref{fig:nullspace} the retained
@@ -709,13 +722,17 @@ objects.
 \caption{Mean relative error for the digits at 10, 45 and 180 views. The horizontal axes show LSQR steps, the scaled Tikhonov weight and the scaled TV weight. Solid lines use 1\% noise and dashed lines 5\%.}\label{fig:params}
 \end{figure}
 
-The noise-only threshold in \cref{tab:discrepancy} can even be
-infeasible. At 10 views, the distance from the clean digits data to
-the retained left singular subspace is 1.59\% of the data norm. A
-threshold of 1.05\% for noisy data ignores this discrepancy. Across
-72 noisy scans per method, the noise-only threshold is missed on
-12 LSQR, 12 Tikhonov and 40 TV paths. In some other cases the
-threshold is attained only after substantial noise amplification.
+For each noisy scan, the distance to the retained left singular
+subspace gives a direct test of threshold feasibility. At 10 views
+the clean digits data have a relative distance of 1.59\%. Noise may
+cancel part of this component. Projecting the three actual 1\%
+scans gives distances of 1.716\%, 1.628\% and 1.614\% of $\|b_0\|_2$.
+Every value exceeds the 1.05\% threshold in \cref{tab:discrepancy}.
+The same obstruction occurs at 5 and 20 views for all three draws.
+Thus nine of the 12 LSQR misses occur where even the best fit in
+the retained subspace fails the test. Across the 72 noisy scans,
+Tikhonov and TV miss the threshold 12 and 40 times, respectively.
+These counts also reflect the available parameter grid and iteration budgets.
 
 \begin{table}[!htbp]
 \centering
@@ -753,6 +770,7 @@ total data error still allows an overly smooth reconstruction.
 The full error norm also depends on the unknown object. These two
 features motivate selection on measured rays.
 
+\FloatBarrier
 \subsection{Sensitivity to the acquisition model}\label{sec:results-crime}
 
 The matched control substitutes $A\xt$ for $b_0$. At 180 views and
@@ -885,6 +903,7 @@ product pairs per scan, plus any residual evaluations. The masked
 path uses 2,800 pairs before refitting, with four times as many
 unknowns on the finer reconstruction grid.
 
+\FloatBarrier
 \section{Reconstruction on a finer grid}\label{sec:selection}
 
 \subsection{The effect of subpixel resolution}
@@ -1011,9 +1030,11 @@ Eighteen of the 20 choices agree with the shorter path.
 The first two 10-view digits scans at 1\% noise select
 $3\times10^{-5}$ and $10^{-4}$, respectively. Their image errors
 change by $+0.0084$ and $-0.0049$. The median absolute change over
-all 20 scans is $1.3\times10^{-5}$. Selection on hidden rays thus permits an increase
-in image error at the sparse end of
-the design.
+all 20 scans is $1.3\times10^{-5}$. The largest relative gap at a
+selected masked fit falls from 16.6\% for 400 steps per weight
+to 3.41\% along the longer paths. The two changes in image error have
+opposite signs even though the longer path explores smaller penalties
+on both scans.
 
 \section{Discussion and conclusions}\label{sec:discussion}
 
@@ -1035,7 +1056,7 @@ protocol. The extra variables describe the position of an edge inside
 a scoring pixel. Averaging the fitted cells back to the target grid
 retains this benefit while keeping the comparison at a fixed resolution.
 
-For an experimenter the choice between more angles and a finer
+The choice between more angles and a finer
 reconstruction grid depends on acquisition cost. With 1\% noise,
 45 views and a binned 200 grid give errors of 0.0427 and 0.0478.
 Both are smaller than the 180-view point-grid errors with the same
