@@ -2,7 +2,7 @@
 
 [Read PDF](https://teamfan.github.io/undergraduate-modeling-projects/ancient-glass.pdf) · [GitHub](report/main.pdf) · [LaTeX](report/main.tex) · [Problem statement](data/problem_C_2022.pdf) · [Workbook](data/attachment.xlsx)
 
-Can the surface chemistry of a weathered artefact reveal its glass type?
+Weathering alters the oxide concentrations measured on ancient glass. Lead and barium still distinguish the two glass types in this sample.
 This 2023 training project uses [CUMCM 2022, Problem C](https://www.mcm.edu.cn/html_cn/node/388239ded4b057d37b7b8e51e33fe903.html).
 The workbook contains 58 classified artefacts, 69 sampling sites and eight
 unknown objects. Of the 69 sites, 67 meet the oxide-total criterion.

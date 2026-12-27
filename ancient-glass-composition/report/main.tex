@@ -37,7 +37,6 @@
 \AddToHook{cmd/bibitem/before}{\interlinepenalty=10000}
 \begin{document}
 
-%% ================================================================== Summary
 \thispagestyle{empty}
 \begin{center}
 {\LARGE\bfseries Composition Analysis and Classification\\[3pt] of Ancient Glass Artefacts\par}
@@ -52,7 +51,7 @@
 \linespread{1.12}\selectfont
 \setlength{\parskip}{.5em}
 \noindent
-How reliably can the chemistry of a weathered surface identify the glass beneath it? The sample contains 58 classified artefacts, 69 measurements of 14 oxides and eight unknown specimens. We retain the 67 measurements whose totals lie between 85\% and 105\%. Multiple measurements of a single object share a recipe and a burial history. We therefore distinguish descriptions of individual spots from comparisons between artefacts.
+Surface alteration can obscure the chemical signatures used to identify ancient glass. The sample contains 58 classified artefacts, 69 measurements of 14 oxides and eight unknown specimens. We retain the 67 measurements whose totals lie between 85\% and 105\%. Multiple measurements of a single object share a recipe and a burial history. We therefore distinguish descriptions of individual spots from comparisons between artefacts.
 
 Weathering occurs on 28 of 40 lead--barium (Pb--Ba) artefacts and six of 18 high-potassium (high-K) artefacts (Fisher $p=0.011$). All six weathered high-K objects carry decoration B. This coincidence limits how far composition differences can be attributed to weathering alone. Median silica is higher on weathered high-K surfaces (93.5\% versus 65.5\%) and lower on weathered Pb--Ba surfaces (25.0\% versus 54.6\%). With one ordinary-site profile per artefact, the corresponding tests of the full log-ratio composition give $p=0.251$ and $0.062$.
 
@@ -62,16 +61,12 @@ The sum PbO+BaO separates high-K and Pb--Ba glass. Re-estimating the threshold w
 
 Four Ward groups summarise variation in the Pb--Ba compositions. The gap statistic favours a continuum, and no high-K split meets the minimum group size. Among 55 pairwise comparisons, the most persistent contrast is between iron oxide and copper oxide. Across ordinary-site profiles their weathering-adjusted correlations are $0.80$ in high-K and $-0.45$ in Pb--Ba glass.
 
-\medskip
-\noindent\textbf{Keywords:} compositional data; centred log-ratio; stratified exact tests; calibrated weathering correction; Ward clustering; gap statistic; sensitivity analysis
-
 \par\endgroup
 \newpage
 \setcounter{tocdepth}{2}
 \tableofcontents
 \medskip
 
-%% ================================================================== 1
 \section{Introduction}
 
 \paragraph{Archaeological setting.}
@@ -86,16 +81,14 @@ Ancient glass is vulnerable to its burial environment.
 Water and soil exchange ions with the glass surface, so that some components are leached and others are deposited, and the composition measured on a weathered surface can differ greatly from that of the original glass.
 A high-K glass whose potassium has been leached, or a Pb--Ba glass whose silica has been depleted, may then be misjudged, which is why the analysis of composition, the correction for weathering and the identification of glass type have to be treated together.
 
-\paragraph{Questions.}
+\paragraph{Study design.}
 The contest data consist of three sheets.
 Sheet~1 lists 58 artefacts with their decoration (A, B or C), glass type, colour and surface weathering; sheet~2 gives the oxide percentages of the sampling points of these artefacts, where a blank cell means that the oxide was not detected; and sheet~3 gives the compositions and weathering status of eight unclassified artefacts.
 A point is valid if its oxide percentages sum to between 85\% and 105\%.
 
-The first problem asks how surface weathering is related to glass type, decoration and colour, how the composition of each type differs with and without weathering, and what the composition of each weathered point was before weathering.
-The second asks for the rule that separates high-K from Pb--Ba glass, for a division of each type into sub-classes on suitable oxides, and for an analysis of the rationality and sensitivity of that division.
-The third asks for the type of each unclassified artefact together with the sensitivity of the assignment, and the fourth asks for the associations between oxides within each type and for the differences between the types.
+We first examine whether surface weathering varies across artefact groups and estimate the original composition of weathered spots. We then look for a chemical rule that separates the two glass types, assess the evidence for subgroups and apply the rule to the eight unlabelled artefacts. Finally, we compare the associations between oxides in the two types.
 
-\paragraph{Compositional methods.}
+\paragraph{Analysis of relative oxide abundance.}
 Oxide percentages are compositional data: they carry only relative information and are constrained to a constant sum.
 \citet{aitchison1986} showed that the usual statistics of raw percentages are distorted by this constraint, because an increase of one part forces the others to decrease, and he proposed to analyse compositions through log-ratios, which map the simplex onto a Euclidean space in which means, distances and correlations are meaningful.
 The geometry was later formalised, with perturbation as the natural operation for changes of composition \citep{pawlowsky2015}.
@@ -104,10 +97,8 @@ Zeros, which here arise from oxides below the detection limit, have to be replac
 The relevant unit of replication depends on the question. We analyse attributes by exact or conditional tests on artefacts \citep{agresti2002} and use paired sites to assess surface reconstructions. For subgroups, Ward's criterion \citep{ward1963} measures the cost of merging profiles. Silhouettes \citep{rousseeuw1987} compare candidate partitions, the gap statistic \citep{tibshirani2001} asks whether the data support distinct groups, and the adjusted Rand index \citep{hubert1985} quantifies agreement under perturbation.
 
 \paragraph{From sampling sites to artefacts.}
-\Cref{fig:flow} summarises the work.
-After preprocessing, which screens invalid points, replaces non-detects and transforms the compositions to clr coordinates, Problem~1 is solved with exact tests on artefacts, non-parametric comparisons of composition and a calibrated perturbation model of weathering.
-The weathering correction feeds Problem~2, whose type rule and sub-classes are reused in Problem~3, and the corrected log-ratios are the input of the correlation analysis of Problem~4.
-A common sensitivity analysis then varies the detection-limit replacement, the correction model and the regularisation of the classifier.
+The artefact is the unit of analysis for weathering prevalence. Oxide measurements describe individual spots, and we retain the link to the parent artefact in validation (\cref{fig:flow}).
+For Problem~1 we compare surfaces with exact tests and estimate a type-specific shift in log ratios. Problem~2 uses the recorded concentrations for type identification and the adjusted profiles for clustering. In Problem~3 we check the assignments of the eight artefacts against two further classifiers. Problem~4 compares oxide associations after adjustment for weathering.
 
 \begin{figure}[ht]
 \centering
@@ -136,8 +127,8 @@ A common sensitivity analysis then varies the detection-limit replacement, the c
 \caption{Structure of the work.}\label{fig:flow}
 \end{figure}
 
-%% ================================================================== 2
-\section{Sampling assumptions and notation}\label{sec:assumptions}
+\section{Measurement of glass composition}
+\subsection{Assumptions about sampling sites}\label{sec:assumptions}
 
 We distinguish properties specified in the workbook from assumptions about the unobserved composition.
 \begin{enumerate}[label=A\arabic*.,leftmargin=*,itemsep=4pt]
@@ -148,10 +139,9 @@ We distinguish properties specified in the workbook from assumptions about the u
 \item \emph{The type labels of sheet~1 are correct.} They were assigned by archaeologists from chemical and other evidence, and \cref{sec:q2} shows that they are consistent with a simple chemical rule.
 \end{enumerate}
 
-%% ================================================================== 3
-\paragraph{Notation.}\label{sec:notation}
+\paragraph{Notation for oxide compositions.}\label{sec:notation}
 
-The symbols used throughout the paper are listed below; others are defined where they appear.
+A spot contributes one vector of oxide concentrations. We use the reported mass percentages for the lead--barium rule and normalise compositions to a common total for log-ratio analysis.
 
 \begin{center}
 \small
@@ -177,8 +167,7 @@ $r$, $n$ & correlation coefficient, number of points \\
 \end{tabular}
 \end{center}
 
-%% ================================================================== 4
-\section{Data Description and Preprocessing}\label{sec:data}
+\subsection{Preparing oxide measurements for analysis}\label{sec:data}
 
 \paragraph{Sampling units.}
 Sheet~1 contains 18 high-K and 40 Pb--Ba artefacts.
@@ -192,7 +181,7 @@ The data are therefore nested, with points within artefacts, and this nesting de
 The validity rule of the problem removes points 15 and 17, whose totals of 79.5\% and 71.9\% are far below 85\%, and leaves 67 valid points, 18 of high-K and 49 of Pb--Ba glass, of which 35 are unweathered and 32 weathered.
 Valid totals range from 88.41\% to 100.00\%. The measured percentages are used for detection rates and the PbO+BaO rule. Closure gives the relative shares within the measured oxides for the composition comparisons.
 
-\paragraph{Non-detects and log ratios.}
+\paragraph{Log ratios for partially detected compositions.}
 Of the $67\times14$ cells, many are blank, and blanks are frequent for the trace oxides \ox{Na_2O}, \ox{SnO_2} and \ox{SO_2} and for the flux oxides of the other type (\cref{tab:compfull} in the appendix gives the detection rates).
 For log-ratio analysis, undetected oxides are replaced by $\delta=0.005\%$, half the reporting step, and the composition is re-closed; this multiplicative replacement leaves the ratios between detected parts unchanged \citep{martin2003}.
 For a composition $x$ with $D=14$ parts, the centred log-ratio transform and its inverse are
@@ -207,12 +196,11 @@ The practical consequence is large.
 Within Pb--Ba glass, for example, the raw percentages of \ox{SiO_2} and PbO have a correlation of $-0.74$, which mostly expresses the fact that two major parts of a closed sum must trade off, whereas their clr coordinates have a correlation of $+0.61$ and their log-ratio has the smallest variance of all pairs (\cref{sec:q4}).
 Statements about associations and distances are therefore made in clr coordinates throughout, and raw percentages are used only where a rule must be read directly from a measurement.
 
-%% ================================================================== 5
-\section{Weathering and composition (Problem 1)}\label{sec:q1}
+\section{Compositional differences by weathering status}\label{sec:q1}
 
-\subsection{Association of Weathering with Type, Decoration and Colour}
+\subsection{Surface weathering across artefact groups}
 
-\paragraph{Test statistic.}
+\paragraph{Exact tests for categorical variables.}
 Weathering status, type, decoration and colour are attributes of artefacts, so the association analysis uses the 58 artefacts of sheet~1 and not the 67 points, which would count some artefacts twice.
 For each attribute we form the contingency table of attribute level against weathering and measure association with the Pearson statistic $\chi^2=\sum_{ij}(O_{ij}-E_{ij})^2/E_{ij}$ and with Cram\'er's $V=\sqrt{\chi^2/(n(\min(r,c)-1))}$.
 The asymptotic $\chi^2$ distribution is unreliable here, because a third of the expected counts of the decoration table and three quarters of those of the colour table are below five.
@@ -222,7 +210,7 @@ Because decoration B occurs only on high-K glass and the types weather at differ
 We therefore repeat the tests within each type and combine the strata in a stratified permutation test whose statistic is the sum of the within-type $\chi^2$ values and whose permutations exchange weathering labels only within a type.
 This test asks whether decoration or colour is related to weathering once type is held fixed.
 
-\paragraph{Observed contrasts.}
+\paragraph{Differences between groups.}
 \Cref{tab:assoc} shows the pooled results.
 Weathering is associated with type: 28 of 40 Pb--Ba artefacts (70\%) but only 6 of 18 high-K artefacts (33\%) are weathered, so the odds of weathering are 4.7 times higher for Pb--Ba glass (Fisher $p=0.011$, $V=0.34$).
 In the pooled table neither decoration ($p=0.10$) nor colour ($p=0.59$) is significantly associated with weathering.
@@ -261,15 +249,15 @@ The association between decoration B and weathering cannot be interpreted causal
 Decoration B may mark a production batch, a burial context or a find site, any of which could explain why these six artefacts are weathered, and since decoration B is never unweathered, the data cannot separate its effect from that of weathering itself.
 This confounding matters again in \cref{sec:pred}, because the weathering effect of high-K glass is estimated by comparing decoration-B artefacts with the others.
 
-\subsection{Statistical Regularities of Composition}
+\subsection{Oxide distributions within each glass type}
 
-\paragraph{Test statistic.}
+\paragraph{Comparisons at individual sites.}
 The composition question concerns sampling points, since each point is a measurement of a surface.
 For the point-level description, we compare weathered and unweathered sites within each type by two-sided Mann--Whitney statistics and adjust the 14 nominal $p$-values with Holm's method \citep{holm1979}. The resulting screen gives repeated sites the same weight as sites from different artefacts.
 Because many oxides are skewed or partly undetected, we summarise them by medians and detection rates.
 As a multivariate complement, we compare the clr centres of unweathered and weathered points by the squared distance $\lVert\mu_{u,t}-\mu_{w,t}\rVert^2$ and assess it with 10{,}000 permutations of the weathering labels within the type.
 
-\paragraph{Observed contrasts.}
+\paragraph{Differences in oxide abundance.}
 \Cref{tab:comp} and \cref{fig:box} show that weathering acts in opposite directions in the two types.
 For high-K glass the weathered group has lower median \ox{K_2O} (0.67\% versus 9.83\%) and \ox{Al_2O_3} (1.72\% versus 6.19\%). CaO, MgO and \ox{Fe_2O_3} are also lower. Median \ox{SiO_2} reaches 93.5\% on weathered surfaces, compared with 65.5\% at unweathered sites.
 This is the pattern expected from the leaching of alkali ions, which leaves a silica-rich layer behind.
@@ -308,9 +296,9 @@ Pointwise permutation gives centre distances of 3.92 in high-K glass ($p=0.188$)
 
 There are 16 high-K profiles, six weathered. Among the $\binom{16}{6}=8{,}008$ possible assignments the observed distance of 3.79 gives $p=0.251$. Of 33 Pb--Ba profiles, 21 are weathered. For a distance of 3.23 the test gives $p=0.0623$ from 50{,}000 permutations, counting the observed arrangement once in numerator and denominator. The change reflects both the sampling unit and the exclusion of deliberately selected spots. The univariate medians describe the surfaces well, but evidence for a full-composition difference between objects is weaker.
 
-\subsection{Prediction of the Pre-Weathering Composition}\label{sec:pred}
+\subsection{Estimation of the composition before weathering}\label{sec:pred}
 
-\paragraph{Perturbation Model of Weathering.}
+\paragraph{A model for chemical alteration.}
 Assumption~A3 states that a weathered composition $w$ of type $t$ and its unweathered state $u$ are related by
 \begin{equation}\label{eq:model}
 \clr(w) = \clr(u) - \Delta_t + e, \qquad \mathbb{E}[e]=0,\quad \operatorname{Cov}(e)=\Sigma_{e,t},\quad e\perp u,
@@ -339,7 +327,7 @@ If $s^2_{w,t,j}=0$, the term multiplying the gain vanishes on the fitted sample 
 A gain of one reproduces the plain shift, whereas a small gain indicates that the weathered value of a part varies much more than the unweathered value and therefore says little about it, so that the prediction is drawn towards the unweathered mean.
 We use \cref{eq:gain} to describe shrinkage. The 90\% percentile intervals from 1{,}000 resamples of sites within type and status describe the variability of the fitted shifts for fixed measurements. They exclude individual weathering deviations. For the median-shift alternative we also resample whole artefacts within each type, keeping all their sites together. The 2{,}500 draws containing both statuses give an object-level sensitivity interval for each oxide at all 32 sites.
 
-\paragraph{Estimated Weathering Effect.}
+\paragraph{Estimation of the mean shift.}
 The estimated shifts reverse the regularities of \cref{tab:comp}.
 For high-K glass the largest components of $\hat\Delta$ are $+2.14$ for \ox{K_2O}, $+1.55$ for MgO and $-1.76$ for \ox{SiO_2}, so that undoing weathering multiplies potassium by about $e^{2.14}\approx 8.5$ relative to the geometric mean of the composition and divides silica by about 5.8.
 For Pb--Ba glass the largest components are $-2.48$ for \ox{P_2O_5}, $-1.06$ for CaO and $+1.00$ for \ox{SiO_2}.
@@ -356,14 +344,14 @@ The weathered Pb--Ba points lie on one side of the unweathered cloud, and the co
 \caption{Weathered points before (filled squares) and after (open squares) the clr shift of \cref{eq:shift}, together with the unweathered points, on the first two principal components of the clr coordinates of each type: a) high-K, b) Pb--Ba.}\label{fig:clrcorr}
 \end{figure}
 
-\paragraph{Predicted Compositions.}
+\paragraph{Predicted compositions.}
 \Cref{tab:pred} in the appendix lists the predicted pre-weathering composition of all 32 weathered points.
 For the Pb--Ba point 02, for example, the prediction is \ox{SiO_2} 63.0\% (90\% interval 57.5--68.2\%) and PbO 21.3\% (17.4--25.3\%), against measured values of 36.3\% and 47.4\% on the weathered surface.
 For the high-K point 07 it is \ox{SiO_2} 79.8\% (68.0--86.0\%) with \ox{K_2O} 0.48\% (0.03--9.05\%): potassium was not detected on this surface, so the model can only say that it was low and very uncertain.
 The intervals of high-K glass are generally wide, which reflects the six weathered points from which its correction is estimated.
 Four high-K points retain 0.6--1.0\% \ox{K_2O}. Their predicted concentrations of 16--22\% exceed the maximum of 14.5\% measured on unweathered high-K glass. These extrapolations suggest potassium-rich glass, but the data give little guidance on the original concentration above 14.5\%.
 
-\subsection{Model Testing}
+\subsection{Validation on paired spots from the same artefact}
 On artefacts 49 and 50, an unweathered spot supplies a within-object reference. Spatial heterogeneity can also contribute to the discrepancy between spots.
 We re-estimate every correction without the artefact concerned, predict its unweathered composition from its weathered point and compare the prediction with the measured unweathered spot by the mean absolute error (MAE) over the major oxides \ox{SiO_2}, CaO, \ox{Al_2O_3}, CuO, PbO, BaO and \ox{P_2O_5}.
 We compare these estimates with a coordinatewise median shift in clr space and an additive shift in percentages. A separate descriptive check counts predicted values in the observed unweathered range after closing both reference and predicted compositions to 100\%. We use the same seven oxides for both checks.
@@ -405,12 +393,11 @@ The cosines between the observed differences and $-\hat\Delta_{\text{Pb--Ba}}$ a
 In 13 dimensions, 95\% of random directions have a cosine below 0.53 in absolute value, so the individual weathering paths are only loosely aligned with the average direction.
 Any model based on an average weathering path therefore has limited information about the direction of change on a particular object.
 
-%% ================================================================== 6
-\section{Type classification and subgroups (Problem 2)}\label{sec:q2}
+\section{Identifying glass types from oxide measurements}\label{sec:q2}
 
-\subsection{Classification Rule}
+\subsection{A classification rule based on lead and barium}
 
-\paragraph{Separability of Single Oxides.}
+\paragraph{Separation by individual oxides.}
 A classification rule should be simple, chemically meaningful and valid for weathered as well as unweathered glass.
 Since the two types are defined by their flux, we first examine the raw percentage of each oxide and of the sum PbO+BaO, and measure how well a single threshold separates the 67 valid points.
 For a variable with high-K range $[a_1,a_2]$ and Pb--Ba range $[b_1,b_2]$, the gap $b_1-a_2$ is positive if and only if the variable separates the types without error, and its size is the margin of the rule.
@@ -438,18 +425,18 @@ The sum PbO+BaO is at most 4.27\% on every high-K point and at least 14.34\% on 
 BaO fails because three weathered Pb--Ba points have lost their barium, and \ox{K_2O} fails because potassium is not detected on two weathered high-K points and on the unweathered point 21, which is the reason why the defining flux of high-K glass cannot serve as a rule.
 Placing the threshold in the middle of the gap gives the rule
 \begin{equation}\label{eq:rule}
-\text{type}(x)=\begin{cases}\text{Pb--Ba}, & x_{\mathrm{PbO}}+x_{\mathrm{BaO}} > 9.305\%,\\ \text{high-K}, & \text{otherwise},\end{cases}
+\text{type}(a)=\begin{cases}\text{Pb--Ba}, & a_{\mathrm{PbO}}+a_{\mathrm{BaO}} > 9.305\%,\\ \text{high-K}, & \text{otherwise},\end{cases}
 \end{equation}
-where the unrounded midpoint is $9.305\%$. A separate estimate of this midpoint for each of 56 training folds excludes all sites of one artefact. Fitted thresholds range from 8.655\% to 11.550\%. The smallest signed distance of a held-out value to its fold threshold is 2.790 percentage points, and all 67 points lie on the correct side. This comparison fixes the chemical feature PbO+BaO in advance of fitting each threshold.
+where $a$ denotes the recorded percentages before normalisation, with zeros for non-detects. A separate estimate of this midpoint for each of 56 training folds excludes all sites of one artefact. Fitted thresholds range from 8.655\% to 11.550\%. The smallest signed distance of a held-out value to its fold threshold is 2.790 percentage points, and all 67 points lie on the correct side. This comparison fixes the chemical feature PbO+BaO in advance of fitting each threshold.
 
-\paragraph{Multivariate Confirmation.}
+\paragraph{Comparison with multivariate classifiers.}
 To check that the rule does not overlook information in the other oxides, we fit three classifiers and validate them by leave-one-artefact-out cross-validation, in which all points of one artefact are removed together, the model is fitted to the rest and the removed points are predicted.
 A classification tree of depth two \citep{breiman1984} on the raw percentages places its first split at PbO $\le 5.46\%$, inside the gap of \cref{tab:sep}, and classifies all 67 points correctly in validation.
 A random forest of 500 trees \citep{breiman2001} also classifies all points correctly, and its impurity importances rank PbO (0.31), BaO (0.19), \ox{SiO_2} (0.13), \ox{K_2O} (0.11) and SrO (0.10) highest.
 An $\ell_2$-regularised logistic regression on the 14 clr coordinates, finally, classifies 66 of 67 points correctly; its largest coefficients are $+1.20$ for clr(PbO), $+0.43$ for clr(SrO) and $-0.42$ for clr(CuO), and its only error is point 21, the high-K point without detected \ox{K_2O}, whose PbO+BaO of 2.97\% is nevertheless clearly classified by the rule.
 All three methods therefore point to lead as the decisive variable, and the rule \cref{eq:rule} is as accurate as the more complex models while being directly interpretable.
 
-\subsection{Ward clustering and chemical profiles}
+\subsection{Chemical profiles from Ward clustering}
 To compare recipes and raw materials within type $t$, we cluster the clr coordinates after adding the common weathering shift $\hat\Delta_t$ to each weathered point. Unweathered points retain their measured coordinates.
 A common shift preserves within-status differences between points. Calibrating each coordinate would contract some of those differences before clustering.
 For each type, six oxides that carry its chemical variation are used: \ox{K_2O}, CaO, \ox{Al_2O_3}, \ox{Fe_2O_3}, CuO and \ox{SiO_2} for high-K glass, and PbO, BaO, \ox{SiO_2}, CuO, \ox{P_2O_5} and \ox{Al_2O_3} for Pb--Ba glass; the coordinates are standardised to unit variance so that each oxide has equal weight.
@@ -507,7 +494,7 @@ The best unconstrained partition, with a silhouette of 0.48 at $k=2$, separates 
 \caption{Sub-classes from Ward clustering on the first two principal components of the standardised, weathering-corrected clr coordinates: a) high-K, b) Pb--Ba.}\label{fig:sub}
 \end{figure}
 
-\subsection{Evidence for discrete groups}
+\subsection{Evidence for distinct subgroups}
 A division is rational if it does not depend on the particular algorithm and if the data contain a structure that it describes.
 For the first point, we compare the Ward partition with four alternatives at the same $k$ by the adjusted Rand index \citep{hubert1985}, which is 1 for identical partitions and close to 0 for unrelated ones (\cref{tab:rat}).
 k-means reproduces the Ward partition exactly in both types and complete linkage almost exactly (ARI 0.95 for Pb--Ba glass), whereas average linkage and a Gaussian mixture with diagonal covariances split off single points and agree less.
@@ -546,10 +533,9 @@ Without weathering correction the partition changes substantially (ARI 0.40), so
 The best high-K split has a bootstrap 10th-percentile ARI of 0, which confirms that it is not reproducible.
 Further sensitivities, to the detection-limit replacement and to the correction model, are reported in \cref{sec:sens}.
 
-%% ================================================================== 7
-\section{Identification of unknown artefacts (Problem 3)}\label{sec:q3}
+\section{Classification of the eight unlabelled artefacts}\label{sec:q3}
 
-\paragraph{Three type assignments.}
+\paragraph{Classification methods.}
 The eight unclassified artefacts are identified with three methods of increasing complexity.
 The first is the rule \cref{eq:rule}.
 The second is the logistic model of \cref{sec:q2}, fitted to all 67 valid points, which gives a probability of Pb--Ba glass.
@@ -559,7 +545,7 @@ The third method uses all oxides and the weathering status, so it tests the assi
 Artefacts assigned to Pb--Ba glass are also placed in a sub-class.
 Their weathering-corrected clr coordinates of the six Pb--Ba oxides are standardised with the means and standard deviations of the labelled Pb--Ba points, and the artefact is assigned to the nearest sub-class centre; the ratio of the distances to the nearest and the second-nearest centre measures how clear the assignment is, a ratio near one meaning that the artefact lies between two sub-classes.
 
-\paragraph{Assignments.}
+\paragraph{Predicted glass types.}
 \Cref{tab:unk} shows that the three methods agree on every artefact: A1, A6 and A7 are high-K glass and A2, A3, A4, A5 and A8 are Pb--Ba glass.
 The Aitchison distances are clear-cut for all artefacts except A5, whose distance to the Pb--Ba centre (7.77) is not much smaller than that to the high-K centre (9.75).
 A5 is also the least certain case of the other methods.
@@ -596,8 +582,7 @@ The logistic decision stays unchanged in all 2{,}000 perturbations per object an
 The sub-class assignments are almost as stable: the same perturbations at $\varepsilon=5$, 10 and 20\% leave them unchanged in all cases except for A5 at 20\%, which keeps its sub-class in 99.8\% of the perturbations.
 \Cref{sec:sens} shows, finally, that the type assignments are identical for every detection-limit replacement and every regularisation strength that we examined.
 
-%% ================================================================== 8
-\section{Oxide associations (Problem 4)}\label{sec:q4}
+\section{Oxide associations within each glass type}\label{sec:q4}
 
 \paragraph{Log-ratio contrasts.}
 Associations between the parts of a composition can be measured in two complementary ways in log-ratio geometry.
@@ -647,11 +632,20 @@ The iron--copper contrast persists. The two correlations are $0.797$ and $-0.447
 \caption{Pearson correlations of the weathering-corrected clr coordinates of the 11 oxides detected in at least half of the points: a) high-K, b) Pb--Ba, c) difference a$-$b.}\label{fig:corr}
 \end{figure}
 
-%% ================================================================== 9
-\section{Sensitivity Analysis}\label{sec:sens}
+\section{Sensitivity of the inferred glass profiles}\label{sec:sens}
 
-The models contain three choices that are not dictated by the data: the replacement value $\delta$ for undetected oxides, the estimator of the weathering correction and the regularisation strength $C$ of the logistic model.
-We repeat the main computations for $\delta\in\{0.001,0.0025,0.005,0.01,0.02\}\%$, for the clr median shift in place of the mean shift and for $C$ from 0.01 to 100, and summarise the results in \cref{tab:sens}.
+We vary the value $\delta$ assigned to an undetected oxide, the estimator of the weathering shift and the inverse regularisation strength $C$ of the logistic model (\cref{tab:sens}). Each row changes one setting at a time.
+
+For a given site let $m_j=1$ if oxide $j$ is undetected and $m_j=0$ otherwise, with $\bar m=D^{-1}\sum_j m_j$. Write $z(\delta)$ for the clr vector after replacement. Changing the replacement to $\delta'$ adds $m_j\log(\delta'/\delta)$ to the unnormalised log concentration. The common factor from closure cancels in \cref{eq:clr}, so
+\[
+  z_j(\delta')-z_j(\delta)=(m_j-\bar m)\log(\delta'/\delta).
+\]
+If $r=\sum_j m_j$ oxides are undetected, the size of the displacement is
+\[
+ \lVert z(\delta')-z(\delta)\rVert_2
+ = \sqrt{r(1-r/D)}\,\bigl|\log(\delta'/\delta)\bigr|.
+\]
+For the 14 oxides in this study the displacement is greatest at seven non-detects. Two sites with the same pattern of non-detects move by the same vector. Their Aitchison distance is therefore unchanged before weathering adjustment. Different patterns can alter distances even when every measured concentration stays fixed. The threshold in \cref{eq:rule} uses the original readings and is independent of $\delta$.
 
 \begin{table}[ht]
 \centering
@@ -677,16 +671,15 @@ $C=100$ & -- & -- & 0.985 & unchanged & -- & -- & -- \\
 \end{tabular}
 \end{table}
 
-The type assignments are insensitive to all three choices.
-The leave-one-artefact-out accuracy is 98.5\% for every $\delta$ and for $C\ge0.1$, and only the strongest regularisation, $C=0.01$, which shrinks all coefficients towards zero, adds two errors; the eight unknown artefacts receive the same types in every setting, and the logistic probability of the least certain artefact, A5, stays between 0.93 and 0.96 across $\delta$ and between 0.79 and 0.99 across $C$.
-The weathering correction is also robust: the MAE of the calibrated shift on the paired artefacts varies by less than 0.3 percentage points across a twenty-fold range of $\delta$, while that of the plain shift varies from 3.5 to 3.9 for artefact 49 and from 4.9 to 6.8 for artefact 50, a further advantage of the calibration.
+The eight assignments remain the same in every fit. For A5, the least certain case, the fitted probability of Pb--Ba glass ranges from 0.93 to 0.96 across $\delta$ and from 0.79 to 0.99 across $C$. Leaving one artefact out at a time gives 66 correct site predictions out of 67 for each $\delta$ at $C=1$. The strongest penalty ($C=0.01$) produces two additional errors.
 
-The sub-classes and the associations are more sensitive.
-For $\delta\le0.005\%$ the Pb--Ba partition at $k=4$ is identical to the reference, but larger replacement values change it (ARI 0.81 at 0.01\% and 0.43 at 0.02\%), and the silhouette-selected number of sub-classes varies between three and five; the median shift gives almost the same partition (ARI 0.95) but prefers five sub-classes.
-These results agree with the weak cluster structure found by the gap statistic: when the data form a continuum, small changes in the geometry move the boundaries and the preferred number of groups.
+Across the twenty-fold range of $\delta$, the calibrated shift changes the mean absolute error by less than 0.3 percentage points on each paired artefact. With a plain shift the error ranges from 3.5 to 3.9 points on artefact 49 and from 4.9 to 6.8 on artefact 50.
+
+The number of groups and the membership of a fixed number of groups respond differently to replacement. At $\delta=0.001\%$ the silhouette favours five groups, yet cutting the same tree at four gives exactly the reference partition. At $0.02\%$ it favours three groups and the four-group partition has an adjusted Rand index of 0.43. The median shift gives an index of 0.95 at four groups. These changes are consistent with the weak separation found by the gap statistic.
+
 The site screen flags between two and four type differences. \ox{Fe_2O_3}--CuO and \ox{SiO_2}--\ox{Fe_2O_3} recur at every replacement level. The latter is sensitive to how sites are grouped within artefacts.
 
-\section{Interpretation and conclusions}\label{sec:evaluation}
+\section{Discussion}\label{sec:evaluation}
 
 \paragraph{Identification.}
 PbO+BaO gives the clearest decision for this collection. The minimum held-out margin of 2.79 percentage points gives an observed separation even after refitting the cutoff. The agreement with the supplied labels is partly related to their construction, since archaeologists used chemistry alongside other evidence. An external collection from another period would test whether the same rule transfers. Among the unknowns, A1, A6 and A7 lack the lead--barium signature. A2, A3, A4, A5 and A8 fall on the Pb--Ba side. A second assay would be particularly useful for A5, where the threshold is most sensitive to measurement error.
@@ -699,6 +692,7 @@ The four Ward groups describe differences in barium, copper and impurities acros
 
 \begingroup
 \small
+\setlength{\bibsep}{2pt plus 1pt}
 \begin{thebibliography}{99}
 \bibitem[Agresti(2002)]{agresti2002} A.~Agresti. \emph{Categorical Data Analysis}. Wiley, Hoboken, 2nd edition, 2002.
 \bibitem[Aitchison(1986)]{aitchison1986} J.~Aitchison. \emph{The Statistical Analysis of Compositional Data}. Chapman and Hall, London, 1986.
@@ -718,10 +712,9 @@ The four Ward groups describe differences in barium, copper and impurities acros
 \end{thebibliography}
 \endgroup
 
-%% ================================================================== Appendices
 \appendix
-\section{Composition statistics and fitted profiles}
-The first table gives medians before closure. A zero median and a positive detection rate can occur together if fewer than half the sites register a detectable amount. The last two columns for each type compare the weathered sites with the unweathered group at the level of sampling points.
+\section{Estimated oxide profiles by glass type}
+The first table gives medians before closure. A zero median and a positive detection rate can occur together if fewer than half the sites register a detectable amount. The $p$-value for each type compares weathered and unweathered sites at the level of sampling points.
 
 \begin{table}[H]
 \centering
