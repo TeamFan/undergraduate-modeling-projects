@@ -24,12 +24,12 @@ def optimise(m,worlds,ids,question,demand,objective):
     rows = []
     best = None
     options = ('ABC',) if objective=='volume' else ('ACB','CAB','ABC','BAC','BCA','CBA')
-    lb = lower_bound(m,worlds[0],ids,miss,demand,objective)
+    lb,slope = lower_bound(m,worlds[0],ids,miss,demand,objective)
     for classes,criterion in product(options,('stable','capacity')):
         order = priority(m,ids,classes,criterion)
         x,stats = reserve(m,order,worlds,demand,miss,objective)
         row = dict(question=question,objective=objective,production=demand,
-                   classes=classes,tie=criterion,lower=lb,**stats)
+                   classes=classes,tie=criterion,lower=lb,slope=slope,**stats)
         row['selected'] = False
         rows.append(row)
         key = (stats[objective],stats['volume'],stats['cost'])

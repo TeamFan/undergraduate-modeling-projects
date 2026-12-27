@@ -348,11 +348,14 @@ The fleet limit is enforced on actual shipments as well as on the advance reserv
 A zero loss entry in the contest data denotes an idle carrier.
 I estimate carrier $k$'s loss rate $\ell_k$ from its active weeks (\cref{tab:carriers}).
 To minimise $\sum_{i,k}\ell_k f_{ikt}$ for a given load, fill the carriers in order of increasing $\ell_k$.
-Moving any positive amount from a higher-rate carrier to unused space on a lower-rate carrier decreases expected raw loss in this model.
+Transferring a unit from a higher-rate carrier to spare space on a lower-rate carrier reduces the fitted loss by the difference in rates.
 Ties among allocations with the same carrier totals can be broken by placing A first, then B and C.
 Swapping equal raw quantities of materials $g,h$ between two carriers saves
 $(\ell_{\rm high}-\ell_{\rm low})(1/\alpha_g-1/\alpha_h)$ units of product per unit swapped when the more productive material $g$ moves to the lower-rate carrier.
-This also minimises the estimated loss in product units.
+The exchange also minimises product loss at the fitted rates.
+These rates give conditional expected losses when carrier performance is independent of the shipments presented for loading.
+In the calendar simulation the shipment sizes can convey information about carrier losses.
+I keep the dispatch rule fixed there and measure its performance on those joint draws.
 
 Within each material, a subset-sum search tries to fill the remaining carrier space with complete integer consignments.
 If no such subset exists, a largest-first fill splits at most one consignment at that boundary.
@@ -473,7 +476,7 @@ For a fixed plan $x$ and panel $a$, write
  V_a(x)=\frac1N\sum_s\sum_{i,t}Y_{its}(x_{it}).
 \]
 These are sample mean purchase expenditure and volume dispatched in 24 weeks.
-The cost policy minimises $\max_a C_a$, with lower $\max_a V_a$ breaking ties.
+Within the schedules searched below, the cost policy minimises $\max_a C_a$, with lower $\max_a V_a$ breaking ties.
 For the material preference policy I place A before B and B before C and minimise $\max_a V_a$, breaking ties on expenditure.
 The volume objective rewards A's higher output per cubic metre.
 A full-pool cost comparison uses exactly the same suppliers and service threshold as the volume policy.
@@ -495,10 +498,11 @@ The 100-unit spacing limits the search cost.
 I consider $\nu\in\{0.25,0.5,0.75,1,1.5\}$ and multiples of four in $0\le h\le2J$.
 For each pair, a larger integer $b$ reduces every order weakly.
 Both objective components and receipts are nondecreasing in each order.
-Bisection therefore finds the least expensive feasible member by taking the largest feasible $b$ up to saturation.
+For each $(\nu,h)$ and priority order, bisection finds a minimiser of the chosen objective by taking the largest feasible $b$ up to saturation.
 After selecting a profile, a backward pass increases each $j_t$ as far as feasibility and $j_t\le j_{t+1}$ permit, taking $j_{25}=J$.
 Each step tests every prefix of every path.
-This final pass removes any further one-coordinate reduction on the grid, since later reductions in other orders can only tighten feasibility.
+Any further single-week cut on that grid would now violate the ordering of adjacent levels or the service constraint.
+A simultaneous reallocation across weeks or suppliers could still improve the plan.
 
 The design search budgets 174 failures per panel for the minimum portfolio and 122 for the larger portfolios, below the selection allowance of 204.
 The full-order headroom of the small portfolio limits the extra protection available in its opening week.
@@ -506,34 +510,53 @@ The wider portfolios can target approximately 97\% service at design time.
 These margins absorb part of the sampling variation.
 The formal comparison uses new paths in \cref{sec:service}.
 
-\paragraph{A lower bound for arbitrary fixed orders.}
-Let $m$ be the permitted number of failures, $\bar R_{it}$ the mean pooled ratio across the design paths and $R^+_{it}$ the mean of its largest $N-m$ observations.
-Every feasible fixed plan has at least $N-m$ successful pooled paths.
-Averaging gross terminal supply over such a subset, and allowing a different best subset for every supplier-week, yields
+\paragraph{A lower bound for fixed orders.}
+To assess how much a different schedule could save, consider withdrawing orders from the full portfolio on the pooled paths.
+Write $d_{it}=K_i-x_{it}$ and $R_{its}$ for the delivery ratio.
+On path $s$, week $t$, let $Q_{gts}$ denote the cumulative load through material $g$ at full orders, as in \eqref{eq:net}.
+Let $w_g$ be the three positive coefficients in that equation.
+For $0<\eta\le1$ define
 \[
-   \sum_{i,t}\frac{R^+_{it}}{\alpha_{g_i}}x_{it}\ge24D .
+ e_{gts}(\eta)=\max_{0\le q\le Q_{gts}}\{h_{ts}(q)-\eta q\},\qquad
+ U_s(\eta)=\sum_{g,t} w_g\bigl[\eta Q_{gts}+e_{gts}(\eta)\bigr].
 \]
-Minimising $\sum_{i,t}c_i\bar R_{it} x_{it}$ over this constraint and $0\le x_{it}\le K_i$ gives a continuous lower bound.
-Take $c_i=p_{g_i}$ for cost or $c_i=1$ for volume.
-The relaxation drops losses, integrality, earlier prefixes, material priorities and the other panels.
-It is solved by filling the lowest ratios $c_i\bar R_{it}\alpha_{g_i}/R^+_{it}$ first, ignoring zero-output entries.
-The maximum across panels dominates the pooled objective, which proves the bound.
-\Cref{tab:bounds} quantifies the remaining uncertainty in the schedule search.
-The bound for the minimum portfolio holds for its selected membership.
+The maximum occurs at zero, a carrier boundary or $Q_{gts}$ because $h_{ts}$ is piecewise linear.
+Reducing an order shrinks every prefix containing its material.
+The corresponding weights sum to $1/\alpha_{g_i}$, so cumulative net receipts on path $s$ are at most
+\[
+ U_s(\eta)-\eta\sum_{i,t} R_{its}d_{it}/\alpha_{g_i}.
+\]
+Every feasible plan has a common set of $N-m$ successful pooled paths, where $m$ is the failure budget.
+On each of them the terminal stock condition requires receipts of at least $HD$.
+Let $U^+(\eta)$ be the mean of the largest $N-m$ values of $U_s(\eta)$, and $R^-_{it}$ the mean of the smallest $N-m$ ratios for that supplier and week.
+Averaging the inequality over the successful set and bounding each mean separately gives
+\begin{equation}\label{eq:withdrawals}
+ \sum_{i,t} R^-_{it}d_{it}/\alpha_{g_i}\le
+ \min_{\eta\in\{0.950,0.951,\ldots,1\}}
+ \frac{U^+(\eta)-HD}{\eta}.
+\end{equation}
+
+The pooled objective is $\sum_{i,t}c_i\bar R_{it}(K_i-d_{it})$, where $\bar R_{it}$ is the mean over all paths and $c_i=p_{g_i}$ for expenditure or $1$ for volume.
+Maximising savings over \eqref{eq:withdrawals} and $0\le d_{it}\le K_i$ is a fractional knapsack problem.
+Withdraw the zero-weight lots first, then proceed in decreasing order of $c_i\bar R_{it}\alpha_{g_i}/R^-_{it}$.
+Exchanging equal amounts of the budget between two lots proves that this order maximises savings.
+Subtracting these savings from the full pooled objective gives a lower bound on the worst-panel optimum for the same supplier pool.
+It allows fractional orders, omits intermediate stock constraints and uses only one panel.
+For the selected 18 suppliers the schedule costs 5.13\% above the lower bound, which allows different material priorities (\cref{tab:bounds}).
 
 \begin{table}[htbp]
 \centering
-\caption{Fixed-order objectives on the three design panels. The last column is the excess above the relaxation divided by that lower bound. Units are purchase-price equivalents of C for cost and cubic metres for volume.}\label{tab:bounds}
+\caption{Fixed-order objectives on the design panels. The slope $\eta$ minimises the withdrawal budget. Excess is measured relative to the lower bound. Costs are in C-price units and volumes in cubic metres.}\label{tab:bounds}
 \small
-\begin{tabular}{llrrr}
+\begin{tabular}{llrrrr}
 \toprule
-Decision & Objective & Lower bound & Schedule & Excess \\
+Decision & Objective & $\eta$ & Lower bound & Schedule & Excess \\
 \midrule
-Minimum portfolio & cost & 479{,}969 & 513{,}196 & 6.92\% \\
-Material preference & volume & 422{,}780 & 447{,}526 & 5.85\% \\
-All suppliers & cost & 478{,}315 & 505{,}139 & 5.61\% \\
-Expansion & cost & 646{,}826 & 678{,}937 & 4.96\% \\
-Repeated runs & cost & 493{,}800 & 512{,}356 & 3.76\% \\
+Minimum portfolio & cost & 0.985 & 488{,}149 & 513{,}196 & 5.13\% \\
+Material preference & volume & 0.993 & 430{,}084 & 447{,}526 & 4.06\% \\
+Full pool & cost & 0.993 & 484{,}804 & 505{,}139 & 4.19\% \\
+Expansion & cost & 0.982 & 658{,}262 & 678{,}937 & 3.14\% \\
+Repeated runs & cost & 0.984 & 502{,}385 & 512{,}356 & 1.98\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -562,7 +585,8 @@ With surplus $B_{t-1}=I_{t-1}-2D$, the decision is
 with $v_t=K$ when the set is empty.
 This rule sees only past receipts.
 A high closing stock offsets part of the next order, while a short delivery triggers a larger release.
-The target concerns expected output, so the realised stock can cross the reserve level even if the target is met in expectation.
+The rule targets output evaluated at the mean shipments. Carrier boundaries make this a piecewise linear function of shipment sizes, so its value at the mean can differ from expected output.
+A low realisation can still draw the stock below the reserve.
 
 I evaluate $\beta=0,0.01,\ldots,0.50$ on the design panels and minimise the same worst-panel objective among rules meeting each failure budget.
 The chosen buffers are 13\% of one week's demand for the 18 suppliers, 19\% for the material preference plan and 16\% for expansion.
@@ -653,7 +677,21 @@ The 102{,}400 paths per law share random inputs across policies and use separate
 The empirical service probability is the proportion of paths with no end-of-week reserve breach.
 Pointwise 95\% Wilson intervals quantify simulation error for a fitted law.
 The comparison of two policies uses the mean within-path difference and its standard error across paths.
-Uncertainty about supplier capacity, the conditional delivery law and future procurement terms remains outside these intervals.
+Uncertainty in the estimated capacity and future delivery law requires separate sensitivity tests.
+
+\paragraph{Simultaneous service bounds.}
+The evaluation covers 14 plans or stresses per law, plus three outage cases per law with extra opening stock.
+For each of the 51 probabilities, let $a$ be its observed success rate on $n=102{,}400$ paths.
+For $a>0$ I use the lower limit $b\in(0,a)$ satisfying
+\[
+ n\left[a\log\frac{a}{b}+(1-a)\log\frac{1-a}{1-b}\right]=\log(51/0.05),
+\]
+with $0\log0=0$ and $b=0$ when $a=0$.
+For a true rate $p<a$, applying Markov's inequality to the exponential of the binomial count gives
+$\Pr_p(\widehat p\ge a)\le\inf_{u>0}e^{-una}(1-p+pe^u)^n$.
+Minimising in $u$ gives the exponential of the negative left side with $p$ in place of $b$.
+Thus each lower limit exceeds its true rate with probability at most $0.05/51$.
+A union bound gives 95\% simultaneous coverage conditional on the fitted laws, even when policies share draws.
 
 \begin{table}[htbp]
 \centering
@@ -679,7 +717,8 @@ Two-run capacity, fixed & 29{,}000 & 96.79 & 100.00 & 96.84 \\
 \end{table}
 The minimum-portfolio schedule reserves $453{,}616\units$ over 24 weeks.
 Service is 95.92\% for pooled ratios, 95.70\% for the size model and 96.06\% for the calendar blocks (\cref{tab:service}).
-The interval for the lowest estimate is 95.57--95.82\%.
+The pointwise Wilson interval for the lowest estimate is 95.57--95.82\%.
+The smallest simultaneous lower limit is 95.46\% for the fixed schedule and 95.13\% for its feedback counterpart, both above the 95\% service target.
 Transport losses account for 0.57--0.60\% of realised volume across these laws.
 For comparison, randomly permuting the carrier names on any feasible set of reservations preserves every load limit.
 Its expected loss under the carrier means equals their simple average, 1.39\%, since all capacities are equal.

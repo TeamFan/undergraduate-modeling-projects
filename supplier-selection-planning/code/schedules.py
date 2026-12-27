@@ -3,7 +3,7 @@ from itertools import product
 
 import numpy as np
 from contracts import at_capacity,quantity
-from deliveries import ALPHA,PRICE,WEEKS
+from deliveries import ALPHA,LIMIT,PRICE,WEEKS
 
 
 def priority(m,ids,classes,criterion):
@@ -122,21 +122,53 @@ def reserve(m,order,worlds,demand,miss,objective,step=100):
     return x,meta
 
 
+def terminal_budget(m,w,ids,miss,demand):
+    """Bound gross withdrawals from a full portfolio on the pooled paths."""
+    if w.law or not 0<=miss<w.n:
+        raise ValueError("the bound needs proportional deliveries and a nonempty success set")
+    prefix = np.cumsum(w.totals(at_capacity(m,ids)),axis=0)
+    weights = -np.diff(np.r_[1/ALPHA,0.])
+    gross = np.einsum('i,its->ts',weights,prefix)
+    loss = np.zeros_like(prefix)
+    # h(q) - slope*q is piecewise linear. Check the truncated
+    # carrier breakpoints and each material prefix at full orders.
+    edges = []
+    for k,rate in enumerate(w.loss):
+        load = np.minimum(prefix,k*LIMIT)
+        edges.append((load,loss))
+        loss = loss+rate*np.clip(prefix-k*LIMIT,0,LIMIT)
+    edges.append((prefix,loss))
+    best,value = np.inf,None
+    for slope in np.arange(1000,949,-1)/1000:
+        excess = np.maximum.reduce([(1-slope)*load-lost for load,lost in edges])
+        upper = (slope*gross+np.einsum('i,its->ts',weights,excess)).sum(0)
+        available = np.partition(upper,miss)[miss:].mean()-WEEKS*demand
+        if available/slope<best:
+            best,value = available/slope,slope
+    if best < -1.e-6:
+        raise ValueError("terminal demand exceeds the full-order envelope")
+    return max(best,0.),value
+
+
 def lower_bound(m,w,ids,miss,demand,objective):
-    """Relax each supplier-week to the best common-event mean it could attain."""
+    """Fractional knapsack for savings from reducing full orders on pooled paths."""
+    budget,slope = terminal_budget(m,w,ids,miss,demand)
     cost,output = [],[]
     for i in ids:
         rho = w.draw(i)
-        good = np.partition(rho,miss,axis=1)[:,miss:].mean(1)
+        low = np.partition(rho,w.n-miss-1,axis=1)[:,:w.n-miss].mean(1)
         price = PRICE[m.mat[i]] if objective=="cost" else 1.
         cost.extend(price*m.cap[i]*rho.mean(1))
-        output.extend(m.cap[i]*good/ALPHA[m.mat[i]])
+        output.extend(m.cap[i]*low/ALPHA[m.mat[i]])
     cost,output = np.array(cost),np.array(output)
-    mask = output>0
-    cost,output = cost[mask],output[mask]
-    idx = np.argsort(cost/output)
-    remaining = WEEKS*demand-np.r_[0,output[idx].cumsum()[:-1]]
-    return np.dot(cost[idx],np.clip(remaining/output[idx],0,1))
+    # Withdrawing a lot with zero guaranteed output costs no budget.
+    keep = output>0
+    if not keep.any():
+        return 0.,slope
+    cost,output = cost[keep],output[keep]
+    idx = np.argsort(cost/output)[::-1]
+    remaining = budget-np.r_[0,output[idx].cumsum()[:-1]]
+    return np.dot(cost[idx],1-np.clip(remaining/output[idx],0,1)),slope
 
 
 def capacity_limits(m,worlds):

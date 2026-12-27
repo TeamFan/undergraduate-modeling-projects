@@ -17,6 +17,26 @@ def wilson(ok):
     return p,mid-radius,mid+radius
 
 
+def service_floor(rate,n,comparisons,alpha=.05):
+    """Simultaneous one-sided binomial bound by Chernoff inversion and a union bound."""
+    if not (0<=rate<=1 and n>0 and comparisons>=1 and 0<alpha<1):
+        raise ValueError("invalid binomial comparison")
+    limit = np.log(comparisons/alpha)/n
+    if rate==0:
+        return 0.
+    if rate==1:
+        return np.exp(-limit)
+    lo,hi = 0.,rate
+    for _ in range(60):
+        p = (lo+hi)/2
+        divergence = rate*np.log(rate/p)+(1-rate)*np.log((1-rate)/(1-p))
+        if divergence>limit:
+            lo = p
+        else:
+            hi = p
+    return lo
+
+
 def evaluate(w,raw,d):
     net = w.net(raw)
     supply = raw.sum(0)
@@ -122,6 +142,12 @@ def main():
                                       metric=metric,difference=diff.mean(),
                                       se=diff.std(ddof=1)/np.sqrt(len(diff))))
         print(panel,groups.ok.mean().to_dict(),flush=True)
+    # Count each policy-law pair and the buffered variants of the outages.
+    count = len(results)+sum("protected" in row for row in results)
+    for row in results:
+        row["service_floor"] = service_floor(row["service"],row["n"],count)
+        if "protected" in row:
+            row["protected_floor"] = service_floor(row["protected"],row["n"],count)
     pd.DataFrame(results).to_csv(RES/"service.csv",index=False)
     pd.DataFrame(contrasts).to_csv(RES/"paired.csv",index=False)
 
