@@ -70,8 +70,6 @@ error falls from 0.098 to 0.033 at 1\% noise. Resolving the position
 of edges within an output pixel accounts for much of the improvement.
 \end{abstract}
 
-\noindent\textbf{Keywords}\quad Radon transform, sparse-view tomography, numerical rank, total variation, detector binning
-
 \section{Introduction}\label{sec:intro}
 
 With 90 views and 143 bins per view, a scanner records 12,870 numbers
@@ -113,7 +111,7 @@ the scan from the numerical choices made in the inversion.
 
 \section{Angular sampling in parallel-beam tomography}\label{sec:radon}
 
-\subsection{From line integrals to filtered back-projection}\label{sec:radon-def}
+\subsection{The Fourier slice identity for parallel beams}\label{sec:radon-def}
 Let $f$ be a continuous function supported in the unit disk $\Omega\subset\R^2$, representing the linear attenuation coefficient of the object. For an angle $\varphi\in[0,\pi)$ we write $\theta=(\cos\varphi,\sin\varphi)$ and $\theta^\perp=(-\sin\varphi,\cos\varphi)$. The Radon transform of $f$ is
 \begin{equation}\label{eq:radon}
   (Rf)(\varphi,s)=\int_{\R} f(s\theta+t\theta^\perp)\,dt,\qquad \varphi\in[0,\pi),\ s\in\R,
@@ -153,7 +151,7 @@ Finite detector width already averages fine structure. Sampling an
 average does not remove every frequency above Nyquist, so the numerical
 cutoff and the physical detector response have distinct effects.
 
-\subsection{Finite views and a missing angular range}\label{sec:radon-illposed}
+\subsection{Loss of information under angular undersampling}\label{sec:radon-illposed}
 
 The slice identity and Plancherel's theorem yield
 \begin{equation}\label{eq:sobolev}
@@ -191,9 +189,9 @@ $\pi/(2m)$. Matching the spacing $1/143$ of a detector transform gives
 $m\simeq225$. This is a sampling heuristic for the chosen bandwidth.
 The number of equations overtakes the number of pixels much earlier.
 
-\section{Discrete geometry and model error}\label{sec:discrete}
+\section{Discretisation of the projection operator}\label{sec:discrete}
 
-\subsection{A pixel-driven projection matrix}\label{sec:discrete-matrix}
+\subsection{A projection matrix for pixel centres}\label{sec:discrete-matrix}
 
 The image is a piecewise constant function on an $n\times n$ grid of unit pixels, represented by the vector $x\in\R^{n^2}$ of pixel values in row-major order, with $n=100$. Pixel $p=(i,j)$ is centred at $c_p=\bigl(j-\tfrac{n-1}{2},\,\tfrac{n-1}{2}-i\bigr)$ relative to the image centre. The detector consists of $n_d$ bins of unit width centred at $s_\ell=\ell-\tfrac{n_d-1}{2}$, $\ell=0,\dots,n_d-1$, and $n_d=\lceil\sqrt2\,n\rceil+1=143$ ensures that every pixel projects onto the detector for every angle. For the $m$ equispaced angles $\varphi_j=j\pi/m$, $j=0,\dots,m-1$, the pixel-driven model distributes the value of pixel $p$ between the two bins adjacent to its projected centre $s_{pj}=c_p\cdot\theta_j$ by linear interpolation, that is,
 \begin{equation}\label{eq:matrix}
@@ -224,7 +222,7 @@ shows that all $m$ first moments lie in the span of the sampled sine
 and cosine vectors. A measurement set with inconsistent moments forces
 a nonzero residual before any image penalty is imposed.
 
-\subsection{Which errors are forced by the row space?}\label{sec:discrete-null}
+\subsection{A lower bound on error in the row space}\label{sec:discrete-null}
 Let $A=\sum_{i=1}^r\sigma_iu_iv_i^\T$ be the singular value decomposition with $r=\rank A$ and $\sigma_1\ge\dots\ge\sigma_r>0$. The space of images splits orthogonally as $\R^{n^2}=\RR(A^\T)\oplus\NN(A)$, where $\RR(A^\T)=\operatorname{span}\{v_1,\dots,v_r\}$ and $\NN(A)$ has dimension $n^2-r$. In the underdetermined case this dimension is at least $n^2-M$, and every image component in $\NN(A)$ produces zero data. These components are discrete counterparts of the perturbations in \cref{sec:radon-illposed}. The Moore--Penrose solution
 \begin{equation}\label{eq:pinv}
   A^+b=\sum_{i=1}^r\frac{u_i^\T b}{\sigma_i}\,v_i
@@ -242,7 +240,6 @@ with equality if and only if $x=P_{\RR}\xt$.
 \begin{proof}
 Write $x-\xt=(x-P_{\RR}\xt)-P_{\NN}\xt$. The first term lies in $\RR(A^\T)$ and the second in $\NN(A)=\RR(A^\T)^\perp$, so the identity follows from Pythagoras' theorem.
 \end{proof}
-
 
 An estimate $A^\T y$ lies in this space even if $y$ depends nonlinearly
 on the data. This includes zero-start LSQR, quadratic Tikhonov estimates
@@ -264,7 +261,7 @@ energy in these weak directions. The reported discarded fraction is
 therefore a diagnostic of the chosen cutoff. The unconditional floor
 in \eqref{eq:bound} uses the exact null space.
 
-\subsection{Two acquisition models for the same target}\label{sec:discrete-data}
+\subsection{Two acquisition models on a common image grid}\label{sec:discrete-data}
 
 The phantoms are four white digits on a black field and the modified
 Shepp--Logan head \citep{shepp1974}. The thin strokes of the first object
@@ -304,9 +301,9 @@ a worst-case bound, while adding their squares estimates the mean
 squared discrepancy. A residual threshold based on the noise alone
 omits the entire $\|h\|_2^2$ term.
 
-\section{Reconstruction and parameter choice}\label{sec:methods}
+\section{Reconstruction from noisy projections}\label{sec:methods}
 
-\subsection{Back-projection and spectral filtering}\label{sec:methods-lsqr}
+\subsection{Spectral regularisation of the inverse problem}\label{sec:methods-lsqr}
 
 For each view FBP applies the kernel in \eqref{eq:ramp} at lags
 $-142,\ldots,142$ using a Fourier transform of length 512. With the
@@ -351,7 +348,7 @@ LSQR with tolerances $10^{-10}$ and a limit of 500 steps. Both methods
 start at zero and remain in the row space in exact arithmetic. FBP
 shares this property up to the final clipping step.
 
-\subsection{An edge penalty and its primal--dual iteration}\label{sec:methods-tv}
+\subsection{Primal--dual solution of the total variation problem}\label{sec:methods-tv}
 
 Let $\nabla$ take forward differences horizontally and vertically with
 zero outward differences. The isotropic penalty
@@ -397,7 +394,7 @@ power iterations for $\|A\|_2$. This estimate can lie below the norm.
 The computed spectra allow a direct check for the six full-angle geometries.
 The masked experiment in \cref{sec:footprint} uses an upper bound.
 
-\subsection{What information enters parameter choice?}\label{sec:methods-param}
+\subsection{Information used to select regularisation parameters}\label{sec:methods-param}
 
 The full-span comparison uses $m=5,10,20,45,90,180$. I record LSQR at
 16 iteration counts from 1 to 320. For Tikhonov regularisation
@@ -439,9 +436,9 @@ floor a finite parameter grid, a positivity constraint or early
 termination can still prevent a fit from reaching the threshold.
 Tracking both attainment and image error distinguishes these cases.
 
-\section{Choosing a penalty from the scan}\label{sec:footprint}
+\section{Selecting a TV penalty from held-out detector bins}\label{sec:footprint}
 
-\subsection{Pixel footprints and a common output grid}
+\subsection{Detector footprints at two grid resolutions}
 
 A pixel represented by its centre and a square of constant intensity
 have different detector footprints. To separate this effect from grid
@@ -482,7 +479,7 @@ $\langle x,A_a^\T y\rangle$. The first check detects scaling and
 centering errors that could pass the second if both operators used
 the same incorrect weights.
 
-\subsection{A masked path and a full-data refit}
+\subsection{Refitting after selection on masked data}
 
 For each angle I draw 17 of the 143 bins without replacement, independently
 of the measured values. Let $D$ be the retained indices, $H$ the hidden
@@ -499,7 +496,7 @@ passing the primal and dual states to the next weight. The selected
 state minimises $\|(Cx-b)_H\|_2^2/|H|$ along this path. From that state
 I refit the selected weight on every bin.
 
-Why use unobserved rays as a score? Conditional on $D$ and $e_D$, a
+Conditional on $D$ and $e_D$, a
 fixed candidate $x_\mu$ depends only on the retained data. The hidden
 noise has conditional mean zero by reflection symmetry of its sphere.
 Consequently,
@@ -520,7 +517,7 @@ With 10 views that would remove a substantial part of the measured
 frequency support, and the penalty that best predicts the missing
 angle could change for this reason alone.
 
-\subsection{A computable bound on optimisation error}
+\subsection{A dual bound on optimisation error}
 
 Use the scaled operator $(C_D/\sqrt m,\alpha\nabla)$, $\alpha=0.5$,
 and let the data dual $y$ vanish off $D$. Project each gradient dual
@@ -557,9 +554,9 @@ The first inequality follows by expanding the square at $x^*$ and
 using its optimality condition for the convex penalty and the box.
 The same argument gives no control of differences in $\NN(C_D)$.
 
-\section{Angular sampling and reconstruction accuracy}\label{sec:results}
+\section{Reconstruction error across angular sampling designs}\label{sec:results}
 
-\subsection{How much of the image is visible?}\label{sec:results-spectrum}
+\subsection{Image components resolved by the projection matrix}\label{sec:results-spectrum}
 
 I compute the eigenvalues of the smaller of $AA^\T$ and $A^\T A$.
 The nonzero eigenvalues of a Gram matrix are squared singular values, which makes values
@@ -629,7 +626,7 @@ in the former. A small residual alone cannot identify that cancellation.
 \caption{The digits and their two orthogonal components at 10 views. The range and null-space labels on the panels refer to $P_q\xt$ and $(I-P_q)\xt$ at the stated cutoff. The discarded component is signed.}\label{fig:nullspace}
 \end{figure}
 
-\subsection{Errors across view counts and noise levels}\label{sec:results-accuracy}
+\subsection{The effect of additional views at each noise level}\label{sec:results-accuracy}
 
 The four methods respond differently to angular sampling
 (\cref{fig:err,tab:err}). With five views and 1\% noise, Ram--Lak FBP
@@ -695,7 +692,7 @@ raises the LSQR error from 0.150 to 0.199 and the TV error from
 0.066 to 0.087. For the digits, even 5\% noise is smaller in norm
 than the modelling discrepancy.
 
-\subsection{Stopping early and estimating the total error}\label{sec:results-param}
+\subsection{Stopping rules under model error}\label{sec:results-param}
 
 The complete LSQR paths for the digits in \cref{fig:params} have
 minima between steps 4 and 11. With 180 views and 1\% noise the mean
@@ -756,7 +753,7 @@ total data error still allows an overly smooth reconstruction.
 The full error norm also depends on the unknown object. These two
 features motivate selection on measured rays.
 
-\subsection{Matched data, filter windows and angular coverage}\label{sec:results-crime}
+\subsection{Sensitivity to the acquisition model}\label{sec:results-crime}
 
 The matched control substitutes $A\xt$ for $b_0$. At 180 views and
 1\% noise the TV error on the digits falls from 0.101 to 0.013.
@@ -861,7 +858,7 @@ Shepp--Logan & $180^\circ$ & 0.149 (0.81) & 0.154 (0.79) & 0.142 (0.78) & 0.071 
 \end{tabular}
 \end{table}
 
-\subsection{Finite iteration budgets}\label{sec:results-cost}
+\subsection{Error at a fixed iteration budget}\label{sec:results-cost}
 
 The six power estimates in \cref{sec:methods-tv} agree with the
 largest computed singular values to within $10^{-6}$ in relative
@@ -888,9 +885,9 @@ product pairs per scan, plus any residual evaluations. The masked
 path uses 2,800 pairs before refitting, with four times as many
 unknowns on the finer reconstruction grid.
 
-\section{Reconstructing on a finer grid}\label{sec:selection}
+\section{Reconstruction on a finer grid}\label{sec:selection}
 
-\subsection{Separating the detector and resolution effects}
+\subsection{The effect of subpixel resolution}
 
 For each of 36 scans I repeat the same masked protocol with three
 operators. The point and binned models at $100\times100$ differ
@@ -971,7 +968,7 @@ the characters contribute much of the point model error. At 10
 views, differences also occur in the central ellipses, where small
 intensity contrasts give little signal in any single projection.
 
-\subsection{Sensitivity to the mask and the iteration budget}
+\subsection{Stability of the selected penalty}
 
 For each phantom, view count and noise level, I repeat the 200-grid
 calculation on the first scan using a second random mask. Eleven of
@@ -988,9 +985,22 @@ optimisation. At the selected point on the masked path the largest
 relative gap $(P_D-L_D)/P_D$ is 16.7\%. After fitting all rays,
 100 of the 120 reconstructions meet the 1\% objective criterion
 after the first 600 steps. The other 20 meet it after 1,200 steps.
-The largest final gap is 0.986\%. A small objective gap alone does
-not imply a small distance to the target, particularly when the data
-term admits a large null space.
+The largest final gap is 0.986\%.
+
+For a masked solve let $G=P_D(x)-L_D(y,p)$ and write
+$Q_H(x)=\|(Cx-b)_H\|_2^2/|H|$ for the validation score.
+Suppose $C_H=R C_D$ for some matrix $R$. Applying the reverse triangle
+inequality and the fitted-value bound from the masked problem gives,
+for any minimiser $x^*$,
+\[
+ \big|\sqrt{Q_H(x)}-\sqrt{Q_H(x^*)}\big|
+ \le \frac{\|R\|_2\,\|C_D(x-x^*)\|_2}{\sqrt{|H|}}
+ \le \|R\|_2\sqrt{\frac{2mG}{|H|}}.
+\]
+If a vector in $\NN(C_D)$ affects a hidden ray, this factorisation
+fails. Agreement on the retained rays alone then leaves the hidden
+prediction undetermined. A longer optimisation path tests the
+stability of the selected weight directly.
 
 The 10-view digits scans at 1\% noise all select the smallest
 weight in the initial grid. I also evaluate a longer path with
@@ -1036,26 +1046,21 @@ coverage for computation at that noise level. A dose allocation
 study would also have to change the noise per ray when the view count
 changes.
 
-The parameter rule involves a second choice of experimental design.
-Masking channels is appropriate when detector prediction is useful
-in its own right. For a specific imaging task, another choice is
-to calibrate the loss on independent scans of a known object.
-The separation between residual accuracy and image accuracy at five
-views suggests comparing these two criteria before choosing a
-stopping rule for a new geometry.
+A masked fit estimates prediction error on detector channels.
+At five views, images that differ in thin structures can give nearly
+identical projections. For a task such as recovering a thin boundary,
+scans of a known object would allow the stopping rule to target
+contrast or spatial resolution directly.
 
-The two phantoms share sharp boundaries and uniform regions. Texture,
-scattering and photon counting would test different aspects of the
-estimator. In particular, a shared calibration error across detector
-channels could violate the conditional centring used for held-out
-prediction. A useful physical experiment would estimate the detector
-response from separate calibration data, repeat the comparison at a
-fixed photon budget and measure resolution and contrast on inserts
-of known size. These measurements would indicate whether the gain
-from a finer representation survives uncertainty in the instrument.
+Both phantoms have sharp boundaries and uniform interiors. A physical
+test could estimate the detector response from separate calibration
+data and repeat the comparison at a fixed photon budget with inserts
+of known size. A shared calibration error across channels could violate
+the conditional centring used for held-out prediction.
+
 \begingroup
 \small
-\begin{thebibliography}{99}\setlength{\itemsep}{3.5pt plus 1pt}\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}\setlength{\itemsep}{2pt plus 1pt}\setlength{\parskip}{0pt}
 \bibitem[Andersen and Kak(1984)]{andersen1984} A.~H. Andersen and A.~C. Kak. Simultaneous algebraic reconstruction technique ({SART}): a superior implementation of the {ART} algorithm. \emph{Ultrasonic Imaging}, 6(1):81--94, 1984.
 \bibitem[Batson and Royer(2019)]{batson2019} J.~Batson and L.~Royer. Noise2Self: Blind denoising by self-supervision. \emph{Proceedings of the 36th International Conference on Machine Learning}, 97:524--533, 2019.
 \bibitem[Bj{\"o}rck(1996)]{bjorck1996} {\AA}.~Bj{\"o}rck. \emph{Numerical Methods for Least Squares Problems}. SIAM, Philadelphia, 1996.
