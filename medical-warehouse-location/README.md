@@ -4,7 +4,7 @@ Southwest Petroleum University Mathematical Modelling Contest 2023, Problem A (t
 
 [Read PDF](https://teamfan.github.io/undergraduate-modeling-projects/medical-depot-routing.pdf) · [GitHub](report/main.pdf) · [Problem statement](data/problem_A.pdf) · [LaTeX](report/main.tex)
 
-## Where should the depot be?
+## The choice of depot for hospital deliveries
 
 Ziyang hospital minimises the sum of direct distances to Sichuan's 21 designated hospitals. The total is 3,847.95 km. A spherical vertex test gives a resultant of 0.73483 against a threshold of one. From Ziyang, a single closed tour requires 2,505.49 km, exceeding the 2,000 km range of a Mi-26. The shortest feasible plan uses two aircraft.
 
